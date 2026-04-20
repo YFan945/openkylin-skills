@@ -69,5 +69,5 @@ THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, E
 
 ## 👥 维护者
 
-- SIG: 智能体自治 (Lobster-Autonomy)
+- SIG: AutonomousAgent（智能体自治）
 - Maintainer: kiber234324
