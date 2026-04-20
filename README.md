@@ -55,7 +55,15 @@ skill_load("proposed-monitor")
 
 ## 📜 许可证
 
-CC BY-SA 4.0
+MulanPSL-2.0（木兰宽松许可证第2版）
+
+Copyright (c) 2026 kiber234324
+
+Licensed under the Mulan PSL v2.
+You may obtain a copy of Mulan PSL v2 at:
+http://license.coscl.org.cn/MulanPSL2
+
+THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 
 ---
 
