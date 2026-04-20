@@ -1,0 +1,26 @@
+{
+  "monitor": {
+    "year": 2026,
+    "series": "huanghe",
+    "distro": "openkylin",
+    "pocket1": "RELEASE",
+    "pocket2": "PROPOSED"
+  },
+  "url": "https://build.openkylin.top/+kylin/series_diff?distro=openkylin&series=huanghe&pocket1=RELEASE&pocket2=PROPOSED",
+  "architectures": [
+    "amd64",
+    "arm64",
+    "i386",
+    "loong64",
+    "riscv64",
+    "rv64g"
+  ],
+  "status_icons": {
+    "processing": "@@/processing",
+    "failed": "@@/no"
+  },
+  "output": {
+    "record_file": "proposed-branch-records.md",
+    "report_prefix": "PROPOSED分支报告"
+  }
+}
