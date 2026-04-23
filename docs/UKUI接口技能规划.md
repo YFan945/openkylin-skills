@@ -49,8 +49,6 @@
 | 蓝牙开关 | `/Devices/Bluetooth` | ✅ 已实现 | 🟡 中 |
 | WiFi 开关 | `/Devices/Wifi` | ✅ 已实现 | 🟡 中 |
 | 音量控制 | `/Devices/Audio` | ✅ 已实现 | 🔴 高 |
-| 静音切换 | `/Devices/Audio` | ✅ 已实现 | 🔴 高 |
-
 
 **典型用户指令：**
 - "把亮度调到 50%"
