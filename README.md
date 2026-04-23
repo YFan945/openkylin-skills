@@ -15,9 +15,11 @@ openkylin-skills/
 │   │   ├── config.json                # 配置参数
 │   │   └── references/                # 参考资料
 │   │       └── record_template.md     # 记录文件模板
+│   ├── ukui/                          # UKUI 桌面环境控制技能集
+│   │   ├── README.md                  # UKUI 技能索引
+│   │   └── ...                        # 各 UKUI 技能子目录
 │   ├── linux-kernel-tracker/          # Linux 内核追踪技能（示例）
-│   ├── issue-manager/                 # Issue 管理技能（示例）
-│   └── .../                           # 其他技能
+│   └── issue-manager/                 # Issue 管理技能（示例）
 └── docs/                              # 文档
     ├── how-to-add-skill.md            # 如何添加新技能
     └── UKUI接口技能规划.md             # UKUI 接口技能规划文档
@@ -27,9 +29,22 @@ openkylin-skills/
 
 ## 🛠️ 已有技能
 
+### 编译监控
 | 技能名称 | 功能描述 | 依赖 |
 |----------|----------|------|
 | `proposed-monitor` | 监控 PROPOSED 分支编译状态，统计各架构编译结果 | agent-browser |
+
+### UKUI 桌面环境控制
+详见 [UKUI 技能集](skills/ukui/README.md)
+
+| 分类 | 技能数量 | 主要功能 |
+|------|----------|----------|
+| 设备控制 | 5 | 亮度、音量、WiFi、蓝牙、电源模式 |
+| UI 个性化 | 4 | 主题、壁纸、任务栏、字体 |
+| 系统操作 | 2 | 快速启动、会话管理 |
+| 文件能力 | 3 | 截屏、录屏、文件搜索 |
+| 通知提醒 | 1 | 桌面通知 |
+| 应用管理 | 1 | 应用查询与自启动管理 |
 
 ---
 
