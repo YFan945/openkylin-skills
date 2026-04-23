@@ -50,8 +50,7 @@
 | WiFi 开关 | `/Devices/Wifi` | ✅ 已实现 | 🟡 中 |
 | 音量控制 | `/Devices/Audio` | ✅ 已实现 | 🔴 高 |
 | 静音切换 | `/Devices/Audio` | ✅ 已实现 | 🔴 高 |
-| 键盘背光 | `/Devices/Keyboard` | ✅ 已实现 | 🟢 低 |
-| 触摸板开关 | `/Devices/Touchpad` | ✅ 已实现 | 🟡 中 |
+
 
 **典型用户指令：**
 - "把亮度调到 50%"
@@ -71,7 +70,6 @@
 | 字体大小调整 | `/UI/Font` | ✅ 已实现 | 🟡 中 |
 | 特效设置 | `/UI/Effect` | ✅ 已实现 | 🟢 低 |
 | 任务栏配置 | `/UI/Panel` | ✅ 已实现 | 🟡 中 |
-| OSD 通知 | `/UI/OSD` | ✅ 已实现 | 🔴 高 |
 
 **典型用户指令：**
 - "切换到深色模式"
@@ -85,7 +83,6 @@
 
 | 功能 | 接口路径 | 一期状态 | 优先级 |
 |------|----------|----------|--------|
-| 关机/重启/注销 | `org.ukui.imp.session` | ✅ 已实现 | 🟡 中 |
 | 锁屏 | `org.ukui.imp.session` | ✅ 已实现 | 🟡 中 |
 | 打开终端 | 快速启动 | ✅ 已实现 | 🔴 高 |
 | 打开控制面板 | 快速启动 | ✅ 已实现 | 🔴 高 |
@@ -100,7 +97,7 @@
 - "打开电源设置"
 - "打开终端"
 - "锁屏"
-- "重启电脑"
+- "切换系统语言"
 
 ---
 
@@ -108,12 +105,10 @@
 
 | 功能 | 接口路径 | 一期状态 | 优先级 |
 |------|----------|----------|--------|
-| 文件常规操作 | `org.ukui.file` | ✅ 已实现 | 🟡 中 |
-| MPRIS 多媒体控制 | `org.ukui.media` | ✅ 已实现 | 🟡 中 |
+| 文件搜索 | `org.ukui.file` | ✅ 已实现 | 🟡 中 |
 
 **典型用户指令：**
-- "播放/暂停音乐"
-- "上一首/下一首"
+- "搜索xxx文件"
 
 ---
 
@@ -122,83 +117,6 @@
 | 功能 | 接口路径 | 一期状态 | 优先级 |
 |------|----------|----------|--------|
 | 桌面通知 | `org.ukui.notification` | ✅ 已实现 | 🔴 高 |
-| 托盘图标管理 | `org.ukui.notification` | ✅ 已实现 | 🟡 中 |
-| OSD 进度条 | `org.ukui.notification` | ✅ 已实现 | 🟡 中 |
 
 **典型用户指令：**
 - "提醒我 30 分钟后开会"
-- "显示音量调节进度"
-
----
-
-## 六、AI 能力技能
-
-| 功能 | 接口路径 | 一期状态 | 优先级 |
-|------|----------|----------|--------|
-| AI 模型调用 | `org.ukui.ai` | ✅ 已实现 | 🟡 中 |
-| 图文分析 | `org.ukui.ai` | ✅ 已实现 | 🟡 中 |
-| 智能写作 | `org.ukui.ai` | ✅ 已实现 | 🟡 中 |
-
-**典型用户指令：**
-- "帮我分析这张图片"
-- "写一段关于..."
-
----
-
-## 七、快捷键配置技能
-
-| 功能 | 接口路径 | 一期状态 | 优先级 |
-|------|----------|----------|--------|
-| 快捷键管理 | `org.ukui.shortcut` | ✅ 已实现 | 🟢 低 |
-
----
-
-## 技能汇总表
-
-| 分类 | 功能数量 | 已实现 |
-|------|----------|--------|
-| 设备控制 | 12 | ✅ |
-| UI 个性化 | 6 | ✅ |
-| 系统操作 | 10 | ✅ |
-| 文件能力 | 2 | ✅ |
-| 通知提醒 | 3 | ✅ |
-| AI 能力 | 3 | ✅ |
-| 快捷键配置 | 1 | ✅ |
-| **合计** | **37** | **全部已实现** |
-
----
-
-## 接口调用示例（仅供参考）
-
-```python
-# Python 示例（使用 Qt DBus）
-
-from PyQt5.QtDBus import QDBusConnection, QDBusInterface
-
-# 调整屏幕亮度
-bus = QDBusConnection.sessionBus()
-iface = QDBusInterface('org.ukui.Framework', 
-                       '/org/ukui/Framework/Devices/Screen',
-                       'org.ukui.Framework.Devices.Screen',
-                       bus)
-iface.call('SetPrimaryScreenBrightness', 80)  # 设置主屏亮度为80%
-
-# 切换深色主题
-iface = QDBusInterface('org.ukui.Framework',
-                       '/org/ukui/Framework/UI/Theme',
-                       'org.ukui.Framework.UI.Theme',
-                       bus)
-iface.call('SetThemeMode', 1)  # 1=深色模式
-
-# 打开控制面板的电源设置
-iface = QDBusInterface('org.ukui.Framework', ...)
-iface.call('quickStartControlCenterPage', 'power')
-```
-
----
-
-## 备注
-
-- 实际开发前需在目标系统上验证接口可用性
-- 可通过 `qdbus` 命令探索实际可用的服务路径
-- 一期已实现接口优先开发，后续根据二期进展补充
