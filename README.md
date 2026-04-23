@@ -19,7 +19,8 @@ openkylin-skills/
 │   ├── issue-manager/                 # Issue 管理技能（示例）
 │   └── .../                           # 其他技能
 └── docs/                              # 文档
-    └── how-to-add-skill.md            # 如何添加新技能
+    ├── how-to-add-skill.md            # 如何添加新技能
+    └── UKUI接口技能规划.md             # UKUI 接口技能规划文档
 ```
 
 ---
@@ -50,6 +51,14 @@ skill_load("proposed-monitor")
 ## 🤝 如何贡献新技能
 
 请参考 [如何添加新技能](docs/how-to-add-skill.md)。
+
+---
+
+## 📚 规划文档
+
+| 文档 | 描述 |
+|------|------|
+| [UKUI接口技能规划](docs/UKUI接口技能规划.md) | 基于 UKUI Framework D-Bus 接口的技能规划，涵盖设备控制、UI个性化、系统操作、文件能力等模块 |
 
 ---
 
