@@ -1,13 +1,14 @@
 {
   "name": "community-upstream-patch",
-  "display_name": "向上游提交 Patch",
-  "description": "指导将 openKylin 社区修改提交到上游项目（openEuler/Linux 内核）的完整流程",
+  "display_name": "源码包同步上游",
+  "description": "指导 openKylin 开发者同步上游开源项目源码包的管理流程",
   "version": "1.0.0",
   "author": "openKylin Community",
-  "tags": ["patch", "upstream", "PR", "git", "contribution"],
-  "upstream_mapping": {
-    "kernel": "https://gitee.com/openeuler/kernel",
-    "base-libs": "https://gitee.com/openeuler",
-    "desktop": "https://gitee.com/openkylin"
+  "tags": ["upstream", "源码包", "同步", "git", "debian", "打包"],
+  "branch_types": {
+    "upstream": "上游源码分支（不含 debian 目录）",
+    "native": "开发分支（含 debian 目录）",
+    "quilt": "打包分支（patch 形式保存修改）",
+    "patch-queue": "临时分支（CI 构建使用）"
   }
 }

@@ -3,80 +3,82 @@
 ## 官方文档
 
 - [openKylin 源码包 git 工作流](https://gitee.com/openkylin/docs/blob/master/04_%E7%A4%BE%E5%8C%BA%E8%B4%A1%E7%8C%AE/%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/openKylin%E6%BA%90%E7%A0%81%E5%8C%85git%E5%B7%A5%E4%BD%9C%E6%B5%81.md)
-- [openEuler 社区贡献指南](https://www.openeuler.org/zh/contribution/)
+- [openKylin 源码自主选型构建流程](https://docs.openkylin.top/zh/04_%E7%A4%BE%E5%8C%BA%E8%B4%A1%E7%8C%AE/%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/openKylin%E6%BA%90%E7%A0%81%E8%87%AA%E4%B8%BB%E9%80%89%E5%9E%8B%E6%9E%84%E5%BB%BA%E6%B5%81%E7%A8%8B)
 
-## Git 命令参考
+## 常用工具
 
-### 基础命令
+### gbp（git-buildpackage）
 
 ```bash
+# 安装
+apt install git-buildpackage
+
+# 导入上游版本
+gbp import-orig <压缩包> \
+  --no-merge \
+  --pristine-tar \
+  --upstream-branch=upstream
+
 # 查看分支
-git branch -a
+gbp branch
 
-# 查看远程仓库
-git remote -v
-
-# 添加远程仓库
-git remote add upstream <上游仓库URL>
-git remote add myfork <Fork仓库URL>
-
-# 获取上游更新
-git fetch upstream
+# 构建
+gbp buildpackage
 ```
 
-### Patch 生成
+### quilt
 
 ```bash
-# 生成单个 patch
-git format-patch -1 HEAD
+# 安装
+apt install quilt
 
-# 生成多个 patch
-git format-patch -n HEAD~3..HEAD
-
-# 生成带 cover letter 的 patch
-git format-patch -1 --cover-letter -o /tmp/patches
-```
-
-### Patch 应用
-
-```bash
-# 应用单个 patch（保留 commit 信息）
-git am /path/to/patch.patch
-
-# 应用多个 patch
-git am /path/to/patches/*.patch
-
-# 仅检查 patch（不实际应用）
-git apply --check /path/to/patch.patch
-
-# 应用 patch（不保留 commit 信息）
-git apply /path/to/patch.patch
-```
-
-### Quilt 命令
-
-```bash
 # 查看所有补丁
 quilt series
 
 # 添加新补丁
 quilt new 001-fix-xxx.patch
-
-# 编辑文件
-quilt edit src/file.c
-
-# 刷新补丁
+quilt add <文件>
+# ... 编辑文件 ...
 quilt refresh
 
-# 推送补丁到当前分支
+# 推送补丁
 quilt push -a
+
+# 弹出补丁
+quilt pop -a
 ```
 
-## 分支类型说明
+## 工作流程图
 
-| 分支类型 | 用途 | 说明 |
-|---------|------|------|
-| upstream | 同步上游 | 只读，接收上游更新 |
-| native | 自主开发 | openKylin 特有功能开发 |
-| quilt | 打包分支 | 存放 debian/patches |
-| patch-queue | 补丁管理 | 由 quilt 管理 |
+```
+┌─────────────────────────────────────────────────────────────┐
+│ 上游社区（Linux/OpenEuler/Debian）                          │
+│   发布新版本源码                                            │
+└────────────────────────┬────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────┐
+│ openKylin 开发者                                            │
+│  1. 下载/克隆上游新版本源码                                  │
+│  2. 使用 gbp import-orig 导入到 upstream 分支               │
+│  3. 筛选旧版本 patch，合并到新版本                           │
+│  4. 更新 debian 目录文件                                     │
+│  5. CI 编译验证                                             │
+└────────────────────────┬────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────┐
+│ 如有通用修改，可提交回上游社区                               │
+│  - 生成 patch 文件                                          │
+│  - 按上游社区流程提交（邮件/PR）                            │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## 分支对应关系
+
+| native 分支 | quilt 分支 |
+|------------|-----------|
+| yhkylin/v101 | packaging/yhkylin/v101 |
+| openkylin/yangtze | packaging/openkylin/yangtze |
+
+CI 平台自动完成 native → quilt 的同步。

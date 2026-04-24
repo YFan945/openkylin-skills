@@ -1,167 +1,202 @@
-# openKylin 向上游提交 Patch
+# openKylin 源码包同步上游
 
-帮助开发者将 openKylin 社区的修改提交到上游项目（如 openEuler、Linux 内核）的技能。
-
-## 功能概述
-
-- 自动识别本地修改的分支和文件
-- 生成符合规范的 patch 文件
-- 指导向对应的上游仓库提交 PR/MR
-- 支持 openEuler 内核、GNULibc 等上游项目
+帮助 openKylin 开发者同步上游开源项目源码的技能。
 
 ## 适用场景
 
-- 修复了 openKylin 特定问题后，希望同步到上游
-- 需要向 Linux 内核或上游社区贡献代码
-- 需要遵循 openEuler/openKylin 打包规范向上游提交
+- openKylin 使用的开源软件包需要升级到新版本
+- 需要将 openKylin 的修改同步回上游社区
+- 遵循 Debian/Ubuntu 打包规范管理源码包
 
-## openKylin Git 分支结构
+## Git 分支结构
 
-```
-┌─────────────────────────────────────────────────────┐
-│ upstream（上游，只读）                                │
-│   └── 同步自 openEuler 等上游仓库                   │
-├─────────────────────────────────────────────────────┤
-│ native（native开发分支）                             │
-│   └── openKylin 自主开发的部分                      │
-├─────────────────────────────────────────────────────┤
-│ quilt（quilt打包分支）                               │
-│   └── debian/patches/ 存放增量补丁                  │
-├─────────────────────────────────────────────────────┤
-│ patch-queue（patch-queue分支）                      │
-│   └── 由 quilt 管理，用于生成 quilt 分支的 patches │
-└─────────────────────────────────────────────────────┘
-```
+openKylin 采用多分支管理源码包，每个包可能包含以下分支：
 
-### 分支命名规范
+| 分支类型 | 说明 | 示例 |
+|---------|------|------|
+| `upstream` | 上游源码分支（不含 debian 目录） | 保存上游原始代码 |
+| `native` | 开发分支（含 debian 目录） | `openkylin/yangtze` |
+| `quilt` | 打包分支（patch 形式保存修改） | `packaging/openkylin/yangtze` |
+| `patch-queue` | 临时分支（CI 构建使用） | `patch-queue/packaging/...` |
 
-| 分支类型 | 命名格式 | 示例 |
-|---------|---------|------|
-| 上游同步分支 | `openkylin/<发行版代号>` | `openkylin/yangtze`（Yangtze 杨子江） |
-| native 开发分支 | `native/<功能名>` | `native/ukui-integration` |
-| quilt 打包分支 | `quilt/<包名>` | `quilt/krb5` |
+## 分支命名规范
 
-## 向上游提交 Patch 流程
+| 发行版 | 开发分支命名 |
+|-------|------------|
+| 银河麒麟 V10 SP1 | `yhkylin/v101` |
+| openKylin 长江版本 | `openkylin/yangtze` |
 
-### 步骤 1：确认上游仓库
+对应的 quilt 打包分支：`packaging/yhkylin/v101`
 
-根据修改内容确定对应的上游仓库：
+## 更新上游版本流程
 
-| 修改类型 | 上游仓库 |
-|---------|---------|
-| 内核相关 | `https://gitee.com/openeuler/kernel` |
-| 基础库 | `https://gitee.com/openeuler/<包名>` |
-| 桌面环境 | `https://gitee.com/openkylin/<包名>` 或对应上游 |
-| 系统工具 | `https://gitee.com/openeuler/<包名>` |
-
-### 步骤 2：准备 Patch
-
-#### 方式 A：使用 quilt 管理补丁（推荐用于打包分支）
+### 步骤 1：准备工作
 
 ```bash
-# 在 quilt 分支上工作
-git checkout quilt/<包名>
+# 克隆源码仓库
+git clone git@gitee.com:openkylin/<包名>.git
+cd <包名>
 
-# 编辑源码后生成新补丁
-quilt new <序号>-<描述>.patch
-quilt add <修改的文件>
-# ... 进行代码修改 ...
-quilt refresh
+# 查看当前分支状态
+git branch -a
+```
 
+### 步骤 2：获取上游新版本
+
+#### 方式 A：从上游发布页下载
+
+```bash
+# 从上游社区（如 openEuler、Debian、Ubuntu）下载新版本源码
+# 文件命名需符合格式：<package-name>_<version>.orig.tar.xz
+
+# 如下载 requests-2.27.1.tar.gz
+tar -xaf requests-2.27.1.tar.gz
+mv requests requests-2.27.1
+tar -czf requests-2.27.1.orig.tar.gz requests-2.27.1
+```
+
+#### 方式 B：从 git 仓库获取
+
+```bash
+# 克隆上游仓库
+git clone <上游仓库地址>
+cd <仓库目录>
+
+# 切换到对应 tag 或分支
+git checkout <version-tag>
+```
+
+### 步骤 3：导入新版本
+
+使用 `gbp`（git-buildpackage）工具导入上游源码：
+
+```bash
+# 导入上游版本到 upstream 分支
+gbp import-orig <新版本压缩包> \
+  --no-merge \
+  --pristine-tar \
+  --upstream-branch=upstream
+
+# 推送 upstream 分支和标签
+git checkout upstream
+git push
+git push --tags
+```
+
+### 步骤 4：筛选旧版本 Patch
+
+```bash
+# 查看现有 patches
+quilt series
+
+# 检查每个 patch 是否仍适用于新版本
+# 研发的 patch：需与相关研发确认是否仍需要
+# 其他 OS 的 patch：需结合新版源码确认
+```
+
+### 步骤 5：合并 Patch
+
+#### 应用其他 OS 发行版的 patch
+
+```bash
+# 使用 git am 应用 patch（保留提交信息）
+git am <patch文件>
+
+# 或使用 git apply（不保留提交信息）
+git apply <patch文件>
+git add .
+git commit -m "Apply patch description"
+```
+
+#### 使用 quilt 管理
+
+```bash
 # 查看所有补丁
 quilt series
 
-# 生成最终 patch 文件
-git format-patch -o /tmp/patches debian/upstream
+# 添加新补丁
+quilt new 001-fix-xxx.patch
+quilt add <修改的文件>
+# ... 编辑文件 ...
+quilt refresh
+
+# 推送补丁到当前分支
+quilt push -a
 ```
 
-#### 方式 B：直接使用 git 生成 patch
+### 步骤 6：修改 debian 目录
+
+根据新版本源码更新构建文件：
 
 ```bash
-# 在工作分支上
-git checkout -b my-fix
-# ... 进行代码修改 ...
-git add <修改的文件>
-git commit -m "描述: 修复了 XXX 问题"
+# 更新 debian/control
+# 更新 debian/rules
+# 更新 debian/changelog（保留原有 changelog 信息）
+# 其他必要文件
+```
 
-# 生成单个 patch
+### 步骤 7：编译验证
+
+```bash
+# 切换到开发分支
+git checkout openkylin/yangtze
+
+# 在源码目录执行编译测试
+# 验证编译通过后再推送
+```
+
+## 同步修改回上游
+
+openKylin 的某些通用修改可以贡献回上游社区：
+
+### 工作流程
+
+```
+1. 在 openKylin 分支开发并测试
+2. 生成 patch 文件
+3. 提交到 openKylin 外网仓库的 upstream 分支
+4. 上游 maintainer 合并 patch，发布新版本
+5. openKylin 导入新版本
+```
+
+### 生成 Patch
+
+```bash
+# 在 native 开发分支上
 git format-patch -1 HEAD
 
 # 生成多个 patch
 git format-patch -n HEAD~3..HEAD
 ```
 
-### 步骤 3：检查 Patch 格式
+### 提交到上游
 
-```bash
-# 查看生成的 patch 文件
-ls /tmp/patches/*.patch
+根据上游社区的贡献流程提交 patch：
+- Linux 内核：通过邮件发送 `git send-email`
+- openEuler：通过 Gitee PR
+- Debian：通过邮件或 FTP 管理员
 
-# 检查 patch 内容
-cat /tmp/patches/0001-xxx.patch
-```
-
-### 步骤 4：提交到上游
-
-#### 方式 A：通过 Gitee PR（推荐）
-
-```bash
-# fork 上游仓库到自己的账号
-# 添加 fork 仓库为 remote
-git remote add myfork https://gitee.com/<用户名>/<仓库名>
-
-# 推送分支到 fork 仓库
-git push myfork my-fix
-
-# 在 Gitee 网页上创建 PR 到上游仓库
-```
-
-#### 方式 B：通过邮件发送 patch（Linux 内核风格）
-
-```bash
-# 配置邮件
-git config sendemail.to <上游邮件列表>
-git config sendemail.smtpserver <SMTP服务器>
-
-# 发送 patch
-git send-email --to=<邮件列表> /tmp/patches/*.patch
-```
-
-### 步骤 5：跟踪状态
-
-- Gitee PR：等待 maintainer 审查，注意回复评论
-- 邮件列表：等待 maintainer 回复，可能需要多次修订
-
-## CI 流程说明
+## CI 流程
 
 ```
-fork 仓库 → 创建分支 → 开发 → 提交 PR
-    ↓
-CI 自动编译（OKBS 编译平台）
-    ↓
-编译成功 → maintainer 审查
-    ↓
-审查通过 → 合并到主分支
+开发者提交 → PR 创建 → CI 编译（OKBS平台）→ maintainer 审查 → 合并
 ```
 
-## 注意事项
+CI 平台自动完成 native 分支到 quilt 分支的同步。
 
-1. **保持 upstream 同步**：提交前先 rebase 到最新 upstream
-   ```bash
-   git fetch upstream
-   git rebase upstream/<分支>
-   ```
+## 常用命令速查
 
-2. **提交信息规范**：
-   - 格式：`[类型] 描述: 详细说明`
-   - 类型：`Fix`/`Feature`/`Refactor` 等
-
-3. **测试验证**：确保修改通过 CI 编译和基础测试
-
-4. **License**：确保代码符合项目 License
+| 操作 | 命令 |
+|-----|------|
+| 克隆仓库 | `git clone git@gitee.com/openkylin/<包名>.git` |
+| 导入上游版本 | `gbp import-orig <压缩包> --upstream-branch=upstream` |
+| 查看补丁列表 | `quilt series` |
+| 添加新补丁 | `quilt new <序号>-<描述>.patch` |
+| 刷新补丁 | `quilt refresh` |
+| 生成 patch | `git format-patch -1 HEAD` |
+| 应用 patch | `git am <patch文件>` |
 
 ## 参考资料
 
 - [openKylin 源码包 git 工作流](https://gitee.com/openkylin/docs/blob/master/04_%E7%A4%BE%E5%8C%BA%E8%B4%A1%E7%8C%AE/%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/openKylin%E6%BA%90%E7%A0%81%E5%8C%85git%E5%B7%A5%E4%BD%9C%E6%B5%81.md)
-- [openEuler 社区贡献指南](https://www.openeuler.org/zh/contribution/)
-- [Linux 内核提交规范](https://www.kernel.org/doc/html/latest/process/submitting-patches.html)
+- [openKylin 源码自主选型构建流程](https://docs.openkylin.top/zh/04_%E7%A4%BE%E5%8C%BA%E8%B4%A1%E7%8C%AE/%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/openKylin%E6%BA%90%E7%A0%81%E8%87%AA%E4%B8%BB%E9%80%89%E5%9E%8B%E6%9E%84%E5%BB%BA%E6%B5%81%E7%A8%8B)
