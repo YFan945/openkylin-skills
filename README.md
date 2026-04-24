@@ -14,12 +14,19 @@ openkylin-skills/
 │   │   ├── SKILL.md                   # 技能说明（主文件）
 │   │   ├── config.json                # 配置参数
 │   │   └── references/                # 参考资料
-│   │       └── record_template.md     # 记录文件模板
-│   ├── ukui/                          # UKUI 桌面环境控制技能集
-│   │   ├── README.md                  # UKUI 技能索引
-│   │   └── ...                        # 各 UKUI 技能子目录
-│   ├── linux-kernel-tracker/          # Linux 内核追踪技能（示例）
-│   └── issue-manager/                 # Issue 管理技能（示例）
+│   │       └── record_template.md    # 记录文件模板
+│   ├── ukui/                          # UKUI 桌面环境技能集
+│   │   └── README.md                  # UKUI 技能索引
+│   ├── linux-generic/                 # Linux 通用技能集
+│   │   └── README.md                  # Linux 技能索引
+│   ├── devops/                        # 开发运维技能集
+│   │   └── README.md                  # DevOps 技能索引
+│   ├── community/                      # 社区贡献技能集
+│   │   └── README.md                  # 社区技能索引
+│   ├── ai/                            # AI/LLM 相关技能集
+│   │   └── README.md                  # AI 技能索引
+│   └── domain/                        # 特定领域技能集
+│       └── README.md                  # 领域技能索引
 └── docs/                              # 文档
     ├── how-to-add-skill.md            # 如何添加新技能
     └── UKUI接口技能规划.md             # UKUI 接口技能规划文档
