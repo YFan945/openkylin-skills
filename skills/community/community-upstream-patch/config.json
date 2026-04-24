@@ -1,0 +1,13 @@
+{
+  "name": "community-upstream-patch",
+  "display_name": "向上游提交 Patch",
+  "description": "指导将 openKylin 社区修改提交到上游项目（openEuler/Linux 内核）的完整流程",
+  "version": "1.0.0",
+  "author": "openKylin Community",
+  "tags": ["patch", "upstream", "PR", "git", "contribution"],
+  "upstream_mapping": {
+    "kernel": "https://gitee.com/openeuler/kernel",
+    "base-libs": "https://gitee.com/openeuler",
+    "desktop": "https://gitee.com/openkylin"
+  }
+}
