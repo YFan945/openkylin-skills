@@ -10,18 +10,18 @@
 openkylin-skills/
 ├── README.md                          # 本文件
 ├── skills/                            # 技能目录
-│   ├── proposed-monitor/              # PROPOSED 分支监控技能
-│   │   ├── SKILL.md                   # 技能说明（主文件）
-│   │   ├── config.json                # 配置参数
-│   │   └── references/                # 参考资料
-│   │       └── record_template.md    # 记录文件模板
 │   ├── ukui/                          # UKUI 桌面环境技能集
 │   │   └── README.md                  # UKUI 技能索引
 │   ├── linux-generic/                 # Linux 通用技能集
 │   │   └── README.md                  # Linux 技能索引
 │   ├── devops/                        # 开发运维技能集
 │   │   └── README.md                  # DevOps 技能索引
-│   ├── community/                      # 社区贡献技能集
+│   ├── community/                     # 社区贡献技能集
+│   │   ├── proposed-monitor/          # PROPOSED 分支监控技能
+│   │   │   ├── SKILL.md               # 技能说明（主文件）
+│   │   │   ├── config.json            # 配置参数
+│   │   │   └── references/            # 参考资料
+│   │   │       └── record_template.md
 │   │   └── README.md                  # 社区技能索引
 │   ├── ai/                            # AI/LLM 相关技能集
 │   │   └── README.md                  # AI 技能索引
@@ -35,11 +35,6 @@ openkylin-skills/
 ---
 
 ## 🛠️ 已有技能
-
-### 编译监控
-| 技能名称 | 功能描述 | 依赖 |
-|----------|----------|------|
-| `proposed-monitor` | 监控 PROPOSED 分支编译状态，统计各架构编译结果 | agent-browser |
 
 ### UKUI 桌面环境控制
 详见 [UKUI 技能集](skills/ukui/README.md)
