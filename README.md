@@ -65,6 +65,12 @@ skill_load("proposed-monitor")
 
 ---
 
+## 💬 反馈与支持
+
+遇到问题或有建议？查看 [反馈与支持](docs/feedback.md)
+
+---
+
 ## 🤝 如何贡献新技能
 
 欢迎社区小伙伴贡献技能！详见 [如何贡献技能](docs/how-to-add-skill.md)。
