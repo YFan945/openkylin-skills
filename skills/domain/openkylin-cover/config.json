@@ -1,0 +1,22 @@
+{
+  "width": 1200,
+  "height": 523,
+  "logo_url": "https://www.openkylin.top/public/images/openkylin/openkylin_logo1_01.png",
+  "logo_padding": 22,
+  "logo_height": 36,
+  "font_path": "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+  "font_size": 38,
+  "colors": {
+    "bg_reference": [222, 226, 230],
+    "text_security": [210, 40, 30],
+    "text_normal": [0, 82, 155],
+    "text_shadow": [0, 0, 0, 60],
+    "strip_bg": [255, 255, 255, 220]
+  },
+  "artifact_detection": {
+    "threshold": 80,
+    "scan_area": [0, 0, 370, 80]
+  },
+  "bottom_margin": 35,
+  "strip_top_margin": 14
+}
