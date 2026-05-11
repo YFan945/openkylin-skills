@@ -48,33 +48,57 @@ openkylin-skills/
 | 通知提醒 | 1 | 桌面通知 |
 | 应用管理 | 1 | 应用查询与自启动管理 |
 
-### 社区贡献技能
-详见 [社区技能集](skills/community/README.md)
-
-| 分类 | 技能数量 | 主要功能 |
-|------|----------|----------|
-| 分支监控 | 1 | PROPOSED 分支变更监控 |
-
-### 内容创作技能
-详见 [领域技能集](skills/domain/README.md)
-
-| 技能名称 | 功能描述 | 状态 |
-|----------|----------|------|
-| `openkylin-cover` | 公众号封面图生成 | ✅ 已完成 |
-
 ---
 
 ## 📖 如何使用技能
 
-### 1. 安装
-将对应的技能目录复制到 AI Agent 的技能目录下。
+### 方式一：对话式安装（推荐）
 
-### 2. 调用
-```python
-skill_load("proposed-monitor")
+直接告诉你的 OpenClaw Agent 要安装哪个技能，它会自动处理：
+
+```
+帮我安装 ukui-bluetooth 技能
 ```
 
-### 3. 定时执行
+Agent 会通过 ClawHub 注册表或 Gitee 仓库自动查找、下载并安装技能，无需手动操作。
+
+### 方式二：CLI 命令安装
+
+```bash
+# 从 ClawHub 注册表安装（技能需已发布到 ClawHub）
+openclaw skill install ukui-bluetooth
+
+# 从 Gitee 仓库安装（先克隆，再用 --path 安装）
+git clone https://gitee.com/openkylin/openkylin-skills.git
+openclaw skill install --path ./openkylin-skills/skills/ukui/ukui-bluetooth
+```
+
+### 方式三：手动安装
+
+将对应的技能目录复制到 OpenClaw 的技能目录下：
+
+```bash
+cp -r skills/ukui/ukui-bluetooth ~/.openclaw/skills/
+```
+
+### 调用技能
+
+安装完成后，在对话中直接描述需求即可触发对应技能：
+
+```
+打开蓝牙
+把音量调到 50%
+切换深色主题
+```
+
+也可以通过 CLI 手动加载：
+
+```bash
+openclaw skill load ukui-bluetooth
+```
+
+### 定时执行
+
 通过 Calendar 创建定时任务，在 description 中引用技能。
 
 ---
@@ -98,7 +122,7 @@ skill_load("proposed-monitor")
 | 社区贡献 | PROPOSED 监控、Issue 管理、仓库操作等 |
 | 开发运维 | 编译构建、CI/CD、Docker、自动化脚本等 |
 | AI/LLM 相关 | Prompt 模板、Agent 架构、RAG 实现等 |
-| 特定领域 | 文档写作、安全审计、性能调优、数据分析、内容创作等 |
+| 特定领域 | 文档写作、安全审计、性能调优、数据分析等 |
 
 ---
 
