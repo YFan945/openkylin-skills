@@ -66,11 +66,11 @@ Agent 会通过 ClawHub 注册表或 Gitee 仓库自动查找、下载并安装�
 
 ```bash
 # 从 ClawHub 注册表安装（技能需已发布到 ClawHub）
-openclaw skill install ukui-bluetooth
+openclaw skills install ukui-bluetooth
 
-# 从 Gitee 仓库安装（先克隆，再用 --path 安装）
+# 从 Gitee 仓库安装（先克隆，再复制到 skills 目录）
 git clone https://gitee.com/openkylin/openkylin-skills.git
-openclaw skill install --path ./openkylin-skills/skills/ukui/ukui-bluetooth
+cp -r openkylin-skills/skills/ukui/ukui-bluetooth ~/.openclaw/skills/
 ```
 
 ### 方式三：手动安装
@@ -94,7 +94,7 @@ cp -r skills/ukui/ukui-bluetooth ~/.openclaw/skills/
 也可以通过 CLI 手动加载：
 
 ```bash
-openclaw skill load ukui-bluetooth
+openclaw skills load ukui-bluetooth
 ```
 
 ### 定时执行
