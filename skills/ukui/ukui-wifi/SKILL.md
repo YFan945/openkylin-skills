@@ -1,52 +1,46 @@
-# 无线网络 (WIFI) 对话测试
-
-## 测试流程
-
-### 1. 查状态
-> WiFi开着吗
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/WIFI \
-  --method org.ukui.Framework.Devices.WIFI.IsEnable
-```
-
-### 2. 开启WiFi
-> 打开WiFi
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/WIFI \
-  --method org.ukui.Framework.Devices.WIFI.Enable true
-```
-
-### 3. 关闭WiFi
-> 关掉WiFi
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/WIFI \
-  --method org.ukui.Framework.Devices.WIFI.Enable false
-```
-
-### 4. 查设备列表
-> WiFi设备有哪些
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/WIFI \
-  --method org.ukui.Framework.Devices.WIFI.GetAllDevices
-```
-
+---
+name: ukui-wifi
+description: 控制 openKylin UKUI 无线网络：开关 WiFi、查询状态、列出 WiFi 设备。
+metadata:
+  {
+    "openclaw": { "os": ["linux"], "requires": { "bins": ["gdbus"] } },
+  }
 ---
 
-## 完整对话样例
+# UKUI WiFi 控制
 
-**你**: WiFi状态
-**誩**: ✅ 当前已开启
+通过 D-Bus `org.ukui.Framework.Devices.WIFI` 控制无线网络。
 
-**你**: 关掉WiFi
-**誩**: ✅ WiFi已关闭
+基础命令：
+```
+gdbus call --session --dest org.ukui.Framework \
+  --object-path /org/ukui/Framework/Devices/WIFI
+```
 
-**你**: 再打开
-**誩**: ✅ WiFi已开启
+## 查询与开关
+
+### 查询 WiFi 开关状态
+```
+METHOD org.ukui.Framework.Devices.WIFI.IsEnable
+```
+
+### 开启/关闭 WiFi
+```
+METHOD org.ukui.Framework.Devices.WIFI.Enable boolean:{enabled}
+```
+- `true` = 开启
+- `false` = 关闭
+
+## 设备列表
+
+### 列出 WiFi 设备
+```
+METHOD org.ukui.Framework.Devices.WIFI.GetAllDevices
+```
+
+## 使用示例
+
+- "WiFi 开着吗"
+- "打开 WiFi"
+- "关掉 WiFi"
+- "WiFi 设备有哪些"

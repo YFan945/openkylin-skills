@@ -1,110 +1,81 @@
-# 音频 (Audio) 对话测试
-
-## 测试流程
-
-### 1. 查输出音量
-> 当前音量多大
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/Audio \
-  --method org.ukui.Framework.Devices.Audio.getSinkVolume
-```
-
-### 2. 设置输出音量
-> 音量调到60
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/Audio \
-  --method org.ukui.Framework.Devices.Audio.setSinkVolume 60
-```
-
-### 3. 静音
-> 静音
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/Audio \
-  --method org.ukui.Framework.Devices.Audio.setSinkMute true
-```
-
-### 4. 取消静音
-> 取消静音
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/Audio \
-  --method org.ukui.Framework.Devices.Audio.setSinkMute false
-```
-
-### 5. 查静音状态
-> 现在静音着吗
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/Audio \
-  --method org.ukui.Framework.Devices.Audio.getSinkMute
-```
-
-### 6. 查输出设备
-> 当前用的什么输出设备
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/Audio \
-  --method org.ukui.Framework.Devices.Audio.getSinkDevice
-```
-
-### 7. 查麦克风音量
-> 麦克风音量多少
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/Audio \
-  --method org.ukui.Framework.Devices.Audio.getSourceVolume
-```
-
-### 8. 设置麦克风音量
-> 麦克风调到50
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/Audio \
-  --method org.ukui.Framework.Devices.Audio.setSourceVolume 50
-```
-
-### 9. 麦克风静音
-> 麦克风静音
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/Audio \
-  --method org.ukui.Framework.Devices.Audio.setSourceMute true
-```
-
-### 10. 切换输出设备
-> 切换到扬声器输出
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/Devices/Audio \
-  --method org.ukui.Framework.Devices.Audio.setSinkDevice \
-  "alsa_output.pci-0000_00_1f.3.analog-stereo" "analog-output-speaker"
-```
-
+---
+name: ukui-volume
+description: 控制 openKylin UKUI 音频：输出音量、静音、麦克风音量、输出/输入设备切换。通过 D-Bus 操作 PulseAudio/PipeWire。
+metadata:
+  {
+    "openclaw": { "os": ["linux"], "requires": { "bins": ["gdbus"] } },
+  }
 ---
 
-## 完整对话样例
+# UKUI 音频控制
 
-**你**: 音量调到40
-**誩**: ✅ 已设为40
+通过 D-Bus `org.ukui.Framework.Devices.Audio` 控制音频。
 
-**你**: 静音
-**誩**: ✅ 已静音
+基础命令：
+```
+gdbus call --session --dest org.ukui.Framework \
+  --object-path /org/ukui/Framework/Devices/Audio
+```
 
-**你**: 取消静音，调到60
-**誩**: ✅ 已取消静音，音量设为60
+## 输出音量
 
-**你**: 麦克风静音
-**誩**: ✅ 麦克风已静音
+### 查询当前输出音量
+```
+METHOD org.ukui.Framework.Devices.Audio.getSinkVolume
+```
+
+### 设置输出音量（0-100）
+```
+METHOD org.ukui.Framework.Devices.Audio.setSinkVolume uint32:{volume}
+```
+例：`... --method org.ukui.Framework.Devices.Audio.setSinkVolume 60`
+
+### 静音/取消静音
+```
+METHOD org.ukui.Framework.Devices.Audio.setSinkMute boolean:{muted}
+```
+- `true` = 静音
+- `false` = 取消静音
+
+### 查询静音状态
+```
+METHOD org.ukui.Framework.Devices.Audio.getSinkMute
+```
+
+## 输出设备
+
+### 查询当前输出设备
+```
+METHOD org.ukui.Framework.Devices.Audio.getSinkDevice
+```
+
+### 切换输出设备
+```
+METHOD org.ukui.Framework.Devices.Audio.setSinkDevice string:{deviceName} string:{port}
+```
+例：`... --method org.ukui.Framework.Devices.Audio.setSinkDevice "alsa_output.pci-0000_00_1f.3.analog-stereo" "analog-output-speaker"`
+
+## 麦克风
+
+### 查询麦克风音量
+```
+METHOD org.ukui.Framework.Devices.Audio.getSourceVolume
+```
+
+### 设置麦克风音量（0-100）
+```
+METHOD org.ukui.Framework.Devices.Audio.setSourceVolume uint32:{volume}
+```
+
+### 麦克风静音/取消静音
+```
+METHOD org.ukui.Framework.Devices.Audio.setSourceMute boolean:{muted}
+```
+
+## 使用示例
+
+- "音量调到 40"
+- "静音" / "取消静音"
+- "麦克风静音"
+- "麦克风调到 50"
+- "切换到扬声器输出"

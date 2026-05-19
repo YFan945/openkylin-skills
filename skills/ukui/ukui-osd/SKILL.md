@@ -1,187 +1,114 @@
-# OSD显示 (OsdServer) 对话测试
-
-## 测试流程
-
-### 1. 显示音量条
-> 显示音量OSD
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowVolumeBar 60 100
-```
-
-### 2. 音量条+静音
-> 显示静音OSD
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowVolumeBarWithMute 60 100 true
-```
-
-### 3. 亮度条
-> 显示亮度OSD
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowBrightnessBar 70 100
-```
-
-### 4. 飞行模式
-> 飞行模式开/关
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowFlightModeOSD true
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowFlightModeOn
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowFlightModeOff
-```
-
-### 5. 触摸板状态
-> 触摸板开/关
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowTouchpadStatusOSD true
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowTouchpadStatusOn
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowTouchpadStatusOff
-```
-
-### 6. 麦克风状态
-> 麦克风开/关
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowMicrophoneStatusOSD true
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowMicrophoneStatusOn
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowMicrophoneStatusOff
-```
-
-### 7. 摄像头状态
-> 摄像头开/关
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowCameraStatusOSD true
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowCameraStatusOn
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowCameraStatusOff
-```
-
-### 8. 音频状态
-> 显示音频状态
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowAudioStatusOSD true
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowAudioStatusOn
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowAudioStatusOff
-```
-
-### 9. 电源模式OSD
-> 电源模式切换
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowPowerModeOSD 0
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowPowerModePerformance
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowPowerModeEco
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowPowerModeAuto
-```
-
-### 10. WiFi状态
-> 显示WiFi状态
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowWifiModeOSD true
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowWifiModeOn
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowWifiModeOff
-```
-
-### 11. 自定义OSD
-> 显示自定义图标
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowCustomOSD "my-icon"
-```
-
-### 12. 自定义进度条
-> 显示自定义进度条
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/OsdServer \
-  --method org.ukui.Framework.UI.OsdServer.ShowBarWindow "my-bar" 50 100
-```
-
+---
+name: ukui-osd
+description: 在 openKylin UKUI 桌面显示 OSD（屏幕显示）通知：音量条、亮度条、飞行模式、触摸板/麦克风/摄像头/WiFi 状态、电源模式、自定义图标/进度条。
+metadata:
+  {
+    "openclaw": { "os": ["linux"], "requires": { "bins": ["gdbus"] } },
+  }
 ---
 
-## 完整对话样例
+# UKUI OSD 通知显示
 
-**你**: 显示音量OSD，当前60
-**誩**: [OSD显示：音量条60]
+通过 D-Bus `org.ukui.Framework.UI.OsdServer` 显示 OSD 通知。
 
-**你**: 显示亮度OSD 70%
-**誩**: [OSD显示：亮度条70]
+基础命令：
+```
+gdbus call --session --dest org.ukui.Framework \
+  --object-path /org/ukui/Framework/UI/OsdServer
+```
 
-**你**: 显示飞行模式已开
-**誩**: [OSD显示：飞行模式开]
+## 音量 OSD
 
-**你**: 显示性能模式
-**誩**: [OSD显示：性能模式图标]
+### 音量条
+```
+METHOD ShowVolumeBar uint32:{current} uint32:{max}
+```
+
+### 音量条 + 静音状态
+```
+METHOD ShowVolumeBarWithMute uint32:{current} uint32:{max} boolean:{muted}
+```
+
+## 亮度 OSD
+
+### 亮度条
+```
+METHOD ShowBrightnessBar uint32:{current} uint32:{max}
+```
+
+## 飞行模式
+
+```
+METHOD ShowFlightModeOSD boolean:{enabled}
+METHOD ShowFlightModeOn
+METHOD ShowFlightModeOff
+```
+
+## 触摸板状态
+
+```
+METHOD ShowTouchpadStatusOSD boolean:{enabled}
+METHOD ShowTouchpadStatusOn
+METHOD ShowTouchpadStatusOff
+```
+
+## 麦克风状态
+
+```
+METHOD ShowMicrophoneStatusOSD boolean:{enabled}
+METHOD ShowMicrophoneStatusOn
+METHOD ShowMicrophoneStatusOff
+```
+
+## 摄像头状态
+
+```
+METHOD ShowCameraStatusOSD boolean:{enabled}
+METHOD ShowCameraStatusOn
+METHOD ShowCameraStatusOff
+```
+
+## 音频状态
+
+```
+METHOD ShowAudioStatusOSD boolean:{enabled}
+METHOD ShowAudioStatusOn
+METHOD ShowAudioStatusOff
+```
+
+## WiFi 状态
+
+```
+METHOD ShowWifiModeOSD boolean:{enabled}
+METHOD ShowWifiModeOn
+METHOD ShowWifiModeOff
+```
+
+## 电源模式
+
+```
+METHOD ShowPowerModeOSD uint32:{mode}
+METHOD ShowPowerModePerformance
+METHOD ShowPowerModeEco
+METHOD ShowPowerModeAuto
+```
+
+## 自定义
+
+### 自定义图标 OSD
+```
+METHOD ShowCustomOSD string:{iconName}
+```
+
+### 自定义进度条
+```
+METHOD ShowBarWindow string:{barName} uint32:{current} uint32:{max}
+```
+
+## 使用示例
+
+- "显示音量 OSD 60/100"
+- "显示亮度 OSD 70%"
+- "显示飞行模式已开"
+- "显示触摸板已关"
+- "显示性能模式"

@@ -1,156 +1,113 @@
-# 任务栏 (Panel) 对话测试
-
-## 测试流程
-
-### 1. 查合并图标
-> 任务栏图标是合并的吗
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.GetMergeIcons
-```
-返回值: 0=从不合并, 1=始终合并, 2=窗口满时合并
-
-### 2. 设置合并图标
-> 任务栏图标始终合并
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.SetMergeIcon 1
-```
-
-### 3. 面板位置
-> 任务栏位置
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.GetPanelLocation
-```
-返回值: 0=底部, 1=顶部, 2=左侧, 3=右侧
-
-### 4. 设置面板位置
-> 任务栏移到顶部
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.SetPanelLocation 1
-```
-
-### 5. 面板尺寸
-> 任务栏调大
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.GetPanelSizePolicy
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.SetPanelSizePolicy 2
-```
-可选值: 0=小, 1=中, 2=大
-
-### 6. 自动隐藏
-> 任务栏自动隐藏
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.GetPanelAutoHide
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.SetPanelAutoHide true
-```
-
-### 7. 锁定面板
-> 锁定任务栏
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.GetPanelLockState
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.SetPanelLockState true
-```
-
-### 8. 所有屏幕显示面板
-> 所有屏幕都显示任务栏
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.GetShowPanelOnAllScreens
-
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.SetShowPanelOnAllScreens true
-```
-
-### 9. 所有面板显示托盘
-> 所有面板都显示系统托盘
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.SetShowSystemTrayOnAllPanels true
-```
-
-### 10. 任务栏图标显示策略
-> 任务栏图标显示在所有工作区
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.SetTaskBarIconsShowedOn 1
-```
-可选值: 0=仅当前工作区, 1=所有工作区
-
-### 11. 任务视图按钮
-> 显示任务视图按钮
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.SetShowTaskView true
-```
-
-### 12. 搜索按钮
-> 显示搜索按钮
-
-```
-gdbus call --session --dest org.ukui.Framework \
-  --object-path /org/ukui/Framework/UI/Panel \
-  --method org.ukui.Framework.UI.Panel.SetShowSearch true
-```
-
+---
+name: ukui-panel
+description: 配置 openKylin UKUI 任务栏：位置（底部/顶部/左/右）、尺寸（小/中/大）、合并图标、自动隐藏、锁定、多屏显示、托盘、搜索/任务视图按钮。
+metadata:
+  {
+    "openclaw": { "os": ["linux"], "requires": { "bins": ["gdbus"] } },
+  }
 ---
 
-## 完整对话样例
+# UKUI 任务栏设置
 
-**你**: 任务栏调大
-**誩**: ✅ 已设为最大尺寸
+通过 D-Bus `org.ukui.Framework.UI.Panel` 配置任务栏（面板）。
 
-**你**: 任务栏自动隐藏
-**誩**: ✅ 已开启自动隐藏
+基础命令：
+```
+gdbus call --session --dest org.ukui.Framework \
+  --object-path /org/ukui/Framework/UI/Panel
+```
 
-**你**: 任务栏移到顶部
-**誩**: ✅ 已移到顶部
+## 位置
 
-**你**: 图标始终合并
-**誩**: ✅ 图标已设为始终合并
+### 查询面板位置
+```
+METHOD GetPanelLocation
+```
+返回值：0=底部, 1=顶部, 2=左侧, 3=右侧
 
-**你**: 锁住任务栏
-**誩**: ✅ 任务栏已锁定
+### 设置面板位置
+```
+METHOD SetPanelLocation uint32:{location}
+```
 
-**你**: 所有屏幕都显示任务栏
-**誩**: ✅ 已开启多屏显示任务栏
+## 大小
 
-**你**: 显示搜索和任务视图按钮
-**誩**: ✅ 已显示搜索按钮和任务视图按钮
+### 查询/设置面板尺寸策略
+```
+METHOD GetPanelSizePolicy
+METHOD SetPanelSizePolicy uint32:{size}
+```
+- 0 = 小
+- 1 = 中
+- 2 = 大
+
+## 图标合并
+
+### 查询/设置图标合并策略
+```
+METHOD GetMergeIcons
+METHOD SetMergeIcon uint32:{mode}
+```
+- 0 = 从不合并
+- 1 = 始终合并
+- 2 = 窗口满时合并
+
+## 自动隐藏
+
+### 查询/设置自动隐藏
+```
+METHOD GetPanelAutoHide
+METHOD SetPanelAutoHide boolean:{enabled}
+```
+
+## 锁定
+
+### 查询/设置面板锁定
+```
+METHOD GetPanelLockState
+METHOD SetPanelLockState boolean:{locked}
+```
+
+## 多屏
+
+### 所有屏幕显示面板
+```
+METHOD GetShowPanelOnAllScreens
+METHOD SetShowPanelOnAllScreens boolean:{enabled}
+```
+
+### 所有面板显示系统托盘
+```
+METHOD SetShowSystemTrayOnAllPanels boolean:{enabled}
+```
+
+## 任务栏图标
+
+### 图标显示工作区策略
+```
+METHOD SetTaskBarIconsShowedOn uint32:{scope}
+```
+- 0 = 仅当前工作区
+- 1 = 所有工作区
+
+## 按钮显示
+
+### 显示/隐藏任务视图按钮
+```
+METHOD SetShowTaskView boolean:{enabled}
+```
+
+### 显示/隐藏搜索按钮
+```
+METHOD SetShowSearch boolean:{enabled}
+```
+
+## 使用示例
+
+- "任务栏调大"
+- "任务栏自动隐藏"
+- "任务栏移到顶部"
+- "图标始终合并"
+- "锁住任务栏"
+- "所有屏幕都显示任务栏"
+- "显示搜索和任务视图按钮"
