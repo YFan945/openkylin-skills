@@ -30,11 +30,12 @@ import platform
 CDP_PORT = 9022
 CDP_URL = f"http://localhost:{CDP_PORT}"
 
-# 浏览器配置
+# 浏览器配置（按优先级排序）
 BROWSERS = {
     "Linux": {
-        "edge": ["microsoft-edge", "microsoft-edge-stable"],
+        "qaxbrowser": ["qaxbrowser-safe-stable"],
         "chrome": ["google-chrome", "google-chrome-stable"],
+        "edge": ["microsoft-edge", "microsoft-edge-stable"],
         "chromium": ["chromium", "chromium-browser"],
     },
     "Darwin": {
@@ -110,9 +111,10 @@ def find_browser():
 
 # 各浏览器可能出现的实际进程名（有的发行版用 wrapper 脚本，实际二进制名不同）
 BROWSER_PROCESS_NAMES = {
-    "edge":   ["microsoft-edge", "microsoft-edge-stable", "msedge", "msedge-stable"],
-    "chrome": ["google-chrome", "google-chrome-stable", "chrome", "chromium"],
-    "chromium": ["chromium", "chromium-browser", "chrome"],
+    "qaxbrowser": ["qaxbrowser-safe-stable"],
+    "chrome":     ["google-chrome", "google-chrome-stable", "chrome", "chromium"],
+    "edge":       ["microsoft-edge", "microsoft-edge-stable", "msedge", "msedge-stable"],
+    "chromium":   ["chromium", "chromium-browser", "chrome"],
 }
 
 

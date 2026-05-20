@@ -2,7 +2,7 @@
 
 ## 技能描述
 
-通过 Chrome DevTools Protocol (CDP) 连接浏览器，实现网页自动化操作：打开页面、截图、读取内容、执行 JavaScript、点击、输入等。无需浏览器扩展，纯命令行控制。
+通过 Chrome DevTools Protocol (CDP) 连接浏览器（支持奇安信浏览器/Chrome/Edge/Chromium），实现网页自动化操作：打开页面、截图、读取内容、执行 JavaScript、点击、输入等。无需浏览器扩展，纯命令行控制。
 
 ## 使用场景
 
@@ -20,7 +20,7 @@
 python3 linux-browser-control start
 ```
 
-自动查找已安装的 Edge/Chrome/Chromium，以 `--remote-debugging-port=9022` 参数启动，浏览器后台运行。
+按优先级自动查找浏览器：奇安信浏览器 → Chrome → Edge → Chromium。以 `--remote-debugging-port=9022` 参数启动，浏览器后台运行。
 
 ### 2. 打开页面
 
@@ -67,7 +67,7 @@ python3 linux-browser-control type <page_id> "#search-input" "关键词"
 ## 依赖技能
 
 - `python3`、`curl`、`websockets` (Python 包)
-- 已安装 Edge/Chrome/Chromium 浏览器
+- 已安装奇安信浏览器 / Chrome / Edge / Chromium 之一
 
 ## 命令一览
 
