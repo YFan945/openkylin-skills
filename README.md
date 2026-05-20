@@ -71,16 +71,12 @@ openkylin-skills/
 直接告诉你的 OpenClaw Agent 要安装哪个技能，它会自动处理：
 
 ```
-帮我安装 ukui-bluetooth 技能
+帮我安装https://gitee.com/openkylin/openkylin-skills里的ukui-bluetooth 技能
 ```
-
-Agent 会通过 ClawHub 注册表或 Gitee 仓库自动查找、下载并安装技能，无需手动操作。
 
 ### 方式二：CLI 命令安装
 
 ```bash
-# 从 ClawHub 注册表安装（技能需已发布到 ClawHub）
-openclaw skills install ukui-bluetooth
 
 # 从 Gitee 仓库安装（先克隆，再复制到 skills 目录）
 git clone https://gitee.com/openkylin/openkylin-skills.git
@@ -164,5 +160,4 @@ THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, E
 
 ## 👥 维护者
 
-- SIG: AutonomousAgent（智能体自治）
 - Maintainer: kiber234324
