@@ -78,10 +78,10 @@ AI 根据主题特性推荐最合适风格。用户有明确偏好则优先遵�
 
 ## 输出产物
 
-- Markdown 结构化 Prompt
-- JSON 格式 Prompt
-- 纯文本 Prompt（可复制使用）
-- 英文 Prompt（适用于 Midjourney/SD）
+1. **Markdown 结构化 Prompt**：含完整维度描述
+2. **JSON 格式 Prompt**：便于程序调用
+3. **纯文本 Prompt**：可复制直接使用
+4. **英文 Prompt**：适用于 Midjourney/Stable Diffusion
 
 ## 注意事项
 

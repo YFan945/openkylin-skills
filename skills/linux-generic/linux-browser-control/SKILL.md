@@ -17,7 +17,7 @@
 ### 1. 启动浏览器（CDP 模式）
 
 ```bash
-python3 browser-control start
+python3 linux-browser-control start
 ```
 
 自动查找已安装的 Edge/Chrome/Chromium，以 `--remote-debugging-port=9022` 参数启动，浏览器后台运行。
@@ -25,7 +25,7 @@ python3 browser-control start
 ### 2. 打开页面
 
 ```bash
-python3 browser-control open https://example.com
+python3 linux-browser-control open https://example.com
 ```
 
 返回页面 ID，供后续操作使用。
@@ -33,7 +33,7 @@ python3 browser-control open https://example.com
 ### 3. 读取页面内容
 
 ```bash
-python3 browser-control snapshot <page_id>
+python3 linux-browser-control snapshot <page_id>
 ```
 
 返回页面纯文本内容（`document.body.innerText`），适合 AI 提取信息。
@@ -41,7 +41,7 @@ python3 browser-control snapshot <page_id>
 ### 4. 截图
 
 ```bash
-python3 browser-control screenshot <page_id> output.png
+python3 linux-browser-control screenshot <page_id> output.png
 ```
 
 保存为 PNG 格式。
@@ -49,19 +49,19 @@ python3 browser-control screenshot <page_id> output.png
 ### 5. 执行 JavaScript
 
 ```bash
-python3 browser-control eval <page_id> "document.title"
+python3 linux-browser-control eval <page_id> "document.title"
 ```
 
 ### 6. 点击元素
 
 ```bash
-python3 browser-control click <page_id> "#submit-btn"
+python3 linux-browser-control click <page_id> "#submit-btn"
 ```
 
 ### 7. 输入文字
 
 ```bash
-python3 browser-control type <page_id> "#search-input" "关键词"
+python3 linux-browser-control type <page_id> "#search-input" "关键词"
 ```
 
 ## 依赖技能
@@ -87,9 +87,9 @@ python3 browser-control type <page_id> "#search-input" "关键词"
 
 ## 输出产物
 
-- 网页截图（PNG）
-- 网页纯文本内容
-- JavaScript 执行结果
+1. **网页截图**：PNG 格式
+2. **网页纯文本内容**：页面 innerText
+3. **JavaScript 执行结果**
 
 ## 注意事项
 
