@@ -65,6 +65,7 @@ openkylin-skills/
 | `ai-musecard` | 情绪金句插画卡片生成（风语绘） | ✅ 已完成 |
 | `ai-gridtale` | 宫格手绘故事图生成（格语） | ✅ 已完成 |
 | `ai-imgmuse` | AI 绘图 Prompt 生成器（图片姬） | ✅ 已完成 |
+| `ai-agnespaint` | AI 图片/视频生成（Agnes画影） | ✅ 已完成 |
 
 ### 自我探索技能
 | 技能名称 | 功能描述 | 状态 |
