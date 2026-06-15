@@ -12,6 +12,7 @@
 | `devops-dpkg-build` | dpkg-buildpackage 编译打包 | ⏳ 待开发 |
 | `devops-cmake` | cmake 构建系统 | ⏳ 待开发 |
 | `devops-make` | makefile 使用 | ⏳ 待开发 |
+| `okbs-build-checker` | OKBS 编译状态查询 | ✅ 已完成 |
 
 ### CI/CD
 | 技能名称 | 功能描述 | 状态 |
@@ -52,13 +53,13 @@
 
 | 分类 | 数量 |
 |------|------|
-| 编译构建 | 3 |
+| 编译构建 | 4 |
 | CI/CD | 3 |
 | 容器 | 3 |
 | 自动化脚本 | 3 |
 | 数据库 | 2 |
 | Web 服务 | 2 |
-| **总计** | **16** |
+| **总计** | **17** |
 
 ---
 

@@ -1,0 +1,25 @@
+{
+  "okbs": {
+    "base_url": "https://build.openkylin.top",
+    "default_series": "huanghe",
+    "default_distro": "openkylin"
+  },
+  "architectures": [
+    "amd64",
+    "arm64",
+    "loong64",
+    "riscv64",
+    "rv64g"
+  ],
+  "status_icons": {
+    "success": "✅",
+    "failed": "❌",
+    "depwait": "⚠️",
+    "needsbuild": "⏳",
+    "na": "N/A"
+  },
+  "output": {
+    "report_dir": "recent_memory/project/",
+    "screenshot_dir": "browser/screenshots/"
+  }
+}
