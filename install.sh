@@ -55,7 +55,7 @@ NC='\033[0m'
 declare -A AGENT_DIRS
 AGENT_DIRS=(
   ["openclaw"]="${HOME}/.openclaw/skills"
-  ["kylin-bot"]="${HOME}/.kylin-bot/skills"
+  ["kylin-bot"]="${HOME}/.kylinbot/workspace/skills"
   ["claw"]="${HOME}/.claw/skills"
 )
 
