@@ -9,6 +9,7 @@
 ```
 openkylin-skills/
 ├── README.md                          # 本文件
+├── install.sh                         # 一键安装脚本
 ├── skills/                            # 技能目录
 │   ├── ukui/                          # UKUI 桌面环境技能集
 │   │   └── README.md                  # UKUI 技能索引
@@ -101,29 +102,53 @@ openkylin-skills/
 
 ## 📖 如何使用技能
 
-### 方式一：对话式安装（推荐）
+### 方式一：一键安装（推荐）
 
-直接告诉你的 OpenClaw Agent 要安装哪个技能，它会自动处理：
+使用 `install.sh` 脚本，一条命令完成技能安装：
+
+```bash
+# 查看所有可用技能
+curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --list
+
+# 为 OpenClaw 安装全部技能
+curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --agent openclaw
+
+# 安装指定技能（逗号分隔可多选）
+curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --agent openclaw --skill ukui-volume,ukui-wifi
+
+# 按分类安装
+curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --agent kylin-bot --category ukui
+
+# 自定义安装路径
+curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --target /opt/my-agent/skills --all
+```
+
+支持以下智能体平台：
+
+| 平台 | 参数 | 默认安装路径 |
+|------|------|-------------|
+| OpenClaw | `--agent openclaw` | `~/.openclaw/skills/` |
+| Kylin Bot | `--agent kylin-bot` | `~/.kylin-bot/skills/` |
+| Claw | `--agent claw` | `~/.claw/skills/` |
+| 自定义 | `--target <路径>` | 用户指定 |
+
+> 设置 `GITEE_TOKEN` 环境变量可提高 API 速率限制。
+
+### 方式二：对话式安装
+
+直接告诉你的 AI Agent 要安装哪个技能，它会自动处理：
 
 ```
 帮我安装https://gitee.com/openkylin/openkylin-skills里的ukui-bluetooth 技能
 ```
 
-### 方式二：CLI 命令安装
-
-```bash
-
-# 从 Gitee 仓库安装（先克隆，再复制到 skills 目录）
-git clone https://gitee.com/openkylin/openkylin-skills.git
-cp -r openkylin-skills/skills/ukui/ukui-bluetooth ~/.openclaw/skills/
-```
-
 ### 方式三：手动安装
 
-将对应的技能目录复制到 OpenClaw 的技能目录下：
+克隆仓库后，将对应的技能目录复制到你的 Agent 技能目录下：
 
 ```bash
-cp -r skills/ukui/ukui-bluetooth ~/.openclaw/skills/
+git clone https://gitee.com/openkylin/openkylin-skills.git
+cp -r openkylin-skills/skills/ukui/ukui-bluetooth ~/.openclaw/skills/
 ```
 
 ### 调用技能
