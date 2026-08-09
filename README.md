@@ -128,7 +128,7 @@ curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | 
 | 平台 | 参数 | 默认安装路径 |
 |------|------|-------------|
 | OpenClaw | `--agent openclaw` | `~/.openclaw/skills/` |
-| Kylin Bot | `--agent kylin-bot` | `~/.kylin-bot/skills/` |
+| Kylin Bot | `--agent kylin-bot` | `~/.kylinbot/workspace/skills/` |
 | Claw | `--agent claw` | `~/.claw/skills/` |
 | 自定义 | `--target <路径>` | 用户指定 |
 
