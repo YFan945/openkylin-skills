@@ -356,7 +356,7 @@ Environment:
 
 Agent platforms:
   openclaw              Skills installed to ~/.openclaw/skills/<category>/<name>/
-  kylin-bot             Skills installed to ~/.kylin-bot/skills/<category>/<name>/
+  kylin-bot             Skills installed to ~/.kylinbot/workspace/skills/<category>/<name>/
   claw                  Skills installed to ~/.claw/skills/<category>/<name>/
   (custom)              Use --target to specify a custom path
 
@@ -427,7 +427,7 @@ prompt_agent() {
   if [[ -t 0 ]]; then
     echo -e "${BOLD}Select target agent platform:${NC}"
     echo "  1) openclaw    (OpenClaw Agent, ~/.openclaw/skills/)"
-    echo "  2) kylin-bot   (Kylin Bot, ~/.kylin-bot/skills/)"
+    echo "  2) kylin-bot   (Kylin Bot, ~/.kylinbot/workspace/skills/)"
     echo "  3) claw        (Claw Agent, ~/.claw/skills/)"
     echo "  4) custom      (Specify directory)"
     echo ""
