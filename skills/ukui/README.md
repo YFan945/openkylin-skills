@@ -123,6 +123,12 @@ gdbus call --session --dest org.ukui.Framework \
 | [`ukui-account`](ukui-account/SKILL.md) | 账号信息查询 | 📄 已添加 |
 | [`ukui-osd`](ukui-osd/SKILL.md) | OSD 通知显示 | 📄 已添加 |
 
+### 五、统一控制（1 个）
+
+| 技能名称 | 功能描述 | 文档状态 |
+|----------|----------|----------|
+| [`ukui-system-control`](ukui-system-control/SKILL.md) | 统一系统控制：音量/屏幕/电源/触摸板/任务栏/键盘/鼠标/OSD/导航/快捷键/网络/蓝牙 | 📄 已添加 |
+
 ---
 
 ## 📊 技能统计
@@ -133,7 +139,8 @@ gdbus call --session --dest org.ukui.Framework \
 | 输入设备 | 3 |
 | UI 个性化 | 5 |
 | 系统操作 | 4 |
-| **总计** | **19** |
+| 统一控制 | 1 |
+| **总计** | **20** |
 
 ---
 
