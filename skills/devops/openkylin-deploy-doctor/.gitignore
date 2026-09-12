@@ -1,0 +1,6 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Dev-only generator (not part of skill runtime)
+scripts/gen_preview.py
