@@ -85,6 +85,7 @@ openkylin-skills/
 |----------|----------|------|
 | `linux-browser-control` | 浏览器自动化控制（截图、读取、JS 执行） | ✅ 已完成 |
 | `linux-blaze-fan` | EC 风扇调速（炽风）——探接口、定方案、指数曲线控温 | ✅ 已完成 |
+| `openkylin-shot-guard` | 截图守卫：拦截黑屏/不落盘/重复图/窄条四类失败（Wayland 双屏适配） | ✅ 已完成 |
 
 ### 开发运维技能
 详见 [DevOps 技能集](skills/devops/README.md)
