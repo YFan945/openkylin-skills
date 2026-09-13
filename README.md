@@ -86,6 +86,14 @@ openkylin-skills/
 | `linux-browser-control` | 浏览器自动化控制（截图、读取、JS 执行） | ✅ 已完成 |
 | `linux-blaze-fan` | EC 风扇调速（炽风）——探接口、定方案、指数曲线控温 | ✅ 已完成 |
 
+### 开发运维技能
+详见 [DevOps 技能集](skills/devops/README.md)
+
+| 技能名称 | 功能描述 | 状态 |
+|----------|----------|------|
+| `openkylin-deploy-doctor` | openKylin Docker 容器栈部署诊断与修复（11 项自动检查 + 修复脚本生成） | ✅ 已完成 |
+| `openkylin-rpa-patrol` | openKylin 服务栈巡检（基于 **Astron 原生 RPA 执行引擎**，非手写脚本） | ✅ 已完成 |
+
 ### 知识管理技能
 | 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
