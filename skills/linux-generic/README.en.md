@@ -1,0 +1,96 @@
+# Linux Generic Skills
+
+Generic capabilities related to openKylin/Linux systems, helping Agents operate Linux environments better.
+
+---
+
+## 📁 Skill Categories
+
+### System Information
+| Skill | Description | Status |
+|----------|----------|------|
+| `linux-system-info` | Get system version, kernel, and hardware info | ⏳ Planned |
+| `linux-cpu-info` | CPU information query | ⏳ Planned |
+| `linux-memory-info` | Memory usage | ⏳ Planned |
+
+### Package Management
+| Skill | Description | Status |
+|----------|----------|------|
+| `linux-apt` | apt package query, install, and upgrade | ⏳ Planned |
+| `linux-dnf` | dnf/yum package management | ⏳ Planned |
+
+### Service Management
+| Skill | Description | Status |
+|----------|----------|------|
+| `linux-systemd` | systemd service start/stop and status | ⏳ Planned |
+| `linux-service` | Legacy init.d service management | ⏳ Planned |
+
+### Users and Permissions
+| Skill | Description | Status |
+|----------|----------|------|
+| `linux-user-management` | User creation and permission assignment | ⏳ Planned |
+| `linux-sudo` | sudo configuration and management | ⏳ Planned |
+
+### Disk and Storage
+| Skill | Description | Status |
+|----------|----------|------|
+| `linux-disk-usage` | Disk usage inspection | ⏳ Planned |
+| `linux-mount` | Partition mount management | ⏳ Planned |
+| `linux-lvm` | LVM logical volume management | ⏳ Planned |
+
+### Network
+| Skill | Description | Status |
+|----------|----------|------|
+| `linux-network-diagnosis` | Network diagnostics (IP, routes, DNS) | ⏳ Planned |
+| `linux-firewall` | iptables/ufw firewall configuration | ⏳ Planned |
+
+### Hardware Control
+| Skill | Description | Status |
+|----------|----------|------|
+| `linux-blaze-fan` | EC fan speed control (Blaze Fan) — probe interfaces, pick a method, exponential-curve temperature control | ✅ Completed |
+
+### Logs and Monitoring
+| Skill | Description | Status |
+|----------|----------|------|
+| `linux-log-analysis` | journal/log viewing and analysis | ⏳ Planned |
+| `linux-process` | Process inspection and killing | ⏳ Planned |
+| `linux-cron` | crontab scheduled tasks | ⏳ Planned |
+
+### Browser and Web
+| Skill | Description | Status |
+|----------|----------|------|
+| `linux-browser-control` | Browser automation control (screenshots, reading, JS execution) | ✅ Completed |
+
+---
+
+## 📊 Skill Statistics
+
+| Category | Count |
+|------|------|
+| System Information | 3 |
+| Package Management | 2 |
+| Service Management | 2 |
+| Users and Permissions | 2 |
+| Disk and Storage | 3 |
+| Network | 2 |
+| Hardware Control | 1 |
+| Logs and Monitoring | 3 |
+| Browser and Web | 1 |
+| **Total** | **19** |
+
+---
+
+## 🛠️ Development Guide
+
+Directory structure for each skill:
+```
+linux-xxx/
+├── SKILL.md           # 技能说明（主文件）
+├── config.json        # 配置参数
+└── references/        # 参考资料
+```
+
+Development steps:
+1. Create a skill subdirectory under this directory
+2. Write the `SKILL.md`
+3. Update the status in this file
