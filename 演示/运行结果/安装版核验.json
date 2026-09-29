@@ -1,0 +1,11 @@
+{
+  "artifact_id": "health-lz_qt05n",
+  "hashes_verified": true,
+  "engine": "astronverse.executor.debug.bdb.CustomBdb",
+  "engine_sha256": "be148636dff185e4b8fddbcfedce0a0769b6f1389ad9827bac43ccd0145f207a",
+  "native_rpa_verified": true,
+  "event_keys": [
+    "OpenKylinHealth.inspect_system",
+    "OpenKylinHealth.save_report"
+  ]
+}

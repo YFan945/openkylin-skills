@@ -36,6 +36,7 @@
 | `devops-python-script` | Python 自动化脚本 | ⏳ 待开发 |
 | `devops-ansible` | Ansible 自动化运维 | ⏳ 待开发 |
 | `openkylin-rpa-patrol` | openKylin 服务栈巡检（基于 **Astron 原生 RPA 执行引擎**，非手写脚本） | ✅ 已完成 |
+| [openkylin-health-report](openkylin-health-report/SKILL.md) | Astron Agent 调用原生 RPA，只读巡检并生成本地健康报告 | ✅ 已完成 |
 
 ### 数据库
 | 技能名称 | 功能描述 | 状态 |
@@ -58,10 +59,10 @@
 | 编译构建 | 4 |
 | CI/CD | 3 |
 | 容器 | 4 |
-| 自动化脚本 | 4 |
+| 自动化脚本 | 5 |
 | 数据库 | 2 |
 | Web 服务 | 2 |
-| **总计** | **19** |
+| **总计** | **20** |
 
 ---
 

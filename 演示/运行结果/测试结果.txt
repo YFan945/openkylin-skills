@@ -1,0 +1,16 @@
+test_busy_run_rejected (test_health.BridgeTests.test_busy_run_rejected) ... ok
+test_failed_native_execution_is_not_success (test_health.BridgeTests.test_failed_native_execution_is_not_success) ... ok
+test_native_timeout (test_health.BridgeTests.test_native_timeout) ... ok
+test_rejects_commands_and_invalid_json (test_health.BridgeTests.test_rejects_commands_and_invalid_json) ... ok
+test_requires_authentication (test_health.BridgeTests.test_requires_authentication) ... ok
+test_command_timeout (test_health.DiagnosticsTests.test_command_timeout) ... ok
+test_failed_commands_are_unknown (test_health.DiagnosticsTests.test_failed_commands_are_unknown) ... ok
+test_html_escapes_system_and_check_text (test_health.DiagnosticsTests.test_html_escapes_system_and_check_text) ... ok
+test_limited_logs_are_unknown (test_health.DiagnosticsTests.test_limited_logs_are_unknown) ... ok
+test_stale_cache_is_unknown (test_health.DiagnosticsTests.test_stale_cache_is_unknown) ... ok
+test_wrong_system_rejected (test_health.DiagnosticsTests.test_wrong_system_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.016s
+
+OK
