@@ -14,6 +14,11 @@ Vertical-domain skills targeting specific application scenarios.
 | `domain-doc-changelog` | Changelog writing | ⏳ To be developed |
 | `domain-doc-translate` | Technical document translation | ⏳ To be developed |
 
+### Office Automation
+| Skill | Description | Status |
+|----------|----------|------|
+| `office-batch-to-pdf` | Batch convert office documents to PDF (Word/Excel/PPT) | ✅ Completed |
+
 ### Security Auditing
 | Skill | Description | Status |
 |----------|----------|------|
@@ -73,7 +78,8 @@ Vertical-domain skills targeting specific application scenarios.
 | Investment & Finance | 1 |
 | Internationalization | 2 |
 | Testing | 2 |
-| **Total** | **20** |
+| Office Automation | 1 |
+| **Total** | **21** |
 
 ---
 
