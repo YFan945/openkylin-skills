@@ -1,6 +1,6 @@
-{
-  "name": "openkylin-rag-builder",
-  "display_name": "openKylin 本地 RAG 构建助手（双人格+原生向量）",
+﻿{
+  "name": "ai-rag-build",
+  "display_name": "openKylin 鏈湴 RAG 鏋勫缓鍔╂墜锛堝弻浜烘牸+鍘熺敓鍚戦噺锛?,
   "version": "1.1.0",
   "license": "MulanPSL-2.0",
   "category": "ai",
@@ -8,7 +8,7 @@
   "openkylin": {
     "compatible_versions": ["2.0", "3.0"],
     "architectures": ["x86_64", "arm64"],
-    "verified_on": ["2026-09-30 openKylin 3.0(huanghe) x86_64 UKUI Wayland，原生 AI SDK 768维 gte-base 向量端到端验证"]
+    "verified_on": ["2026-09-30 openKylin 3.0(huanghe) x86_64 UKUI Wayland锛屽師鐢?AI SDK 768缁?gte-base 鍚戦噺绔埌绔獙璇?]
   },
   "runtime": {
     "language": "python3",
@@ -20,35 +20,35 @@
     }
   },
   "entrypoints": {
-    "cli": "python3 scripts/main.py --mode full --data <dir> --query \"<问题>\"",
-    "rpa_script_module": "scripts/rag_rpa_entry.py :: main(data=<dir>, query=\"<问题>\")"
+    "cli": "python3 scripts/main.py --mode full --data <dir> --query \"<闂>\"",
+    "rpa_script_module": "scripts/rag_rpa_entry.py :: main(data=<dir>, query=\"<闂>\")"
   },
   "exit_codes": {
-    "0": "成功",
-    "2": "未采集到文档"
+    "0": "鎴愬姛",
+    "2": "鏈噰闆嗗埌鏂囨。"
   },
 
   "meta": {
-    "name": "openkylin-rag-builder",
+    "name": "ai-rag-build",
     "category": "skills/ai",
     "version": "0.1.0",
     "license": "MulanPSL-2.0",
     "architecture": ["x86_64", "ARM64"],
     "os": "openKylin 2.0+",
-    "description": "Agent + RPA 辅助用户在 openKylin 上构建本地 RAG 知识库的智能助手：一句话说明「数据+用途」即可一键完成 采集→分块→向量化→建库→检索→问答→报告 全流程；自动按用户水平（普通/高级）分级引导并给出每一步的配置理由与调优建议。"
+    "description": "Agent + RPA 杈呭姪鐢ㄦ埛鍦?openKylin 涓婃瀯寤烘湰鍦?RAG 鐭ヨ瘑搴撶殑鏅鸿兘鍔╂墜锛氫竴鍙ヨ瘽璇存槑銆屾暟鎹?鐢ㄩ€斻€嶅嵆鍙竴閿畬鎴?閲囬泦鈫掑垎鍧椻啋鍚戦噺鍖栤啋寤哄簱鈫掓绱⑩啋闂瓟鈫掓姤鍛?鍏ㄦ祦绋嬶紱鑷姩鎸夌敤鎴锋按骞筹紙鏅€?楂樼骇锛夊垎绾у紩瀵煎苟缁欏嚭姣忎竴姝ョ殑閰嶇疆鐞嗙敱涓庤皟浼樺缓璁€?
   },
 
   "intake": {
     "personas": ["ordinary", "advanced"],
     "persona_keywords": {
       "advanced": [
-        "embedding", "chunk", "vector", "向量", "维度", "模型", "chroma", "faiss", "milvus",
-        "bm25", "重排", "rerank", "检索", "召回", "docker", "部署", "sdk", "api", "token",
-        "重叠", "overlap", "块大小", "阈值", "索引", "召回率", "命中率",
-        "rrf", "hnsw", "ivf", "pq", "余弦", "cosine", "cross-encoder", "bi-encoder",
-        "幻觉", "hallucination", "reranker", "bge", "mteb", "prompt", "temperature",
-        "agentic", "知识图谱", "knowledge graph", "三元组", "多跳", "parent-child",
-        "query改写", "多路召回", "top-k", "混合检索", "分块策略", "语义切分"
+        "embedding", "chunk", "vector", "鍚戦噺", "缁村害", "妯″瀷", "chroma", "faiss", "milvus",
+        "bm25", "閲嶆帓", "rerank", "妫€绱?, "鍙洖", "docker", "閮ㄧ讲", "sdk", "api", "token",
+        "閲嶅彔", "overlap", "鍧楀ぇ灏?, "闃堝€?, "绱㈠紩", "鍙洖鐜?, "鍛戒腑鐜?,
+        "rrf", "hnsw", "ivf", "pq", "浣欏鸡", "cosine", "cross-encoder", "bi-encoder",
+        "骞昏", "hallucination", "reranker", "bge", "mteb", "prompt", "temperature",
+        "agentic", "鐭ヨ瘑鍥捐氨", "knowledge graph", "涓夊厓缁?, "澶氳烦", "parent-child",
+        "query鏀瑰啓", "澶氳矾鍙洖", "top-k", "娣峰悎妫€绱?, "鍒嗗潡绛栫暐", "璇箟鍒囧垎"
       ]
     },
     "guidance_depth": {
@@ -84,12 +84,12 @@
         }
       },
       "local-onnx": {
-        "method": "BGE-small-zh-v1.5 本地 ONNX 语义向量(512维)，不上云、不依赖 AI 子系统",
+        "method": "BGE-small-zh-v1.5 鏈湴 ONNX 璇箟鍚戦噺(512缁?锛屼笉涓婁簯銆佷笉渚濊禆 AI 瀛愮郴缁?,
         "needs_system_pkg": true,
-        "apt_package_hint": "python3-onnxruntime 或 pip3 install onnxruntime",
+        "apt_package_hint": "python3-onnxruntime 鎴?pip3 install onnxruntime",
         "dimension": 512,
         "model_dir": "",
-        "note": "运行 scripts/fetch_model.py 下载模型到 skills/.../models 后，将 model_dir 填为绝对路径，即启用本地真实语义向量。留空则回退 lightweight。"
+        "note": "杩愯 scripts/fetch_model.py 涓嬭浇妯″瀷鍒?skills/.../models 鍚庯紝灏?model_dir 濉负缁濆璺緞锛屽嵆鍚敤鏈湴鐪熷疄璇箟鍚戦噺銆傜暀绌哄垯鍥為€€ lightweight銆?
       },
       "lightweight": {
         "method": "char-ngram hashing + BM25",
@@ -107,28 +107,28 @@
           "create": "text_generate_create_session",
           "generate": "text_generate"
         },
-        "model_config_note": "支持端侧/云端/自定义模型，在「设置->AI 模块管理」中配置"
+        "model_config_note": "鏀寔绔晶/浜戠/鑷畾涔夋ā鍨嬶紝鍦ㄣ€岃缃?>AI 妯″潡绠＄悊銆嶄腑閰嶇疆"
       },
       "openkylin-gateway": {
         "url": "https://llm-gateway.openkylin.top/v1/chat/completions",
         "model": "deepseek-v4-flash",
         "api_key": "",
-        "note": "在 openKylin 打卡签到客户端「Key/邀请码」页面领取 openKylin LLM Gateway API Key 后填入，即启用真生成式问答（openKylin 官方免费渠道，OpenAI 兼容）；留空则回退抽取式回答。"
+        "note": "鍦?openKylin 鎵撳崱绛惧埌瀹㈡埛绔€孠ey/閭€璇风爜銆嶉〉闈㈤鍙?openKylin LLM Gateway API Key 鍚庡～鍏ワ紝鍗冲惎鐢ㄧ湡鐢熸垚寮忛棶绛旓紙openKylin 瀹樻柟鍏嶈垂娓犻亾锛孫penAI 鍏煎锛夛紱鐣欑┖鍒欏洖閫€鎶藉彇寮忓洖绛斻€?
       },
       "extractive": {
-        "method": "从命中分块抽取高相关句子 + 引用来源",
+        "method": "浠庡懡涓垎鍧楁娊鍙栭珮鐩稿叧鍙ュ瓙 + 寮曠敤鏉ユ簮",
         "needs_system_pkg": false
       }
     },
     "vector_store": {
-      "method": "sqlite3（文本+向量+元数据本地持久化）",
+      "method": "sqlite3锛堟枃鏈?鍚戦噺+鍏冩暟鎹湰鍦版寔涔呭寲锛?,
       "needs_system_pkg": false
     },
     "knowledge_graph": {
       "enabled": true,
-      "method": "可选：从文档抽取三元组(实体-关系-实体)，对多跳问题走图遍历",
-      "note": "详见 references/KNOWLEDGE_GRAPH.md。默认关闭，简单问答用向量+BM25足够。",
-      "storage": "sqlite3 triples 扩展表"
+      "method": "鍙€夛細浠庢枃妗ｆ娊鍙栦笁鍏冪粍(瀹炰綋-鍏崇郴-瀹炰綋)锛屽澶氳烦闂璧板浘閬嶅巻",
+      "note": "璇﹁ references/KNOWLEDGE_GRAPH.md銆傞粯璁ゅ叧闂紝绠€鍗曢棶绛旂敤鍚戦噺+BM25瓒冲銆?,
+      "storage": "sqlite3 triples 鎵╁睍琛?
     }
   },
 

@@ -1,50 +1,47 @@
-# openkylin-rag-builder 运行记录模板
+﻿# ai-rag-build 杩愯璁板綍妯℃澘
 
-> 用于记录每次端到端运行的证据，作为参赛演示/复现材料。复制本文件到 `records/` 并按实填写。
+> 鐢ㄤ簬璁板綍姣忔绔埌绔繍琛岀殑璇佹嵁锛屼綔涓哄弬璧涙紨绀?澶嶇幇鏉愭枡銆傚鍒舵湰鏂囦欢鍒?`records/` 骞舵寜瀹炲～鍐欍€?
+## 1. 鐜
 
-## 1. 环境
-
-| 项 | 值 |
+| 椤?| 鍊?|
 |---|---|
-| openKylin 版本 |  |
-| 系统架构 | x86_64 / ARM64 / RISC-V / LoongArch |
-| 内核 | `uname -r -m` |
-| AI SDK | 已装 / 未装（路线②轻量） |
-| Astron Agent / SkillHub | 部署方式与版本 |
-| 运行目录 | （隔离目录） |
+| openKylin 鐗堟湰 |  |
+| 绯荤粺鏋舵瀯 | x86_64 / ARM64 / RISC-V / LoongArch |
+| 鍐呮牳 | `uname -r -m` |
+| AI SDK | 宸茶 / 鏈锛堣矾绾库憽杞婚噺锛?|
+| Astron Agent / SkillHub | 閮ㄧ讲鏂瑰紡涓庣増鏈?|
+| 杩愯鐩綍 | 锛堥殧绂荤洰褰曪級 |
 
-## 2. 输入
+## 2. 杈撳叆
 
-- 数据来源: 
-- 用途/问题: 
+- 鏁版嵁鏉ユ簮: 
+- 鐢ㄩ€?闂: 
 
-## 3. 运行命令
+## 3. 杩愯鍛戒护
 
 ```bash
-python3 main.py --mode full --data <数据目录> --query "<问题>" --out ../reports
+python3 main.py --mode full --data <鏁版嵁鐩綍> --query "<闂>" --out ../reports
 ```
 
-## 4. 结果
+## 4. 缁撴灉
 
-- 用户画像: ordinary / advanced（guidance: full/terse）
-- 向量引擎: lightweight / openkylin-aisdk
-- 生成引擎: extractive / openkylin-aisdk
-- 文档数 / 分块数: 
-- 命中 top-k 与分数:
+- 鐢ㄦ埛鐢诲儚: ordinary / advanced锛坓uidance: full/terse锛?- 鍚戦噺寮曟搸: lightweight / openkylin-aisdk
+- 鐢熸垚寮曟搸: extractive / openkylin-aisdk
+- 鏂囨。鏁?/ 鍒嗗潡鏁? 
+- 鍛戒腑 top-k 涓庡垎鏁?
   1. ...
-- 回答:
+- 鍥炵瓟:
   ```
   ...
   ```
-- 引用来源: 
-- 覆盖率/质量: 
+- 寮曠敤鏉ユ簮: 
+- 瑕嗙洊鐜?璐ㄩ噺: 
 
-## 5. 证据
+## 5. 璇佹嵁
 
-- 报告路径: `reports/rag-builder-<时间戳>.md`
-- 截图: （RPA 取证图 / grim 报告截图）
+- 鎶ュ憡璺緞: `reports/rag-builder-<鏃堕棿鎴?.md`
+- 鎴浘: 锛圧PA 鍙栬瘉鍥?/ grim 鎶ュ憡鎴浘锛?
+## 6. 澶囨敞
 
-## 6. 备注
-
-- 遇到的问题与解决:
-- 下一步调优建议:
+- 閬囧埌鐨勯棶棰樹笌瑙ｅ喅:
+- 涓嬩竴姝ヨ皟浼樺缓璁?
