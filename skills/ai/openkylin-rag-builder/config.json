@@ -1,0 +1,141 @@
+{
+  "name": "openkylin-rag-builder",
+  "display_name": "openKylin 本地 RAG 构建助手（双人格+原生向量）",
+  "version": "1.1.0",
+  "license": "MulanPSL-2.0",
+  "category": "ai",
+  "tags": ["rag", "knowledge-base", "embedding", "bm25", "ai-sdk", "astron-rpa", "openkylin"],
+  "openkylin": {
+    "compatible_versions": ["2.0", "3.0"],
+    "architectures": ["x86_64", "arm64"],
+    "verified_on": ["2026-09-30 openKylin 3.0(huanghe) x86_64 UKUI Wayland，原生 AI SDK 768维 gte-base 向量端到端验证"]
+  },
+  "runtime": {
+    "language": "python3",
+    "third_party_dependencies": [],
+    "system_bins_required": ["python3"],
+    "system_bins_optional": {
+      "native_embedding": ["libkylin-coreai-embedding.so"],
+      "screenshot": ["grim"]
+    }
+  },
+  "entrypoints": {
+    "cli": "python3 scripts/main.py --mode full --data <dir> --query \"<问题>\"",
+    "rpa_script_module": "scripts/rag_rpa_entry.py :: main(data=<dir>, query=\"<问题>\")"
+  },
+  "exit_codes": {
+    "0": "成功",
+    "2": "未采集到文档"
+  },
+
+  "meta": {
+    "name": "openkylin-rag-builder",
+    "category": "skills/ai",
+    "version": "0.1.0",
+    "license": "MulanPSL-2.0",
+    "architecture": ["x86_64", "ARM64"],
+    "os": "openKylin 2.0+",
+    "description": "Agent + RPA 辅助用户在 openKylin 上构建本地 RAG 知识库的智能助手：一句话说明「数据+用途」即可一键完成 采集→分块→向量化→建库→检索→问答→报告 全流程；自动按用户水平（普通/高级）分级引导并给出每一步的配置理由与调优建议。"
+  },
+
+  "intake": {
+    "personas": ["ordinary", "advanced"],
+    "persona_keywords": {
+      "advanced": [
+        "embedding", "chunk", "vector", "向量", "维度", "模型", "chroma", "faiss", "milvus",
+        "bm25", "重排", "rerank", "检索", "召回", "docker", "部署", "sdk", "api", "token",
+        "重叠", "overlap", "块大小", "阈值", "索引", "召回率", "命中率",
+        "rrf", "hnsw", "ivf", "pq", "余弦", "cosine", "cross-encoder", "bi-encoder",
+        "幻觉", "hallucination", "reranker", "bge", "mteb", "prompt", "temperature",
+        "agentic", "知识图谱", "knowledge graph", "三元组", "多跳", "parent-child",
+        "query改写", "多路召回", "top-k", "混合检索", "分块策略", "语义切分"
+      ]
+    },
+    "guidance_depth": {
+      "ordinary": "full",
+      "advanced": "terse"
+    }
+  },
+
+  "presets": {
+    "chunk_size": 512,
+    "chunk_overlap": 64,
+    "max_chars_per_chunk": 800,
+    "retrieval_top_k": 5,
+    "bm25_weight": 0.4,
+    "vector_weight": 0.6,
+    "min_hit_score": 0.02
+  },
+
+  "engines": {
+    "embedding": {
+      "preferred": "openkylin-aisdk",
+      "fallback": "lightweight",
+      "openkylin-aisdk": {
+        "apt_package": "libkylin-coreai-embedding-dev",
+        "arch": ["x86_64", "ARM64"],
+        "api": {
+          "create": "text_embedding_create_session",
+          "init": "text_embedding_init_session",
+          "embed_sync": "text_embedding",
+          "embed_async": "text_embedding_async",
+          "model_info": "text_embedding_get_model_info",
+          "dimension": "embedding_model_info_get_dimension"
+        }
+      },
+      "local-onnx": {
+        "method": "BGE-small-zh-v1.5 本地 ONNX 语义向量(512维)，不上云、不依赖 AI 子系统",
+        "needs_system_pkg": true,
+        "apt_package_hint": "python3-onnxruntime 或 pip3 install onnxruntime",
+        "dimension": 512,
+        "model_dir": "",
+        "note": "运行 scripts/fetch_model.py 下载模型到 skills/.../models 后，将 model_dir 填为绝对路径，即启用本地真实语义向量。留空则回退 lightweight。"
+      },
+      "lightweight": {
+        "method": "char-ngram hashing + BM25",
+        "needs_system_pkg": false,
+        "dimension": 256
+      }
+    },
+    "generation": {
+      "preferred": ["openkylin-aisdk", "openkylin-gateway"],
+      "fallback": "extractive",
+      "openkylin-aisdk": {
+        "apt_package": "libkysdk-genai-nlp-dev",
+        "arch": ["x86_64", "ARM64"],
+        "api": {
+          "create": "text_generate_create_session",
+          "generate": "text_generate"
+        },
+        "model_config_note": "支持端侧/云端/自定义模型，在「设置->AI 模块管理」中配置"
+      },
+      "openkylin-gateway": {
+        "url": "https://llm-gateway.openkylin.top/v1/chat/completions",
+        "model": "deepseek-v4-flash",
+        "api_key": "",
+        "note": "在 openKylin 打卡签到客户端「Key/邀请码」页面领取 openKylin LLM Gateway API Key 后填入，即启用真生成式问答（openKylin 官方免费渠道，OpenAI 兼容）；留空则回退抽取式回答。"
+      },
+      "extractive": {
+        "method": "从命中分块抽取高相关句子 + 引用来源",
+        "needs_system_pkg": false
+      }
+    },
+    "vector_store": {
+      "method": "sqlite3（文本+向量+元数据本地持久化）",
+      "needs_system_pkg": false
+    },
+    "knowledge_graph": {
+      "enabled": true,
+      "method": "可选：从文档抽取三元组(实体-关系-实体)，对多跳问题走图遍历",
+      "note": "详见 references/KNOWLEDGE_GRAPH.md。默认关闭，简单问答用向量+BM25足够。",
+      "storage": "sqlite3 triples 扩展表"
+    }
+  },
+
+  "output": {
+    "report_dir": "reports",
+    "report_name": "rag-builder-{ts}.md",
+    "db_path": "rag_index.db",
+    "log_path": "rag-builder.log"
+  }
+}

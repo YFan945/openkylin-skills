@@ -97,6 +97,7 @@ openkylin-skills/
 | 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
 | `cangjie-skill` | 仓颉 Skill：把书/视频/播客蒸馏成可执行 Skills 工具包 | ✅ 已完成 |
+| `openkylin-rag-builder` | 双人格本地RAG构建助手（原生768维向量+BM25混合召回+知识图谱） | ✅ 已完成 |
 
 ---
 
