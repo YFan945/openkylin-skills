@@ -1,6 +1,7 @@
 ﻿---
 name: ai-rag-build
-description: 涓€鍙ヨ瘽銆岀敤浠€涔堟暟鎹?鐢ㄥ湪浠€涔堟柟闈€嶅嵆鍙湪 openKylin 涓婄鍒扮鏋勫缓鏈湴 RAG 鐭ヨ瘑搴擄細閲囬泦鈫掓櫤鑳藉垎鍧椻啋鍘熺敓 AI SDK 768缁村悜閲忓寲鈫抯qlite寤哄簱鈫払M25+鍚戦噺鍙岃矾鍙洖鈫扲RF铻嶅悎鈫掑甫寮曠敤鏉ユ簮鐨勯棶绛斺啋Markdown鎶ュ憡銆傝嚜鍔ㄦ寜鐢ㄦ埛姘村钩锛堟櫘閫?楂樼骇锛夊垎绾у紩瀵硷紝楂樼骇鐢ㄦ埛鍙洿鎺ユ敞鍏?chunk/overlap/top_k/RRF鏉冮噸绛夊弬鏁帮紝鏀寔HNSW/IVF/PQ銆丷erank銆佸够瑙夊鐞嗐€丄gentic RAG銆佺煡璇嗗浘璋卞璺崇瓑杩涢樁涓婚銆傚師鐢熸ā鍨嬫湭灏辩华鏃惰嚜鍔ㄩ檷绾т负闆朵緷璧栬交閲忓紩鎿庯紝浠讳綍 openKylin 鏈哄櫒閮借兘璺戦€氥€傚綋鎻愬埌鎼缓鐭ヨ瘑搴撱€丷AG銆佹枃妗ｉ棶绛斻€佹湰鍦板悜閲忔绱€乪mbedding銆佸垎鍧楃瓥鐣ャ€丅M25+鍚戦噺娣峰悎鍙洖銆丷RF銆丷erank銆佸够瑙夊鐞嗐€佺煡璇嗗浘璋便€乷penKylin AI SDK 鍚戦噺鍖栨椂浣跨敤銆?metadata:
+description: 一句话「用什么数据、用在什么方面」即可在 openKylin 上端到端构建本地 RAG 知识库：采集→智能分块→原生 AI SDK 768维向量化→sqlite建库→BM25+向量双路召回→RRF融合→带引用来源的问答→Markdown报告。自动按用户水平（普通/高级）分级引导，支持混合检索、Rerank、幻觉处理、知识图谱多跳。原生模型未就绪时自动降级为零依赖轻量引擎，任何 openKylin 机器都能跑通。当提到搭建知识库、RAG、文档问答、本地向量检索、embedding、分块策略、BM25+向量混合召回、RRF、Rerank、幻觉处理、知识图谱、openKylin AI SDK 向量化时使用。
+metadata:
   openclaw:
     os: ["linux"]
     requires:
@@ -11,77 +12,123 @@ x-astron-runtime: linux
 
 # ai-rag-build
 
-> 涓€鍙ヨ瘽銆岀敤浠€涔堟暟鎹?鐢ㄥ湪浠€涔堟柟闈€嶅嵆鍙湪 openKylin 涓婄鍒扮鏋勫缓鏈湴 RAG 鐭ヨ瘑搴?> 鍒嗙被锛歴kills/ai 路 鏋舵瀯锛歺86_64 / ARM64 路 璁稿彲锛歁ulanPSL-2.0
+> 一句话「用什么数据、用在什么方面」即可在 openKylin 上端到端构建本地 RAG 知识库
+> 分类：skills/ai · 架构：x86_64 / ARM64 · 许可：MulanPSL-2.0
 
-## 鎶€鑳芥弿杩?
-鐢ㄦ埛鍙渶鐢ㄤ竴鍙ヨ瘽璇存槑銆?*鐢ㄤ粈涔堟暟鎹?+ 鐢ㄥ湪浠€涔堟柟闈?*銆嶏紝鎶€鑳藉嵆鍙湪 openKylin 涓婂畬鎴?**閲囬泦 鈫?鍒嗗潡 鈫?鍚戦噺鍖?鈫?寤哄簱 鈫?鍙岃矾鍙洖 鈫?闂瓟 鈫?鎶ュ憡** 鐨勫畬鏁?RAG 鏋勫缓娴佺▼锛?骞惰嚜鍔ㄦ寜鐢ㄦ埛姘村钩锛堟櫘閫?楂樼骇锛夊垎绾у紩瀵硷紝缁欏嚭姣忎竴姝ョ殑閰嶇疆鐞嗙敱涓庤皟浼樺缓璁€?
-鍚戦噺鍖栦笌鏂囨湰鐢熸垚**棣栭€?openKylin 鍘熺敓 AI SDK 绔晶妯″瀷**锛?68 缁?gte-base锛岄浂浜戠渚濊禆锛夛紝
-褰撶幆澧冩湭瀹夎 AI SDK 鏃惰嚜鍔ㄩ檷绾т负杞婚噺鏈湴寮曟搸锛圔M25 + 瀛楃 n-gram 鍚戦噺锛岄浂绯荤粺渚濊禆锛夛紝
-淇濊瘉浠讳綍 openKylin 鏈哄櫒閮借兘绔埌绔窇閫氥€?
-## 浣跨敤鍦烘櫙
+## 技能描述
 
-- 鎶?openKylin 瀹樻柟鏂囨。 / 绀惧尯璧勬枡 / 鏈湴绗旇寤烘垚鍙棶绛旂殑鐭ヨ瘑搴?- 涓虹壒瀹氳蒋浠跺寘銆侀厤缃€佽繍缁?FAQ 鎼缓妫€绱㈤棶绛斿姪鎵?- RAG 瀛︿範涓庨潰璇曞鑰冿細鍐呯疆 5 浠?RAG 鐭ヨ瘑鏍锋湰
-- 涓洪珮绾х敤鎴锋彁渚涘彲娉ㄥ叆鍙傛暟鐨勮繘闃?RAG 鎼缓
-- 锛堝彲閫夛級浠庢枃妗ｆ娊鍙栧疄浣?鍏崇郴涓夊厓缁勶紝鏋勫缓鐭ヨ瘑鍥捐氨鍋氬璺虫帹鐞?
-## 瑙﹀彂璇?
-RAG銆佺煡璇嗗簱銆佸悜閲忔绱€乪mbedding銆佹枃妗ｉ棶绛斻€佹贩鍚堟绱€丅M25銆丷RF銆丷erank銆乧hunk鍒嗗潡銆佺煡璇嗗浘璋便€佹湰鍦伴儴缃层€乷penKylin AI SDK
+用户只需用一句话说明「**用什么数据 + 用在什么方面**」，技能即可在 openKylin 上完成
+**采集 → 分块 → 向量化 → 建库 → 双路召回 → 问答 → 报告** 的完整 RAG 构建流程，
+并自动按用户水平（普通/高级）分级引导，给出每一步的配置理由与调优建议。
 
-## 鐩爣鐢ㄦ埛
+向量化与文本生成**首选 openKylin 原生 AI SDK 端侧模型**（768 维 gte-base，零云端依赖），
+当环境未安装 AI SDK 或模型未就绪时自动降级为轻量本地引擎（BM25 + 字符 n-gram 向量，零系统依赖），
+保证任何 openKylin 机器都能端到端跑通。
 
-- **鏅€氱敤鎴?*锛氫笉鎳?RAG 鎶€鏈紝涓€鍙ヨ瘽璇存槑鏁版嵁涓庣敤閫斿嵆鍙紝鎶€鑳界粰榛樿棰勮骞跺叏绋嬭瑙?- **楂樼骇鐢ㄦ埛**锛氭弿杩颁腑甯︽妧鏈弬鏁帮紙chunk/embedding/RRF/HNSW/Rerank/鐭ヨ瘑鍥捐氨锛夛紝鎶€鑳借В鏋愭敞鍏ャ€佹牎楠屽苟缁欐妧鏈骇璇婃柇
+## 使用场景
 
-## 渚濊禆鎶€鑳?
-鏃犲閮ㄦ妧鑳戒緷璧栥€備粎闇€ python3锛坰tdlib锛岄浂绗笁鏂瑰寘锛夈€?鍙€夊寮猴細openKylin AI SDK锛坙ibkylin-coreai-embedding-dev锛夋彁渚涘師鐢?768 缁村悜閲忋€?
-## 鍙屼汉鏍艰嚜閫傚簲鍏ュ彛锛坕ntake锛?
-鐢ㄦ埛杈撳叆 鈫?鍒ゅ畾 persona 鈫?浜у嚭缁撴瀯鍖?`project_spec` 涓庡紩瀵兼繁搴?`guidance_depth`锛?
-| 缁村害 | 鏅€氱敤鎴凤紙ordinary锛?| 楂樼骇鐢ㄦ埛锛坅dvanced锛?|
+- 把 openKylin 官方文档 / 社区资料 / 本地笔记建成可问答的知识库
+- 为特定软件包、配置、运维 FAQ 搭建检索问答助手
+- RAG 学习与面试备考：内置 6 份 RAG 知识样本
+- 为高级用户提供可注入参数的进阶 RAG 搭建
+- （可选）从文档抽取实体-关系三元组，构建知识图谱做多跳推理
+
+## 触发词
+
+RAG、知识库、向量检索、embedding、文档问答、混合检索、BM25、RRF、Rerank、chunk分块、知识图谱、本地部署、openKylin AI SDK
+
+## 目标用户
+
+- **普通用户**：不懂 RAG 技术，一句话说明数据与用途即可，技能给默认预设并全程讲解
+- **高级用户**：描述中带技术参数（chunk/embedding/RRF/HNSW/Rerank/知识图谱），技能解析注入、校验并给技术级诊断
+
+## 依赖技能
+
+无外部技能依赖。仅需 python3（stdlib，零第三方包）。
+可选增强：openKylin AI SDK（libkylin-coreai-embedding-dev）提供原生 768 维向量。
+
+## 双人格自适应入口（intake）
+
+用户输入 → 判定 persona → 产出结构化 `project_spec` 与引导深度 `guidance_depth`：
+
+| 维度 | 普通用户（ordinary） | 高级用户（advanced） |
 |---|---|---|
-| 鍏稿瀷杈撳叆 | "鎴戞湁涓€鍫?openKylin 鏂囨。锛屾兂鍋氫釜鍔╂墜鍥炵瓟閰嶇疆闂" | "chunk 512 閲嶅彔 64锛孊M25 0.4/鍚戦噺 0.6锛宼op_k 5锛屾贩鍚堟绱㈢敤RRF" |
-| 鍒ゅ畾渚濇嵁 | 浠呮暟鎹?鐢ㄩ€旓紝鎶€鏈瘝 <2 | 鍑虹幇 鈮? 涓妧鏈叧閿瘝锛?0+ 璇嶈〃锛?|
-| 閰嶇疆鏉ユ簮 | 榛樿棰勮锛坧resets锛?| 娉ㄥ叆鐢ㄦ埛鍙傛暟 + 鍚堟硶鎬ф牎楠?|
-| 寮曞娣卞害 | `full`锛堥€愭璁茶В锛?| `terse`锛堣烦杩囧熀纭€锛岀粰杩涢樁璇婃柇锛?|
+| 典型输入 | "我有一堆 openKylin 文档，想做个助手回答配置问题" | "chunk 512 重叠 64，BM25 0.4/向量 0.6，top_k 5，混合检索用RRF" |
+| 判定依据 | 仅数据+用途，技术词 <2 | 出现 ≥2 个技术关键词（40+ 词表） |
+| 配置来源 | 默认预设（presets） | 注入用户参数 + 合法性校验 |
+| 引导深度 | `full`（逐步讲解） | `terse`（跳过基础，给进阶诊断） |
 
-## 鎵ц娴佺▼
+## 执行流程
 
 ```
-杈撳叆銆屾暟鎹?+ 鐢ㄩ€斻€嶄竴鍙ヨ瘽
-   鈫?[1] intake  鍙屼汉鏍煎垽瀹氾紝浜у嚭 project_spec
-   鈫?[2] collect 閲囬泦鏂囨。锛堢洰褰?鏂囦欢锛?   鈫?[3] chunk   鏅鸿兘鍒嗗潡锛堟爣棰?姝ｆ枃缁撴瀯 + overlap 10-20%锛?   鈫?[4] embed   鍚戦噺鍖栵紙棣栭€?openKylin AI SDK 768缁达紱鏈闄嶇骇杞婚噺锛?   鈫?[5] store   鏈湴寤哄簱锛坰qlite3锛氭枃鏈?鍚戦噺+鍏冩暟鎹級
-   鈫?[6] retrieve 鍙岃矾鍙洖 BM25 + 鍚戦噺浣欏鸡锛圧RF 铻嶅悎锛屾潈閲嶅彲璋冿級
-   鈫?[7] answer  鐢熸垚寮忓洖绛旓紙棣栭€?AI SDK 鏂囨湰鐢熸垚锛涙湭瑁呴檷绾ф娊鍙栧紡锛岄檮寮曠敤鏉ユ簮锛?   鈫?[8] report  Markdown 鎶ュ憡锛堢敾鍍?寮曟搸/缁熻/鍛戒腑鍒嗗潡/鍥炵瓟/鏉ユ簮/璋冧紭寤鸿锛?   鈫?RPA 灞?   Astron RPA 鑷姩椹卞姩锛氬鍏ユ枃妗ｂ啋寤虹储寮曗啋娴嬭瘯闂瓟鈫掓埅鍥惧彇璇?```
+输入「数据 + 用途」一句话
+   ↓
+[1] intake  双人格判定，产出 project_spec
+   ↓
+[2] collect 采集文档（目录/文件）
+   ↓
+[3] chunk   智能分块（标题-正文结构 + overlap 10-20%）
+   ↓
+[4] embed   向量化（首选 openKylin AI SDK 768维；未装降级轻量）
+   ↓
+[5] store   本地建库（sqlite3：文本+向量+元数据）
+   ↓
+[6] retrieve 双路召回 BM25 + 向量余弦（RRF 融合，权重可调）
+   ↓
+[7] answer  生成式回答（首选 AI SDK 文本生成；未装降级抽取式，附引用来源）
+   ↓
+[8] report  Markdown 报告（画像/引擎/统计/命中分块/回答/来源/调优建议）
+   ↓
+RPA 层    Astron RPA 自动驱动：导入文档→建索引→测试问答→截图取证
+```
 
-## 鍐呯疆鐭ヨ瘑鏍锋湰锛坰amples/锛?
-| 鏂囦欢 | 瑕嗙洊涓婚 |
+## 内置知识样本（samples/）
+
+| 文件 | 覆盖主题 |
 |------|----------|
-| rag-basics.md | RAG瀹氫箟銆佷笁澶х己闄枫€佷竷姝ラ摼璺€乿s寰皟 |
-| rag-retrieval.md | 鍚戦噺鍘熺悊銆丄NN(HNSW/IVF/PQ)銆佹贩鍚堟绱?RRF銆丷erank銆丆hunk绛栫暐銆丒mbedding閫夊瀷 |
-| rag-advanced.md | 骞昏鍏瓥鐣ャ€佷紭鍖栧洓鎷涖€丄gentic RAG銆佸伐绋嬭惤鍦?|
-| rag-hallucination.md | 骞昏绫诲瀷銆佸鐞嗙粍鍚堛€佽瘎浼版寚鏍?RAGAS) |
-| openkylin-system.md | 绯荤粺鎿嶄綔銆丄I瀛愮郴缁熴€丏ocker璺緞銆乁KUI宸ュ叿 |
+| rag-basics.md | RAG定义、三大缺陷、七步链路、vs微调 |
+| rag-retrieval.md | 向量原理、ANN(HNSW/IVF/PQ)、混合检索+RRF、Rerank、Chunk策略、Embedding选型 |
+| rag-advanced.md | 幻觉六策略、优化四招、Agentic RAG、工程落地 |
+| rag-hallucination.md | 幻觉类型、处理组合、评估指标(RAGAS) |
+| openkylin-system.md | 系统操作、AI子系统、Docker路径、UKUI工具 |
+| openkylin-network.md | 网络配置、SSH、防火墙 |
 
-## 渚濊禆涓庡紩鎿?
-| 缁勪欢 | 棣栭€夛紙璺嚎鈶狅紝闇€瑁?AI SDK锛?| 闄嶇骇锛堣矾绾库憽锛岄浂瀹夎锛?|
+## 依赖与引擎
+
+| 组件 | 首选（路线①，需装 AI SDK） | 降级（路线②，零安装） |
 |---|---|---|
-| 鍚戦噺鍖?| openKylin AI SDK `text_embedding`锛?68缁?gte-base锛?| 瀛楃 n-gram hashing 鍚戦噺锛?56缁达級 |
-| 鏂囨湰鐢熸垚 | openKylin AI SDK `text_generate` / LLM Gateway | 鎶藉彇寮忓洖绛旓紙浠庡懡涓垎鍧楁娊鍙?鏉ユ簮锛?|
-| 鍚戦噺搴?| sqlite3 鏈湴鎸佷箙鍖栵紙闆朵緷璧栵級 | 鍚屽乏 |
-| RPA | Astron Agent 鍘熺敓 RPA 寮曟搸 | headless 璺戠绾?+ grim 鎴浘鍙栬瘉 |
-| 鐭ヨ瘑鍥捐氨 | 鍙€夛細涓夊厓缁勫瓨鍌?鍥鹃亶鍘嗭紙榛樿鍏筹級 | 涓嶅惎鐢?|
+| 向量化 | openKylin AI SDK `text_embedding`（768维 gte-base） | 字符 n-gram hashing 向量（256维） |
+| 文本生成 | openKylin AI SDK `text_generate` / LLM Gateway | 抽取式回答（从命中分块抽句+来源） |
+| 向量库 | sqlite3 本地持久化（零依赖） | 同左 |
+| RPA | Astron Agent 原生 RPA 引擎 | headless 跑管线 + 报告输出 |
+| 知识图谱 | 可选：三元组存储+图遍历（config.json 开关） | 不启用 |
 
-## 杈撳叆 / 杈撳嚭
+## 输入 / 输出
 
-- **杈撳叆**锛歚--mode full --data <鏂囨。鐩綍|鏂囦欢> --query "<闂>" [--out 鎶ュ憡鐩綍]`
-- **RPA鍏ュ彛**锛歚rag_rpa_entry.py :: main(data=<dir>, query="<闂>")`
-- **杈撳嚭**锛歁arkdown 鎶ュ憡 + 鏈湴绱㈠紩搴?`rag_index.db`
+- **输入**：`--mode full --data <文档目录|文件> --query "<问题>" [--out 报告目录]`
+- **RPA入口**：`rag_rpa_entry.py :: main(data=<dir>, query="<问题>")`
+- **输出**：Markdown 报告 + 本地索引库 `rag_index.db`
 
-## 蹇€熷紑濮?
+## 快速开始
+
 ```bash
 cd scripts
-python3 main.py --mode full --data ../samples --query "娣峰悎妫€绱负浠€涔堢敤RRF" --out ../reports
+python3 main.py --mode full --data ../samples --query "混合检索为什么用RRF" --out ../reports
 cat ../reports/rag-builder-*.md
 ```
 
-## 娉ㄦ剰浜嬮」
+## 输出产物
 
-- AI SDK 绔晶妯″瀷浠?x86 / ARM64 鏋舵瀯锛汻ISC-V / LoongArch 璧伴檷绾у紩鎿?- 鏁忔劅淇℃伅璇峰嬁鍏ュ簱锛汷CR 鎽勫叆鍥剧墖涓哄彲閫夎兘鍔涢粯璁ゅ叧闂?- 鐭ヨ瘑鍥捐氨璺緞榛樿鍏抽棴锛岃 `references/KNOWLEDGE_GRAPH.md`
-- 璁稿彲璇侊細MulanPSL-2.0
+1. **Markdown 报告**：含用户画像、引擎选择、统计、命中分块、回答、引用来源、调优建议
+2. **本地索引库**：`rag_index.db`（sqlite3，含文本+向量+元数据+三元组）
+
+## 注意事项
+
+1. **原生 embedding 批量调用会超时**（AI runtime errCode 24），首次建库自动降级轻量引擎，日常问答不受影响；不要在模型加载后立即批量向量化
+2. **config.json 中 Gateway API Key 留空时走抽取式回答**——从命中分块抽句+引用，不调云端 LLM
+3. **samples/ 是演示数据**，生产环境替换为自己的文档目录，不要把 samples 当正式知识库
+4. **AI SDK 端侧模型仅 x86 / ARM64 架构**；RISC-V / LoongArch 自动走降级引擎
+5. **敏感信息请勿入库**；OCR 摄入图片为可选能力默认关闭
+6. **知识图谱默认关闭**，在 config.json 中 `knowledge_graph.enabled: true` 开启
+7. **报告目录可重复运行**，每次生成带时间戳的新报告，不覆盖历史
+8. 许可证：MulanPSL-2.0
