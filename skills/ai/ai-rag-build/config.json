@@ -1,62 +1,18 @@
-﻿{
+{
   "name": "ai-rag-build",
-  "display_name": "openKylin 鏈湴 RAG 鏋勫缓鍔╂墜锛堝弻浜烘牸+鍘熺敓鍚戦噺锛?,
-  "version": "1.1.0",
+  "version": "0.1.0",
   "license": "MulanPSL-2.0",
   "category": "ai",
-  "tags": ["rag", "knowledge-base", "embedding", "bm25", "ai-sdk", "astron-rpa", "openkylin"],
+  "tags": ["rag", "knowledge-base", "embedding", "bm25", "openkylin"],
   "openkylin": {
     "compatible_versions": ["2.0", "3.0"],
-    "architectures": ["x86_64", "arm64"],
-    "verified_on": ["2026-09-30 openKylin 3.0(huanghe) x86_64 UKUI Wayland锛屽師鐢?AI SDK 768缁?gte-base 鍚戦噺绔埌绔獙璇?]
+    "architectures": ["x86_64", "arm64"]
   },
   "runtime": {
     "language": "python3",
     "third_party_dependencies": [],
-    "system_bins_required": ["python3"],
-    "system_bins_optional": {
-      "native_embedding": ["libkylin-coreai-embedding.so"],
-      "screenshot": ["grim"]
-    }
+    "system_bins_required": ["python3"]
   },
-  "entrypoints": {
-    "cli": "python3 scripts/main.py --mode full --data <dir> --query \"<闂>\"",
-    "rpa_script_module": "scripts/rag_rpa_entry.py :: main(data=<dir>, query=\"<闂>\")"
-  },
-  "exit_codes": {
-    "0": "鎴愬姛",
-    "2": "鏈噰闆嗗埌鏂囨。"
-  },
-
-  "meta": {
-    "name": "ai-rag-build",
-    "category": "skills/ai",
-    "version": "0.1.0",
-    "license": "MulanPSL-2.0",
-    "architecture": ["x86_64", "ARM64"],
-    "os": "openKylin 2.0+",
-    "description": "Agent + RPA 杈呭姪鐢ㄦ埛鍦?openKylin 涓婃瀯寤烘湰鍦?RAG 鐭ヨ瘑搴撶殑鏅鸿兘鍔╂墜锛氫竴鍙ヨ瘽璇存槑銆屾暟鎹?鐢ㄩ€斻€嶅嵆鍙竴閿畬鎴?閲囬泦鈫掑垎鍧椻啋鍚戦噺鍖栤啋寤哄簱鈫掓绱⑩啋闂瓟鈫掓姤鍛?鍏ㄦ祦绋嬶紱鑷姩鎸夌敤鎴锋按骞筹紙鏅€?楂樼骇锛夊垎绾у紩瀵煎苟缁欏嚭姣忎竴姝ョ殑閰嶇疆鐞嗙敱涓庤皟浼樺缓璁€?
-  },
-
-  "intake": {
-    "personas": ["ordinary", "advanced"],
-    "persona_keywords": {
-      "advanced": [
-        "embedding", "chunk", "vector", "鍚戦噺", "缁村害", "妯″瀷", "chroma", "faiss", "milvus",
-        "bm25", "閲嶆帓", "rerank", "妫€绱?, "鍙洖", "docker", "閮ㄧ讲", "sdk", "api", "token",
-        "閲嶅彔", "overlap", "鍧楀ぇ灏?, "闃堝€?, "绱㈠紩", "鍙洖鐜?, "鍛戒腑鐜?,
-        "rrf", "hnsw", "ivf", "pq", "浣欏鸡", "cosine", "cross-encoder", "bi-encoder",
-        "骞昏", "hallucination", "reranker", "bge", "mteb", "prompt", "temperature",
-        "agentic", "鐭ヨ瘑鍥捐氨", "knowledge graph", "涓夊厓缁?, "澶氳烦", "parent-child",
-        "query鏀瑰啓", "澶氳矾鍙洖", "top-k", "娣峰悎妫€绱?, "鍒嗗潡绛栫暐", "璇箟鍒囧垎"
-      ]
-    },
-    "guidance_depth": {
-      "ordinary": "full",
-      "advanced": "terse"
-    }
-  },
-
   "presets": {
     "chunk_size": 512,
     "chunk_overlap": 64,
@@ -66,76 +22,39 @@
     "vector_weight": 0.6,
     "min_hit_score": 0.02
   },
-
+  "intake": {
+    "personas": ["ordinary", "advanced"],
+    "persona_keywords": {
+      "advanced": ["embedding","chunk","vector","bm25","rerank","reranker","rrf","hnsw","ivf","overlap","top-k","ragas","hallucination","temperature","agentic","knowledge graph","cross-encoder"]
+    },
+    "guidance_depth": {"ordinary": "full", "advanced": "terse"}
+  },
   "engines": {
     "embedding": {
       "preferred": "openkylin-aisdk",
       "fallback": "lightweight",
-      "openkylin-aisdk": {
-        "apt_package": "libkylin-coreai-embedding-dev",
-        "arch": ["x86_64", "ARM64"],
-        "api": {
-          "create": "text_embedding_create_session",
-          "init": "text_embedding_init_session",
-          "embed_sync": "text_embedding",
-          "embed_async": "text_embedding_async",
-          "model_info": "text_embedding_get_model_info",
-          "dimension": "embedding_model_info_get_dimension"
-        }
-      },
-      "local-onnx": {
-        "method": "BGE-small-zh-v1.5 鏈湴 ONNX 璇箟鍚戦噺(512缁?锛屼笉涓婁簯銆佷笉渚濊禆 AI 瀛愮郴缁?,
-        "needs_system_pkg": true,
-        "apt_package_hint": "python3-onnxruntime 鎴?pip3 install onnxruntime",
-        "dimension": 512,
-        "model_dir": "",
-        "note": "杩愯 scripts/fetch_model.py 涓嬭浇妯″瀷鍒?skills/.../models 鍚庯紝灏?model_dir 濉负缁濆璺緞锛屽嵆鍚敤鏈湴鐪熷疄璇箟鍚戦噺銆傜暀绌哄垯鍥為€€ lightweight銆?
-      },
       "lightweight": {
         "method": "char-ngram hashing + BM25",
-        "needs_system_pkg": false,
         "dimension": 256
       }
     },
     "generation": {
       "preferred": ["openkylin-aisdk", "openkylin-gateway"],
       "fallback": "extractive",
-      "openkylin-aisdk": {
-        "apt_package": "libkysdk-genai-nlp-dev",
-        "arch": ["x86_64", "ARM64"],
-        "api": {
-          "create": "text_generate_create_session",
-          "generate": "text_generate"
-        },
-        "model_config_note": "鏀寔绔晶/浜戠/鑷畾涔夋ā鍨嬶紝鍦ㄣ€岃缃?>AI 妯″潡绠＄悊銆嶄腑閰嶇疆"
-      },
-      "openkylin-gateway": {
-        "url": "https://llm-gateway.openkylin.top/v1/chat/completions",
-        "model": "deepseek-v4-flash",
-        "api_key": "",
-        "note": "鍦?openKylin 鎵撳崱绛惧埌瀹㈡埛绔€孠ey/閭€璇风爜銆嶉〉闈㈤鍙?openKylin LLM Gateway API Key 鍚庡～鍏ワ紝鍗冲惎鐢ㄧ湡鐢熸垚寮忛棶绛旓紙openKylin 瀹樻柟鍏嶈垂娓犻亾锛孫penAI 鍏煎锛夛紱鐣欑┖鍒欏洖閫€鎶藉彇寮忓洖绛斻€?
-      },
       "extractive": {
-        "method": "浠庡懡涓垎鍧楁娊鍙栭珮鐩稿叧鍙ュ瓙 + 寮曠敤鏉ユ簮",
-        "needs_system_pkg": false
+        "method": "extractive answer from hit chunks with citations"
       }
     },
     "vector_store": {
-      "method": "sqlite3锛堟枃鏈?鍚戦噺+鍏冩暟鎹湰鍦版寔涔呭寲锛?,
-      "needs_system_pkg": false
+      "method": "sqlite3 local persistence"
     },
     "knowledge_graph": {
-      "enabled": true,
-      "method": "鍙€夛細浠庢枃妗ｆ娊鍙栦笁鍏冪粍(瀹炰綋-鍏崇郴-瀹炰綋)锛屽澶氳烦闂璧板浘閬嶅巻",
-      "note": "璇﹁ references/KNOWLEDGE_GRAPH.md銆傞粯璁ゅ叧闂紝绠€鍗曢棶绛旂敤鍚戦噺+BM25瓒冲銆?,
-      "storage": "sqlite3 triples 鎵╁睍琛?
+      "enabled": true
     }
   },
-
   "output": {
     "report_dir": "reports",
     "report_name": "rag-builder-{ts}.md",
-    "db_path": "rag_index.db",
-    "log_path": "rag-builder.log"
+    "db_path": "rag_index.db"
   }
 }

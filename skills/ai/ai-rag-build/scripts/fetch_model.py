@@ -1,8 +1,13 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-fetch_model.py 鈥?涓嬭浇鏈湴 ONNX 璇箟鍚戦噺妯″瀷锛圔GE-small-zh-v1.5锛夊埌鎶€鑳?models/ 鐩綍銆?鐢ㄩ€旓細浣滀负 openKylin AI SDK 鍘熺敓 embedding 鐨勬浛浠ｏ紝鍦?openKylin 涓婃彁渚?      涓嶄緷璧?AI 瀛愮郴缁熴€佷笉涓婁簯鐨勭湡瀹炶涔夊悜閲?512缁?宓屽叆銆?鐢ㄦ硶锛?    python3 fetch_model.py [models_dir] [--mirror hf-mirror.com|huggingface.co]
-榛樿 models_dir = <鎶€鑳芥牴>/models锛涗粎鐢?stdlib锛岄浂绗笁鏂逛緷璧栥€?"""
+fetch_model.py — 下载本地 ONNX 语义向量模型（BGE-small-zh-v1.5）到技能 models/ 目录。
+用途：作为 openKylin AI SDK 原生 embedding 的替代，在 openKylin 上提供
+      不依赖 AI 子系统、不上云的真实语义向量(512维)嵌入。
+用法：
+    python3 fetch_model.py [models_dir] [--mirror hf-mirror.com|huggingface.co]
+默认 models_dir = <技能根>/models；仅用 stdlib，零第三方依赖。
+"""
 import os
 import sys
 import urllib.request
@@ -10,18 +15,18 @@ import urllib.request
 BASE = "https://hf-mirror.com"
 REPO = "Xenova/bge-small-zh-v1.5"
 FILES = {
-    "model.onnx": "onnx/model.onnx",          # ~95MB, 鐪熷疄璇箟鍚戦噺妯″瀷
-    "tokenizer.json": "tokenizer.json",        # 璇嶈〃(WordPiece)
+    "model.onnx": "onnx/model.onnx",          # ~95MB, 真实语义向量模型
+    "tokenizer.json": "tokenizer.json",        # 词表(WordPiece)
 }
 CHUNK = 1024 * 256
 
 
 def download(url, dest):
     if os.path.exists(dest) and os.path.getsize(dest) > 10000:
-        print(f"  [skip] {os.path.basename(dest)} 宸插瓨鍦?)
+        print(f"  [skip] {os.path.basename(dest)} 已存在")
         return
     print(f"  [down] {os.path.basename(dest)} <- {url}")
-    req = urllib.request.Request(url, headers={"User-Agent": "ai-rag-build"})
+    req = urllib.request.Request(url, headers={"User-Agent": "openkylin-rag-builder"})
     tmp = dest + ".part"
     with urllib.request.urlopen(req, timeout=180) as r, open(tmp, "wb") as f:
         total = 0
@@ -47,11 +52,11 @@ def main():
             host = sys.argv[idx + 1] if idx + 1 < len(sys.argv) else BASE
             mirror = "https://" + host.lstrip("https://").rstrip("/")
     os.makedirs(root, exist_ok=True)
-    print(f"鐩爣鐩綍: {root}")
+    print(f"目标目录: {root}")
     for local, rel in FILES.items():
         download(f"{mirror}/{REPO}/resolve/main/{rel}", os.path.join(root, local))
-    print("瀹屾垚銆傝嫢闇€鐢ㄨ寮曟搸锛岃纭繚宸插畨瑁?onnxruntime锛?)
-    print("    pip3 install onnxruntime   (鎴?apt install python3-onnxruntime)")
+    print("完成。若需用该引擎，请确保已安装 onnxruntime：")
+    print("    pip3 install onnxruntime   (或 apt install python3-onnxruntime)")
 
 
 if __name__ == "__main__":

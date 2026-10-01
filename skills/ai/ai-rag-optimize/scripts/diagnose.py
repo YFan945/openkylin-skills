@@ -17,7 +17,7 @@ def load_db(db_path):
 def stats(conn):
     c = conn.cursor()
     total = c.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
-    docs = c.execute("SELECT COUNT(DISTINCT doc) FROM chunks").fetchone()[0]
+    docs = c.execute("SELECT COUNT(DISTINCT source) FROM chunks").fetchone()[0]
     lens = [r[0] for r in c.execute("SELECT LENGTH(text) FROM chunks").fetchall()]
     avg = sum(lens)/len(lens) if lens else 0
     mn, mx = (min(lens), max(lens)) if lens else (0,0)
