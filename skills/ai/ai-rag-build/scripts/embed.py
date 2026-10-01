@@ -93,14 +93,14 @@ class AISDKEmbedder:
         """同步向量化单条文本 -> list[float]（原生端侧，已 L2 归一化）。"""
         if not self.available:
             raise RuntimeError("openKylin AI SDK 不可用（需 AI 子系统 + 已下载 embedding 模型）")
-        result = ctypes.c_void_p(0)
+        result = ctypes.c_void_p()
         buf = text.encode("utf-8")
         rc = self._lib.text_embedding(ctypes.c_void_p(self._session), buf, ctypes.byref(result))
         if rc < 1 or not result.value:
             raise RuntimeError(f"text_embedding rc={rc}（AI 子系统未就绪）")
         try:
-            length = self._lib.embedding_result_get_vector_length(ctypes.c_void_p(result.value))
-            data = self._lib.embedding_result_get_vector_data(ctypes.c_void_p(result.value))
+            length = self._lib.embedding_result_get_vector_length(result)
+            data = self._lib.embedding_result_get_vector_data(result)
             vec = [float(data[i]) for i in range(length)]
             # 原生模型已归一化，这里再做一次防御
             norm = sum(v * v for v in vec) ** 0.5
