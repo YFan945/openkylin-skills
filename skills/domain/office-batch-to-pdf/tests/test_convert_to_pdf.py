@@ -57,6 +57,18 @@ class ConversionTests(unittest.TestCase):
                 f"{MODULE.DEFAULT_OUTPUT_NAME} (2)",
             )
 
+    def test_unique_path_has_a_bounded_search(self):
+        with tempfile.TemporaryDirectory() as temp_name:
+            root = Path(temp_name)
+            candidate = root / "报告.pdf"
+            candidate.write_bytes(b"original")
+            (root / "报告 (2).pdf").write_bytes(b"second")
+            (root / "报告 (3).pdf").write_bytes(b"third")
+
+            with mock.patch.object(MODULE, "MAX_UNIQUE_NAME_ATTEMPTS", 2):
+                with self.assertRaises(RuntimeError):
+                    MODULE.unique_path(candidate)
+
     def test_conversion_moves_generated_pdf_without_overwriting(self):
         with tempfile.TemporaryDirectory() as temp_name:
             root = Path(temp_name)

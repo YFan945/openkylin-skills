@@ -1,6 +1,8 @@
 ---
 name: office-batch-to-pdf
 description: 在 openKylin 上将 Word、PowerPoint、Excel 及 OpenDocument 办公文件转换为 PDF。适用于单文件转换、指定文件夹递归批量转换、保留原文件并把结果集中到新文件夹的场景。
+version: 1.0.0
+license: MulanPSL-2.0
 x-astron-category: office-automation
 x-astron-min-version: "1.0"
 ---

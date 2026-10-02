@@ -25,6 +25,7 @@ from typing import Dict, Iterable, List, Optional, Sequence
 SKILL_VERSION = "1.0.0"
 DEFAULT_OUTPUT_NAME = "PDF转换结果"
 REPORT_NAME = "转换报告.json"
+MAX_UNIQUE_NAME_ATTEMPTS = 10_000
 
 SUPPORTED_FORMATS = {
     ".doc": "文字文档",
@@ -142,23 +143,21 @@ def unique_path(candidate: Path) -> Path:
     """Return candidate or a sibling with a human-readable numeric suffix."""
     if not candidate.exists():
         return candidate
-    index = 2
-    while True:
+    for index in range(2, MAX_UNIQUE_NAME_ATTEMPTS + 2):
         renamed = candidate.with_name(f"{candidate.stem} ({index}){candidate.suffix}")
         if not renamed.exists():
             return renamed
-        index += 1
+    raise RuntimeError(f"无法为输出文件生成唯一名称：{candidate}")
 
 
 def unique_directory(candidate: Path) -> Path:
     if not candidate.exists():
         return candidate
-    index = 2
-    while True:
+    for index in range(2, MAX_UNIQUE_NAME_ATTEMPTS + 2):
         renamed = candidate.with_name(f"{candidate.name} ({index})")
         if not renamed.exists():
             return renamed
-        index += 1
+    raise RuntimeError(f"无法为结果文件夹生成唯一名称：{candidate}")
 
 
 def shorten_error(text: str, limit: int = 600) -> str:
