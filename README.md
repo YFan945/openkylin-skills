@@ -1,213 +1,217 @@
-﻿# openKylin Skills 浠撳簱
+# openKylin Skills 仓库
 
-鐢ㄤ簬瀛樻斁 openKylin 绀惧尯鐩稿叧鐨勬妧鑳斤紙Skill锛夋枃妗ｅ拰宸ュ叿锛屼緵 AI Agent 鑷姩鍖栨墽琛屽悇绫讳换鍔°€?
+用于存放 openKylin 社区相关的技能（Skill）文档和工具，供 AI Agent 自动化执行各类任务。
 
 ---
 
-## 馃搧 鐩綍缁撴瀯
+## 📁 目录结构
 
 ```
 openkylin-skills/
-鈹溾攢鈹€ README.md                          # 鏈枃浠?
-鈹溾攢鈹€ install.sh                         # 涓€閿畨瑁呰剼鏈?
-鈹溾攢鈹€ skills/                            # 鎶€鑳界洰褰?
-鈹?  鈹溾攢鈹€ ukui/                          # UKUI 妗岄潰鐜鎶€鑳介泦
-鈹?  鈹?  鈹斺攢鈹€ README.md                  # UKUI 鎶€鑳界储寮?
-鈹?  鈹溾攢鈹€ linux-generic/                 # Linux 閫氱敤鎶€鑳介泦
-鈹?  鈹?  鈹斺攢鈹€ README.md                  # Linux 鎶€鑳界储寮?
-鈹?  鈹溾攢鈹€ devops/                        # 寮€鍙戣繍缁存妧鑳介泦
-鈹?  鈹?  鈹斺攢鈹€ README.md                  # DevOps 鎶€鑳界储寮?
-鈹?  鈹溾攢鈹€ community/                     # 绀惧尯璐＄尞鎶€鑳介泦
-鈹?  鈹?  鈹溾攢鈹€ proposed-monitor/          # PROPOSED 鍒嗘敮鐩戞帶鎶€鑳?
-鈹?  鈹?  鈹?  鈹溾攢鈹€ SKILL.md               # 鎶€鑳借鏄庯紙涓绘枃浠讹級
-鈹?  鈹?  鈹?  鈹溾攢鈹€ config.json            # 閰嶇疆鍙傛暟
-鈹?  鈹?  鈹?  鈹斺攢鈹€ references/            # 鍙傝€冭祫鏂?
-鈹?  鈹?  鈹?      鈹斺攢鈹€ record_template.md
-鈹?  鈹?  鈹斺攢鈹€ README.md                  # 绀惧尯鎶€鑳界储寮?
-鈹?  鈹溾攢鈹€ ai/                            # AI/LLM 鐩稿叧鎶€鑳介泦
-鈹?  鈹?  鈹斺攢鈹€ README.md                  # AI 鎶€鑳界储寮?
-鈹?  鈹斺攢鈹€ domain/                        # 鐗瑰畾棰嗗煙鎶€鑳介泦
-鈹?      鈹斺攢鈹€ README.md                  # 棰嗗煙鎶€鑳界储寮?
-鈹斺攢鈹€ docs/                              # 鏂囨。
-    鈹溾攢鈹€ how-to-add-skill.md            # 濡備綍娣诲姞鏂版妧鑳?
-    鈹斺攢鈹€ UKUI鎺ュ彛鎶€鑳借鍒?md             # UKUI 鎺ュ彛鎶€鑳借鍒掓枃妗?
+├── README.md                          # 本文件
+├── install.sh                         # 一键安装脚本
+├── skills/                            # 技能目录
+│   ├── ukui/                          # UKUI 桌面环境技能集
+│   │   └── README.md                  # UKUI 技能索引
+│   ├── linux-generic/                 # Linux 通用技能集
+│   │   └── README.md                  # Linux 技能索引
+│   ├── devops/                        # 开发运维技能集
+│   │   └── README.md                  # DevOps 技能索引
+│   ├── community/                     # 社区贡献技能集
+│   │   ├── proposed-monitor/          # PROPOSED 分支监控技能
+│   │   │   ├── SKILL.md               # 技能说明（主文件）
+│   │   │   ├── config.json            # 配置参数
+│   │   │   └── references/            # 参考资料
+│   │   │       └── record_template.md
+│   │   └── README.md                  # 社区技能索引
+│   ├── ai/                            # AI/LLM 相关技能集
+│   │   └── README.md                  # AI 技能索引
+│   └── domain/                        # 特定领域技能集
+│       └── README.md                  # 领域技能索引
+└── docs/                              # 文档
+    ├── how-to-add-skill.md            # 如何添加新技能
+    └── UKUI接口技能规划.md             # UKUI 接口技能规划文档
 ```
 
 ---
 
-## 馃洜锔?宸叉湁鎶€鑳?
+## 🛠️ 已有技能
 
-### UKUI 妗岄潰鐜鎺у埗
-璇﹁ [UKUI 鎶€鑳介泦](skills/ukui/README.md)
+### UKUI 桌面环境控制
+详见 [UKUI 技能集](skills/ukui/README.md)
 
-| 鍒嗙被 | 鎶€鑳芥暟閲?| 涓昏鍔熻兘 |
+| 分类 | 技能数量 | 主要功能 |
 |------|----------|----------|
-| 璁惧鎺у埗 | 5 | 浜害銆侀煶閲忋€乄iFi銆佽摑鐗欍€佺數婧愭ā寮?|
-| UI 涓€у寲 | 4 | 涓婚銆佸绾搞€佷换鍔℃爮銆佸瓧浣?|
-| 绯荤粺鎿嶄綔 | 2 | 蹇€熷惎鍔ㄣ€佷細璇濈鐞?|
-| 鏂囦欢鑳藉姏 | 3 | 鎴睆銆佸綍灞忋€佹枃浠舵悳绱?|
-| 閫氱煡鎻愰啋 | 1 | 妗岄潰閫氱煡 |
-| 搴旂敤绠＄悊 | 1 | 搴旂敤鏌ヨ涓庤嚜鍚姩绠＄悊 |
+| 设备控制 | 5 | 亮度、音量、WiFi、蓝牙、电源模式 |
+| UI 个性化 | 4 | 主题、壁纸、任务栏、字体 |
+| 系统操作 | 2 | 快速启动、会话管理 |
+| 文件能力 | 3 | 截屏、录屏、文件搜索 |
+| 通知提醒 | 1 | 桌面通知 |
+| 应用管理 | 1 | 应用查询与自启动管理 |
 
-### 绀惧尯璐＄尞鎶€鑳?
-璇﹁ [绀惧尯鎶€鑳介泦](skills/community/README.md)
+### 社区贡献技能
+详见 [社区技能集](skills/community/README.md)
 
-| 鍒嗙被 | 鎶€鑳芥暟閲?| 涓昏鍔熻兘 |
+| 分类 | 技能数量 | 主要功能 |
 |------|----------|----------|
-| 鍒嗘敮鐩戞帶 | 1 | PROPOSED 鍒嗘敮鍙樻洿鐩戞帶 |
+| 分支监控 | 1 | PROPOSED 分支变更监控 |
 
-### 鍐呭鍒涗綔鎶€鑳?
-璇﹁ [棰嗗煙鎶€鑳介泦](skills/domain/README.md)
+### 内容创作技能
+详见 [领域技能集](skills/domain/README.md)
 
-| 鎶€鑳藉悕绉?| 鍔熻兘鎻忚堪 | 鐘舵€?|
+| 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| `openkylin-cover` | 鍏紬鍙峰皝闈㈠浘鐢熸垚 | 鉁?宸插畬鎴?|
-| `domain-mpwriter` | 鍏紬鍙锋枃绔犲垱浣滀笌浼樺寲 | 鉁?宸插畬鎴?|
-| `ai-musecard` | 鎯呯华閲戝彞鎻掔敾鍗＄墖鐢熸垚锛堥璇粯锛?| 鉁?宸插畬鎴?|
-| `ai-gridtale` | 瀹牸鎵嬬粯鏁呬簨鍥剧敓鎴愶紙鏍艰锛?| 鉁?宸插畬鎴?|
-| `ai-imgmuse` | AI 缁樺浘 Prompt 鐢熸垚鍣紙鍥剧墖濮級 | 鉁?宸插畬鎴?|
-| `ai-agnespaint` | AI 鍥剧墖/瑙嗛鐢熸垚锛圓gnes鐢诲奖锛?| 鉁?宸插畬鎴?|
+| `openkylin-cover` | 公众号封面图生成 | ✅ 已完成 |
+| `domain-mpwriter` | 公众号文章创作与优化 | ✅ 已完成 |
+| `ai-musecard` | 情绪金句插画卡片生成（风语绘） | ✅ 已完成 |
+| `ai-gridtale` | 宫格手绘故事图生成（格语） | ✅ 已完成 |
+| `ai-imgmuse` | AI 绘图 Prompt 生成器（图片姬） | ✅ 已完成 |
+| `ai-agnespaint` | AI 图片/视频生成（Agnes画影） | ✅ 已完成 |
 
-### 鑷垜鎺㈢储鎶€鑳?
-| 鎶€鑳藉悕绉?| 鍔熻兘鎻忚堪 | 鐘舵€?|
+### 自我探索技能
+| 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| `ai-selfdiscovery` | 鑷垜鎺㈢储姊崇悊锛堣鑷繁锛?| 鉁?宸插畬鎴?|
-| `ai-queshadow` | AI 瑙嗛鍒嗛暅鑴氭湰鐢熸垚锛堥泙褰憋級 | 鉁?宸插畬鎴?|
-| `ai-vomicgen` | 鍔ㄦ€佹极鐢诲垎闀滆剼鏈敓鎴愶紙闆€婕級 | 鉁?宸插畬鎴?|
+| `ai-selfdiscovery` | 自我探索梳理（见自己） | ✅ 已完成 |
+| `ai-queshadow` | AI 视频分镜脚本生成（雀影） | ✅ 已完成 |
+| `ai-vomicgen` | 动态漫画分镜脚本生成（雀漫） | ✅ 已完成 |
 
-### 鎶曡祫鐞嗚储鎶€鑳?
-| 鎶€鑳藉悕绉?| 鍔熻兘鎻忚堪 | 鐘舵€?|
+### 投资理财技能
+| 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| `domain-market-dawn` | 鍏ㄦ椂娈佃偂甯傝祫璁敓鎴愶紙鐮存檽锛?| 鉁?宸插畬鎴?|
+| `domain-market-dawn` | 全时段股市资讯生成（破晓） | ✅ 已完成 |
 
-### Linux 閫氱敤鎶€鑳?
-| 鎶€鑳藉悕绉?| 鍔熻兘鎻忚堪 | 鐘舵€?|
+### Linux 通用技能
+| 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| `linux-browser-control` | 娴忚鍣ㄨ嚜鍔ㄥ寲鎺у埗锛堟埅鍥俱€佽鍙栥€丣S 鎵ц锛?| 鉁?宸插畬鎴?|
-| `linux-blaze-fan` | EC 椋庢墖璋冮€燂紙鐐介锛夆€斺€旀帰鎺ュ彛銆佸畾鏂规銆佹寚鏁版洸绾挎帶娓?| 鉁?宸插畬鎴?|
+| `linux-browser-control` | 浏览器自动化控制（截图、读取、JS 执行） | ✅ 已完成 |
+| `linux-blaze-fan` | EC 风扇调速（炽风）——探接口、定方案、指数曲线控温 | ✅ 已完成 |
+| `linux-capture-injection-probe` | Linux 截图/注入通道探测（Wayland/X11、grim/wtype/ydotool） | ✅ 已完成 |
+| `linux-session-health-check` | 无人值守桌面会话健康门禁（活性/锁屏判定、失活恢复） | ✅ 已完成 |
+| `linux-ui-visual-verify` | 桌面操作后视觉回读验证（截图取证、断言、证据留痕） | ✅ 已完成 |
+| `astron-rpa-linux-runbook` | AstronRPA 在 openKylin/Linux 的部署与原子能力分级手册 | ✅ 已完成 |
 
-### 鐭ヨ瘑绠＄悊鎶€鑳?
-| 鎶€鑳藉悕绉?| 鍔熻兘鎻忚堪 | 鐘舵€?|
+### 知识管理技能
+| 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| `ai-reader` | AI 璇讳功鎽樿涓庣煡璇嗗浘璋辩敓鎴?| 鉁?宸插畬鎴?|
+| `ai-reader` | AI 读书摘要与知识图谱生成 | ✅ 已完成 |
 
-### AI/LLM 鐩稿叧鎶€鑳?
-璇﹁ [AI 鎶€鑳介泦](skills/ai/README.md)
+### AI/LLM 相关技能
+详见 [AI 技能集](skills/ai/README.md)
 
-| 鎶€鑳藉悕绉?| 鍔熻兘鎻忚堪 | 鐘舵€?|
+| 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| `cangjie-skill` | 浠撻 Skill锛氭妸涔?瑙嗛/鎾钂搁鎴愬彲鎵ц Skills 宸ュ叿鍖?| 鉁?宸插畬鎴?|
-| `ai-rag-build` | 鍙屼汉鏍兼湰鍦癛AG鏋勫缓鍔╂墜锛堝師鐢?68缁村悜閲?BM25娣峰悎鍙洖+鐭ヨ瘑鍥捐氨锛?| 鉁?宸插畬鎴?|
+| `cangjie-skill` | 仓颉 Skill：把书/视频/播客蒸馏成可执行 Skills 工具包 | ✅ 已完成 |
+| `ai-rag-build` | 双人格本地RAG构建助手（原生768维向量+BM25混合召回+知识图谱） | ✅ 已完成 |
 
 ---
 
-## 馃摉 濡備綍浣跨敤鎶€鑳?
+## 📖 如何使用技能
 
-### 鏂瑰紡涓€锛氫竴閿畨瑁咃紙鎺ㄨ崘锛?
+### 方式一：一键安装（推荐）
 
-浣跨敤 `install.sh` 鑴氭湰锛屼竴鏉″懡浠ゅ畬鎴愭妧鑳藉畨瑁咃細
+使用 `install.sh` 脚本，一条命令完成技能安装：
 
 ```bash
-# 鏌ョ湅鎵€鏈夊彲鐢ㄦ妧鑳?
+# 查看所有可用技能
 curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --list
 
-# 涓?OpenClaw 瀹夎鍏ㄩ儴鎶€鑳?
+# 为 OpenClaw 安装全部技能
 curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --agent openclaw
 
-# 瀹夎鎸囧畾鎶€鑳斤紙閫楀彿鍒嗛殧鍙閫夛級
+# 安装指定技能（逗号分隔可多选）
 curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --agent openclaw --skill ukui-volume,ukui-wifi
 
-# 鎸夊垎绫诲畨瑁?
+# 按分类安装
 curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --agent kylin-bot --category ukui
 
-# 鑷畾涔夊畨瑁呰矾寰?
+# 自定义安装路径
 curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --target /opt/my-agent/skills --all
 ```
 
-鏀寔浠ヤ笅鏅鸿兘浣撳钩鍙帮細
+支持以下智能体平台：
 
-| 骞冲彴 | 鍙傛暟 | 榛樿瀹夎璺緞 |
+| 平台 | 参数 | 默认安装路径 |
 |------|------|-------------|
 | OpenClaw | `--agent openclaw` | `~/.openclaw/skills/` |
 | Kylin Bot | `--agent kylin-bot` | `~/.kylinbot/workspace/skills/` |
 | Claw | `--agent claw` | `~/.claw/skills/` |
-| 鑷畾涔?| `--target <璺緞>` | 鐢ㄦ埛鎸囧畾 |
+| 自定义 | `--target <路径>` | 用户指定 |
 
-> 璁剧疆 `GITEE_TOKEN` 鐜鍙橀噺鍙彁楂?API 閫熺巼闄愬埗銆?
+> 设置 `GITEE_TOKEN` 环境变量可提高 API 速率限制。
 
-### 鏂瑰紡浜岋細瀵硅瘽寮忓畨瑁?
+### 方式二：对话式安装
 
-鐩存帴鍛婅瘔浣犵殑 AI Agent 瑕佸畨瑁呭摢涓妧鑳斤紝瀹冧細鑷姩澶勭悊锛?
+直接告诉你的 AI Agent 要安装哪个技能，它会自动处理：
 
 ```
-甯垜瀹夎https://gitee.com/openkylin/openkylin-skills閲岀殑ukui-bluetooth 鎶€鑳?
+帮我安装https://gitee.com/openkylin/openkylin-skills里的ukui-bluetooth 技能
 ```
 
-### 鏂瑰紡涓夛細鎵嬪姩瀹夎
+### 方式三：手动安装
 
-鍏嬮殕浠撳簱鍚庯紝灏嗗搴旂殑鎶€鑳界洰褰曞鍒跺埌浣犵殑 Agent 鎶€鑳界洰褰曚笅锛?
+克隆仓库后，将对应的技能目录复制到你的 Agent 技能目录下：
 
 ```bash
 git clone https://gitee.com/openkylin/openkylin-skills.git
 cp -r openkylin-skills/skills/ukui/ukui-bluetooth ~/.openclaw/skills/
 ```
 
-### 璋冪敤鎶€鑳?
+### 调用技能
 
-瀹夎瀹屾垚鍚庯紝鍦ㄥ璇濅腑鐩存帴鎻忚堪闇€姹傚嵆鍙Е鍙戝搴旀妧鑳斤細
+安装完成后，在对话中直接描述需求即可触发对应技能：
 
 ```
-鎵撳紑钃濈墮
-鎶婇煶閲忚皟鍒?50%
-鍒囨崲娣辫壊涓婚
+打开蓝牙
+把音量调到 50%
+切换深色主题
 ```
 
-涔熷彲浠ラ€氳繃 CLI 鎵嬪姩鍔犺浇锛?
+也可以通过 CLI 手动加载：
 
 ```bash
 openclaw skills load ukui-bluetooth
 ```
 
-### 瀹氭椂鎵ц
+### 定时执行
 
-閫氳繃 Calendar 鍒涘缓瀹氭椂浠诲姟锛屽湪 description 涓紩鐢ㄦ妧鑳姐€?
-
----
-
-## 馃挰 鍙嶉涓庢敮鎸?
-
-閬囧埌闂鎴栨湁寤鸿锛熸煡鐪?[鍙嶉涓庢敮鎸乚(docs/feedback.md)
+通过 Calendar 创建定时任务，在 description 中引用技能。
 
 ---
 
-## 馃 濡備綍璐＄尞鏂版妧鑳?
+## 💬 反馈与支持
 
-娆㈣繋绀惧尯灏忎紮浼磋础鐚妧鑳斤紒璇﹁ [濡備綍璐＄尞鎶€鑳絔(docs/how-to-add-skill.md)銆?
+遇到问题或有建议？查看 [反馈与支持](docs/feedback.md)
 
-### 鍙互璐＄尞鐨勬妧鑳芥柟鍚?
+---
 
-| 鏂瑰悜 | 璇存槑 |
+## 🤝 如何贡献新技能
+
+欢迎社区小伙伴贡献技能！详见 [如何贡献技能](docs/how-to-add-skill.md)。
+
+### 可以贡献的技能方向
+
+| 方向 | 说明 |
 |------|------|
-| UKUI 妗岄潰鐜 | 浜害銆侀煶閲忋€佷富棰樸€佸绾哥瓑妗岄潰鎺у埗鎶€鑳?|
-| Linux 閫氱敤鎶€鑳?| 鍖呯鐞嗐€佹湇鍔＄鐞嗐€佺敤鎴风鐞嗐€佺鐩樼鐞嗙瓑 |
-| 绀惧尯璐＄尞 | PROPOSED 鐩戞帶銆両ssue 绠＄悊銆佷粨搴撴搷浣滅瓑 |
-| 寮€鍙戣繍缁?| 缂栬瘧鏋勫缓銆丆I/CD銆丏ocker銆佽嚜鍔ㄥ寲鑴氭湰绛?|
-| AI/LLM 鐩稿叧 | Prompt 妯℃澘銆丄gent 鏋舵瀯銆丷AG 瀹炵幇绛?|
-| 鐗瑰畾棰嗗煙 | 鏂囨。鍐欎綔銆佸畨鍏ㄥ璁°€佹€ц兘璋冧紭銆佹暟鎹垎鏋愩€佸唴瀹瑰垱浣滅瓑 |
+| UKUI 桌面环境 | 亮度、音量、主题、壁纸等桌面控制技能 |
+| Linux 通用技能 | 包管理、服务管理、用户管理、磁盘管理等 |
+| 社区贡献 | PROPOSED 监控、Issue 管理、仓库操作等 |
+| 开发运维 | 编译构建、CI/CD、Docker、自动化脚本等 |
+| AI/LLM 相关 | Prompt 模板、Agent 架构、RAG 实现等 |
+| 特定领域 | 文档写作、安全审计、性能调优、数据分析、内容创作等 |
 
 ---
 
-## 馃摎 瑙勫垝鏂囨。
+## 📚 规划文档
 
-| 鏂囨。 | 鎻忚堪 |
+| 文档 | 描述 |
 |------|------|
-| [UKUI鎺ュ彛鎶€鑳借鍒抅(docs/UKUI鎺ュ彛鎶€鑳借鍒?md) | 鍩轰簬 UKUI Framework D-Bus 鎺ュ彛鐨勬妧鑳借鍒掞紝娑电洊璁惧鎺у埗銆乁I涓€у寲銆佺郴缁熸搷浣溿€佹枃浠惰兘鍔涚瓑妯″潡 |
+| [UKUI接口技能规划](docs/UKUI接口技能规划.md) | 基于 UKUI Framework D-Bus 接口的技能规划，涵盖设备控制、UI个性化、系统操作、文件能力等模块 |
 
 ---
 
-## 馃摐 璁稿彲璇?
+## 📜 许可证
 
-MulanPSL-2.0锛堟湪鍏板鏉捐鍙瘉绗?鐗堬級
+MulanPSL-2.0（木兰宽松许可证第2版）
 
 Copyright (c) 2026 kiber234324
 
@@ -219,6 +223,6 @@ THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, E
 
 ---
 
-## 馃懃 缁存姢鑰?
+## 👥 维护者
 
 - Maintainer: kiber234324

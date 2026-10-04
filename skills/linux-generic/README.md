@@ -61,6 +61,14 @@
 |----------|----------|------|
 | `linux-browser-control` | 浏览器自动化控制（截图、读取、JS 执行） | ✅ 已完成 |
 
+### 桌面会话与无人值守 RPA
+| 技能名称 | 功能描述 | 状态 |
+|----------|----------|------|
+| `linux-capture-injection-probe` | 截图/注入通道探测（grim/xwd、wtype/ydotool、合成器识别、--probe-live） | ✅ 已完成 |
+| `linux-session-health-check` | 无人值守会话健康门禁：活性/锁屏判定、失活 loginctl activate 恢复 | ✅ 已完成 |
+| `linux-ui-visual-verify` | 操作后截图取证与 yes/no/uncertain 视觉断言、证据留痕 | ✅ 已完成 |
+| `astron-rpa-linux-runbook` | AstronRPA 在 openKylin/Linux 的部署与原子能力 A/B/C/D 分级手册 | ✅ 已完成 |
+
 ---
 
 ## 📊 技能统计
@@ -76,7 +84,8 @@
 | 硬件控制 | 1 |
 | 日志与监控 | 3 |
 | 浏览器与网页 | 1 |
-| **总计** | **19** |
+| 桌面会话与无人值守 RPA | 4 |
+| **总计** | **23** |
 
 ---
 

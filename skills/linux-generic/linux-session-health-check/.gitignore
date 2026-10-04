@@ -1,0 +1,11 @@
+# 运行期数据：基线截图与留档截图不要提交（各被测机器画面不同，且可能含隐私）
+baselines/
+/*.png
+
+# CV 模板图与证据截图均为本地运行期资产，不入库（assets/ 仅提交 README.md）
+assets/*.png
+assets/*.jpg
+evidence/
+
+# 例外：技能预览图（Pillow 自绘示意图，非真实截图），随技能发布
+!/preview.png

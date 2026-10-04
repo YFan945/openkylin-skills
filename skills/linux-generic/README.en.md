@@ -61,6 +61,14 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 |----------|----------|------|
 | `linux-browser-control` | Browser automation control (screenshots, reading, JS execution) | ✅ Completed |
 
+### Desktop Session & Unattended RPA
+| Skill | Description | Status |
+|----------|----------|------|
+| `linux-capture-injection-probe` | Capture/injection channel probe (grim/xwd, wtype/ydotool, compositor detection, --probe-live) | ✅ Completed |
+| `linux-session-health-check` | Unattended session gate: active/locked detection, inactive loginctl activate recovery | ✅ Completed |
+| `linux-ui-visual-verify` | Post-action screenshot evidence, yes/no/uncertain visual assertion, traceable records | ✅ Completed |
+| `astron-rpa-linux-runbook` | AstronRPA deployment on openKylin/Linux and A/B/C/D atom capability grading handbook | ✅ Completed |
+
 ---
 
 ## 📊 Skill Statistics
@@ -76,7 +84,8 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 | Hardware Control | 1 |
 | Logs and Monitoring | 3 |
 | Browser and Web | 1 |
-| **Total** | **19** |
+| Desktop Session & Unattended RPA | 4 |
+| **Total** | **23** |
 
 ---
 
