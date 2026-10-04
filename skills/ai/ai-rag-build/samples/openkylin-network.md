@@ -10,5 +10,5 @@ openKylin 使用 UKUI 桌面环境。配置有线网络，打开「设置 → �
 
 ## 命令行配置
 也可以使用命令行配置网络。查看接口：`ip addr`。配置临时 IP：
-`sudo ip addr add 192.168.31.100/24 dev eth0`。
+`sudo ip addr add 192.168.10.100/24 dev eth0`。
 使用 nmcli 管理连接：`nmcli connection show`。
