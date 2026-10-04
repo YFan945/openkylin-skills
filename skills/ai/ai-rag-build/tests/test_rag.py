@@ -244,7 +244,8 @@ class TestCli(unittest.TestCase):
         r = subprocess.run(
             [sys.executable, os.path.join(SCRIPTS, "main.py"),
              "--mode", "full", "--query", "RAG是什么"],
-            capture_output=True, text=True, timeout=30)
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=30)
         self.assertEqual(r.returncode, 2)
         self.assertIn("--data", r.stdout + r.stderr)
 

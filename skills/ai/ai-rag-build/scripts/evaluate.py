@@ -81,7 +81,7 @@ def main():
 
         b_hits += b_hit
         c_hits += c_hit
-        print(f"{query[:27]:<28} {'✓' if b_hit else '✗':<8} {'✓' if c_hit else '✗':<8}")
+        print(f"{query[:27]:<28} {'[HIT]' if b_hit else '[MISS]':<8} {'[HIT]' if c_hit else '[MISS]':<8}")
 
     print("-" * 55)
     n = len(TEST_QUERIES)

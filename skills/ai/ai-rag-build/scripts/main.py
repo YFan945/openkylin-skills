@@ -119,7 +119,7 @@ def cmd_full(args, cfg):
                     graph_context=graph_context or None)
 
     print("=" * 60)
-    print("openKylin RAG 构建完成 ✔")
+    print("openKylin RAG 构建完成 [OK]")
     print(f"  persona    : {spec['persona']} (guidance={intake['guidance_depth']})")
     print(f"  文档/分块  : {len(docs)} / {n}")
     print(f"  向量引擎   : {engine_used}")

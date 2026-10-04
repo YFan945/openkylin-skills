@@ -37,7 +37,7 @@ def gen_report(intake, engine_used, gen_mode, docs, chunks, fused, answer, param
     if spec.get("warnings"):
         lines.append("- 参数校验提示:")
         for w in spec["warnings"]:
-            lines.append(f"  - ⚠ {w}")
+            lines.append(f"  - [WARN] {w}")
     lines.append("")
 
     lines.append("## 2. 引擎选择")

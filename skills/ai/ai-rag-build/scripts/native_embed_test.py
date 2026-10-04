@@ -71,7 +71,7 @@ def main():
     # 维度一致性
     print("dim 一致性:", "OK" if length == models[0][1] else f"不一致({length} vs {models[0][1]})")
     LIB.text_embedding_destroy_session(ctypes.byref(ctypes.c_void_p(sess)))
-    print("原生端侧向量化验证成功 ✔")
+    print("原生端侧向量化验证成功 [OK]")
     return 0
 
 if __name__ == "__main__":
