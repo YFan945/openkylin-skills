@@ -6,7 +6,7 @@
   "category": "linux-generic",
   "tags": ["verification", "visual-assertion", "screenshot", "evidence", "unattended", "astron", "opencv"],
   "openkylin": {
-    "compatible_versions": ["2.0"],
+    "compatible_versions": ["2.0", "3.0"],
     "architectures": ["x86_64", "arm64", "loong64", "riscv64"],
     "verified_on": ["2026-09-28 openKylin 3.0(huanghe) x86_64 UKUI Wayland/kylin-wlcom 只读真机验证（grim 截图 capture/prepare/record/report 全链路）", "openKylin 2.0 与 arm64/loong64/riscv64 待真机回归"]
   },

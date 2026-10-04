@@ -104,7 +104,20 @@ guard_batch() {
 #         --baseline-dir /etc/automation/lock-baselines --keep-shot
 #  B. 有多模态 Agent / RPA CV：把上面 shot 路径交给 Agent 回答
 #     “是否锁屏界面 yes/no”，yes 则按锁屏处置（本函数由编排层实现）。
-visual_lock_judgement() { :; }                          # 占位：接入你的判读方
+visual_lock_judgement() {
+  # fail-closed 占位：未接入判读方时返回非零，使 guard_batch 的 rc=4 分支按
+  # BLOCKED 处置（return 22），杜绝"看起来有门禁、实际 rc=4 默认放行"。
+  # 接入后应改为：判定为桌面→return 0；判定为锁屏→return 非 0。
+  echo "::error::visual_lock_judgement 未接入判读方，按判不准处理（禁止默认放行）" >&2
+  return 1
+}
+
+# fail-closed 占位：接入你的多模态/CV 判读方；未接入时返回 uncertain，
+# 使 run_case 的 `[ "$verdict" = yes ] || RC=1` 判定为失败而非默认通过。
+ask_multimodal() {
+  echo "::error::ask_multimodal 未接入判读方，按判不准处理（禁止默认放行）" >&2
+  echo uncertain
+}
 
 # 4) 单条用例：操作后视觉回读，而不是只信 RPA 原子返回码
 run_case() {

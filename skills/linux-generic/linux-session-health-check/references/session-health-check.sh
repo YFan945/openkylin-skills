@@ -295,12 +295,16 @@ fi
 build_run_as
 capture_shot
 
-if detect_lock; then
+# 注意：脚本头部 set -e，不能写 `detect_lock; rc_detect=$?`——detect_lock 返回
+# 非 0 时 set -e 会立即退出，连 emit 都跳过（调用方拿不到结果行）。
+# `|| rc_detect=$?` 既不被 set -e 中断，又能拿到真实退出码（0 桌面 / 1 锁屏 / 4 判不准）。
+rc_detect=0
+detect_lock || rc_detect=$?
+if [ "$rc_detect" -eq 0 ]; then
   if [ "$RECOVERED" -eq 1 ]; then emit RECOVERED; exit 3; fi
   emit HEALTHY
   exit 0
 fi
-rc_detect=$?
 if [ "$rc_detect" -eq 4 ]; then
   emit UNKNOWN
   exit 4
@@ -312,11 +316,12 @@ if [ "$ALLOW_UNLOCK" -eq 1 ]; then
   if loginctl unlock-session "$V_SESSION" 2>/dev/null; then
     sleep 2
     capture_shot
-    if detect_lock; then
+    rc_detect2=0
+    detect_lock || rc_detect2=$?
+    if [ "$rc_detect2" -eq 0 ]; then
       emit RECOVERED
       exit 3
     fi
-    rc_detect2=$?
     if [ "$rc_detect2" -eq 4 ]; then
       emit UNKNOWN
       exit 4

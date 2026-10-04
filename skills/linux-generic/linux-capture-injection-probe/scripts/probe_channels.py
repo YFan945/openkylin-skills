@@ -202,7 +202,7 @@ def recommend(report):
     elif stype == "wayland" or report["environment"]["WAYLAND_DISPLAY"]:
         if cmds.get("grim", {}).get("available"):
             rec["capture"].append("grim (wlr-screencopy)")
-            if not wlroots_like and not comps:
+            if not wlroots_like:
                 warnings.append("已装 grim 但未识别到 wlroots 系合成器；"
                                 "KWin/Mutter 不支持 wlr-screencopy，请以 --probe-live 实测为准")
         if report["portal"]["available"]:

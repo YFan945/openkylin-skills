@@ -6,7 +6,7 @@
   "category": "linux-generic",
   "tags": ["wayland", "wlcom", "grim", "scrot", "xdotool", "wtype", "ydotool", "uinput", "astron"],
   "openkylin": {
-    "compatible_versions": ["2.0"],
+    "compatible_versions": ["2.0", "3.0"],
     "architectures": ["x86_64", "arm64", "loong64", "riscv64"],
     "verified_on": ["2026-09-28 openKylin 3.0(huanghe) x86_64 UKUI Wayland/kylin-wlcom 只读真机验证（tty exit 4、grim/ydotool 推荐、--probe-live 抓帧、scrot 失败实证）", "openKylin 2.0 与 arm64/loong64/riscv64 待真机回归"]
   },

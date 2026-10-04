@@ -39,6 +39,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 EXIT_HEALTHY = 0
 EXIT_LOCKED = 1
@@ -271,6 +272,7 @@ def _activate(sid, timeout=10):
         v, _ = _show_session(sid, ["Active"])
         if v and v.get("Active") == "yes":
             return True, ""
+        time.sleep(1)
     return False, "activate 后等待 %ss 仍为 Active=no" % timeout
 
 
@@ -297,12 +299,42 @@ def _dhash_detect(shot, baseline_dir, max_locked_dist=12, margin=8, script_dir=N
     return label, detail, ""
 
 
+def _cleanup_artifacts(result):
+    """dhash 模式（keep_shot=False）下清理截图与自建的临时证据目录，
+    避免全屏画面（可能含用户名/SSID/通知片段）在 /tmp 残留。"""
+    shot = result.get("_cleanup_shot")
+    if shot:
+        try:
+            os.unlink(shot)
+        except OSError:
+            pass
+    d = result.get("_cleanup_dir")
+    if d:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def main(session="", user="", recover=False, unlock=False,
          lock_mode="agent", json_output=False, baseline_dir="",
          max_locked_dist=12, margin=8, activate_timeout=10,
          evidence_dir="", keep_shot=False, **_extra):
-    """核心入口：既可 CLI 调用，也可被 AstronRPA Script.module 原子 import 调用。"""
+    """核心入口：既可 CLI 调用，也可被 AstronRPA Script.module 原子 import 调用。
+
+    负责创建 result，并在返回后统一清理运行期截图/临时证据目录（dhash 模式）。
+    """
     result = _new_result()
+    try:
+        return _guard(result, session, user, recover, unlock, lock_mode,
+                      json_output, baseline_dir, max_locked_dist, margin,
+                      activate_timeout, evidence_dir, keep_shot, **_extra)
+    finally:
+        _cleanup_artifacts(result)
+
+
+def _guard(result, session="", user="", recover=False, unlock=False,
+           lock_mode="agent", json_output=False, baseline_dir="",
+           max_locked_dist=12, margin=8, activate_timeout=10,
+           evidence_dir="", keep_shot=False, **_extra):
+    """检查流程主体：就地填充并返回 result（由 main 负责创建与清理）。"""
     result["lock_mode"] = lock_mode
 
     if not _have("loginctl"):
@@ -382,10 +414,15 @@ def main(session="", user="", recover=False, unlock=False,
         leader = p.get("Leader", "")
 
     # 截图（ground truth 的来源）
-    if not evidence_dir:
+    own_evidence_dir = not evidence_dir
+    if own_evidence_dir:
         evidence_dir = tempfile.mkdtemp(prefix="shc-evidence-")
     # agent 模式必须保留截图供视觉判读；dhash 模式默认用完即删
     persist = keep_shot or lock_mode == "agent"
+    # 仅"自建目录且截图可丢弃"时登记清理：不删调用方传入的 --evidence-dir，
+    # 也不删 agent 模式仍需多模态判读的截图。
+    if own_evidence_dir and not persist:
+        result["_cleanup_dir"] = evidence_dir
     shot = _capture(result, leader, evidence_dir, keep_shot=persist)
     if shot is None:
         result["verdict"] = "UNKNOWN"
@@ -404,7 +441,6 @@ def main(session="", user="", recover=False, unlock=False,
             if unlock:
                 rc2, _, _ = _run(["loginctl", "unlock-session", str(sid)])
                 if rc2 == 0:
-                    import time
                     time.sleep(2)
                     shot2 = _capture(result, leader, evidence_dir, keep_shot=persist)
                     if shot2:
@@ -481,6 +517,7 @@ def cli_main(argv=None):
     )
     r.pop("_seq", None)
     r.pop("_cleanup_shot", None)
+    r.pop("_cleanup_dir", None)
     if args.json_output:
         print(json.dumps({k: r.get(k, "") for k in _RESULT_KEYS},
                          ensure_ascii=False))
