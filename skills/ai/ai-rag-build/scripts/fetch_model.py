@@ -42,15 +42,28 @@ def download(url, dest):
     print(f"\n  [ok] {os.path.basename(dest)} ({total // 1024} KB)")
 
 
+def _build_mirror(host):
+    """把用户传入的镜像域名归一为完整 URL：
+    - 裸域名 hf-mirror.com → https://hf-mirror.com
+    - 已带 scheme 的完整 URL 保留
+    - 统一去掉末尾 /
+    """
+    h = (host or BASE).strip()
+    if not h.startswith(("http://", "https://")):
+        h = "https://" + h
+    return h.rstrip("/")
+
+
 def main():
-    root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
+    # 位置参数第 1 个是 models_dir；--mirror <host> 只消费其值，不当作目录
+    positional = [a for a in sys.argv[1:] if not a.startswith("--")]
+    root = positional[0] if positional else os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
     mirror = BASE
-    for a in sys.argv[1:]:
-        if a.startswith("--mirror"):
-            idx = sys.argv.index(a)
-            host = sys.argv[idx + 1] if idx + 1 < len(sys.argv) else BASE
-            mirror = "https://" + host.lstrip("https://").rstrip("/")
+    if "--mirror" in sys.argv[1:]:
+        idx = sys.argv.index("--mirror")
+        host = sys.argv[idx + 1] if idx + 1 < len(sys.argv) and not sys.argv[idx + 1].startswith("--") else BASE
+        mirror = _build_mirror(host)
     os.makedirs(root, exist_ok=True)
     print(f"目标目录: {root}")
     for local, rel in FILES.items():

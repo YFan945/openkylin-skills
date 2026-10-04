@@ -9,7 +9,7 @@ embed.py — 可插拔向量化引擎
 """
 import ctypes
 import os
-import struct
+import re
 
 from textutil import ngram_hash, tokenize
 
@@ -124,7 +124,6 @@ class LocalONNXEmbedder:
         self.dim = dim
         try:
             import os
-            import re
             import json
             import onnxruntime
 

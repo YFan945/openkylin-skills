@@ -154,13 +154,117 @@ class TestRetrieve(unittest.TestCase):
         from retrieve import retrieve
         self.assertEqual(retrieve([], [1, 0], "q", {}, embed_fn=None), [])
 
-    def test_score_normalized(self):
+    def test_rrf_top_score_matches_formula(self):
+        """TDD(C1)：同一 chunk 两路第一 → RRF 分数应为 2/(k+1)，k=60。"""
         from retrieve import retrieve
         chunks = self._chunks()
         fused = retrieve(chunks, [1.0, 0.0], "磁盘",
                          {"bm25_weight": 0.4, "vector_weight": 0.6}, embed_fn=None)
-        # 最高分应归一化到接近 1
+        self.assertAlmostEqual(fused[0]["score"], 2.0 / 61.0, places=5)
+        self.assertEqual(fused[0]["chunk"]["heading"], "磁盘")
+        self.assertEqual(fused[0]["fusion"], "rrf")
+
+    def test_rrf_rank_swap_ties_but_weighted_does_not(self):
+        """TDD(C1)：两路排名互换的两文档，RRF 并列；加权(0.4/0.6)不并列。"""
+        from retrieve import _rrf_scores
+        bm25 = [100.0, 50.0]
+        vec = [0.5, 0.9]  # A: bm25 rank1 / vec rank2；B: bm25 rank2 / vec rank1
+        rrf = _rrf_scores(bm25, vec, k=60)
+        self.assertAlmostEqual(rrf[0], rrf[1], places=9)
+        # 加权
+        wb, wv = 0.4, 0.6
+        score_a = wb * (bm25[0] / 100.0) + wv * (vec[0] / 0.9)
+        score_b = wb * (bm25[1] / 100.0) + wv * (vec[1] / 0.9)
+        self.assertNotAlmostEqual(score_a, score_b, places=6)
+
+    def test_weighted_fusion_still_available(self):
+        """TDD(C1)：显式 fusion='weighted' 时保留原归一化加权行为。"""
+        from retrieve import retrieve
+        chunks = self._chunks()
+        fused = retrieve(chunks, [1.0, 0.0], "磁盘",
+                         {"bm25_weight": 0.4, "vector_weight": 0.6, "fusion": "weighted"},
+                         embed_fn=None)
+        self.assertEqual(fused[0]["fusion"], "weighted")
         self.assertAlmostEqual(fused[0]["score"], 1.0, places=3)
+
+    def test_bm25_uses_term_frequency(self):
+        """TDD(C2)：词频应参与 BM25（同一词出现 2 次的文档得分应更高）。"""
+        from retrieve import _bm25_index, _bm25_scores
+        chunks = [
+            {"text": "磁盘 磁盘 磁盘 内存"},
+            {"text": "磁盘 内存 网络 网络"},
+        ]
+        N, df, doc_tokens = _bm25_index(chunks)
+        import math
+        avgdl = sum(sum(t.values()) for t in doc_tokens) / max(N, 1)
+        scores = _bm25_scores(["磁盘"], N, df, doc_tokens, avgdl)
+        # 文档1 出现3次 > 文档2 出现1次
+        self.assertGreater(scores[0], scores[1])
+
+
+# ---------- 知识图谱 ----------
+class TestKnowledgeGraph(unittest.TestCase):
+    def _g(self):
+        from graph import KnowledgeGraph
+        return KnowledgeGraph(":memory:")
+
+    def test_relation_type_preserved(self):
+        """TDD(C3)：关系类型应保留真实动词（基于/包含），不塌缩成字面量「关系」。"""
+        g = self._g()
+        n = g.build([{"source": "s", "text": "openKylin 基于 Linux内核。RAG 包含 向量检索。"}])
+        self.assertGreater(n, 0)
+        rows = g.conn.execute("SELECT DISTINCT relation FROM triples").fetchall()
+        rels = {r[0] for r in rows}
+        self.assertIn("基于", rels)
+        self.assertIn("包含", rels)
+        self.assertNotIn("关系", rels)
+
+    def test_clear_resets_triples(self):
+        """TDD(D3)：clear() 应清空 triples，避免多次运行重复累积。"""
+        g = self._g()
+        g.build([{"source": "s", "text": "RAG 包含 向量检索。"}])
+        self.assertGreater(g.count(), 0)
+        g.clear()
+        self.assertEqual(g.count(), 0)
+
+    def test_build_after_clear_not_accumulate(self):
+        g = self._g()
+        g.build([{"source": "s", "text": "RAG 包含 向量检索。"}])
+        n1 = g.count()
+        g.clear()
+        g.build([{"source": "s", "text": "RAG 包含 向量检索。"}])
+        self.assertEqual(g.count(), n1)
+
+
+# ---------- CLI / 入口 ----------
+class TestCli(unittest.TestCase):
+    def test_full_without_data_exits_2(self):
+        """TDD(B5)：--mode full 缺 --data 时应友好报错并 exit 2，而非 TypeError。"""
+        import subprocess
+        r = subprocess.run(
+            [sys.executable, os.path.join(SCRIPTS, "main.py"),
+             "--mode", "full", "--query", "RAG是什么"],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--data", r.stdout + r.stderr)
+
+
+# ---------- embed 模块级依赖 ----------
+class TestEmbedModule(unittest.TestCase):
+    def test_re_imported_at_module_level(self):
+        """TDD(B2)：re 必须在模块级导入（ONNX 引擎 embed() 依赖）。"""
+        import embed
+        self.assertIn("re", vars(embed))
+
+
+# ---------- fetch_model URL ----------
+class TestFetchModel(unittest.TestCase):
+    def test_build_mirror(self):
+        """TDD(B4)：裸域名应补 https://，完整 URL 应保留，末尾 / 应去除。"""
+        from fetch_model import _build_mirror
+        self.assertEqual(_build_mirror("hf-mirror.com"), "https://hf-mirror.com")
+        self.assertEqual(_build_mirror("https://hf-mirror.com/"), "https://hf-mirror.com")
+        self.assertEqual(_build_mirror("https://hf-mirror.com"), "https://hf-mirror.com")
 
 
 # ---------- intake ----------
@@ -223,8 +327,11 @@ class TestEmbedder(unittest.TestCase):
         self.assertAlmostEqual(norm, 1.0, places=3)
 
     def test_build_falls_back_to_lightweight(self):
+        """TDD(C7)：注入显式空环境 cfg（无 SDK、无 ONNX 模型）→ 稳定降级 lightweight。"""
         from embed import build_embedder
-        cfg = load_cfg()
+        cfg = {"engines": {"embedding": {"preferred": "openkylin-aisdk",
+                                         "fallback": "lightweight",
+                                         "local-onnx": {"model_dir": ""}}}}
         e, name = build_embedder(cfg, prefer_native=True)
         self.assertEqual(name, "lightweight")
         self.assertTrue(e.available)
@@ -253,37 +360,84 @@ class TestAnswer(unittest.TestCase):
         r = extractive_answer("火星移民计划", fused)
         self.assertFalse(r["covered"])
 
-    def test_build_answerer_fallback(self):
+    def test_build_answerer_fallback_without_sdk_key(self):
+        """TDD(C7/C6)：注入显式空环境 cfg（无 SDK、无 key）→ 稳定回退抽取式，与环境无关。"""
         from answer import build_answerer
-        cfg = load_cfg()
+        cfg = {"engines": {"generation": {"openkylin-gateway": {"api_key": ""}}}}
         gen, mode = build_answerer(cfg, prefer_native=True)
-        # 无 key、无 native SDK -> 回退抽取式
         self.assertIsNone(gen)
         self.assertEqual(mode, "extractive")
+
+    def test_sdk_not_available_when_answer_unimplemented(self):
+        """TDD(C6)：AISDKGenerator.answer() 未实现时不应视为可用，避免遮蔽 gateway。"""
+        from answer import AISDKGenerator
+        g = AISDKGenerator.__new__(AISDKGenerator)
+        g._lib = object()  # 模拟库已加载
+        g._session = object()
+        self.assertFalse(g.available)
+
+    def test_gateway_answer_returns_sources(self):
+        """TDD(B1)：Gateway 生成式回答应返回 sources（与抽取式结构一致）。"""
+        import unittest.mock as mock
+        from answer import OpenKylinGatewayGenerator
+        g = OpenKylinGatewayGenerator("http://x/v1", "m", "real-api-key-123")
+        self.assertTrue(g.available)
+        fake = mock.MagicMock()
+        fake.read.return_value = json.dumps(
+            {"choices": [{"message": {"content": "答案"}}]}).encode("utf-8")
+        ctx = fake.__enter__.return_value = fake
+        fake.__exit__.return_value = False
+        with mock.patch("urllib.request.urlopen", return_value=fake):
+            ans = g.answer("q", [{"source": "/a.md", "heading": "H", "text": "内容"}])
+        self.assertIn("sources", ans)
+        self.assertEqual(ans["sources"], [("/a.md", "H")])
 
 
 # ---------- report ----------
 class TestReport(unittest.TestCase):
-    def test_report_writes_file(self):
+    def _base_args(self):
+        return {
+            "intake": {"project_spec": {"data_source": "文档", "use_case": "问答",
+                                        "persona": "ordinary", "warnings": []},
+                       "guidance_depth": "full"},
+            "docs": [{"path": "/a.md", "title": "a", "text": "t"}],
+            "chunks": [{"source": "/a.md", "heading": "H", "seq": 1, "text": "df -h"}],
+            "fused": [{"chunk": {"source": "/a.md", "heading": "H", "seq": 1, "text": "df -h"},
+                       "score": 0.9, "bm25": 0.8, "vec": 0.9}],
+            "params": {"chunk_size": 512, "chunk_overlap": 64, "bm25_weight": 0.4,
+                       "vector_weight": 0.6, "top_k": 5, "min_hit_score": 0.02,
+                       "fusion": "rrf"},
+        }
+
+    def _write(self, **over):
         import report as RP
-        intake = {"project_spec": {"data_source": "文档", "use_case": "问答",
-                                   "persona": "ordinary", "warnings": []},
-                  "guidance_depth": "full"}
-        docs = [{"path": "/a.md", "title": "a", "text": "t"}]
-        chunks = [{"source": "/a.md", "heading": "H", "seq": 1, "text": "df -h"}]
-        fused = [{"chunk": chunks[0], "score": 0.9, "bm25": 0.8, "vec": 0.9}]
-        ans = {"text": "用 df -h 查看磁盘", "sources": [("H", "/a.md")], "mode": "extractive"}
-        params = {"chunk_size": 512, "chunk_overlap": 64, "bm25_weight": 0.4,
-                  "vector_weight": 0.6, "top_k": 5, "min_hit_score": 0.02}
+        a = self._base_args()
+        a.update(over)
         with tempfile.TemporaryDirectory() as td:
             out = os.path.join(td, "r.md")
-            RP.write_report(intake, "lightweight", "extractive", docs, chunks,
-                            fused, ans, params, td, out)
+            RP.write_report(a["intake"], "lightweight", "extractive", a["docs"],
+                            a["chunks"], a["fused"], a["ans"], a["params"], td, out)
             with open(out, "r", encoding="utf-8") as f:
-                body = f.read()
+                return f.read()
+
+    def test_report_writes_file(self):
+        body = self._write(
+            ans={"text": "用 df -h 查看磁盘", "sources": [("H", "/a.md")], "mode": "extractive"})
         self.assertIn("# openKylin RAG 构建报告", body)
         self.assertIn("df -h", body)
         self.assertIn("引用来源", body)
+
+    def test_report_handles_answer_without_sources(self):
+        """TDD(B1)：Gateway 回答无 sources 键时报告不应 KeyError。"""
+        body = self._write(
+            ans={"text": "用 df -h 查看磁盘", "mode": "gateway", "covered": True})
+        self.assertIn("df -h", body)
+
+    def test_report_shows_rrf_fusion(self):
+        """TDD(C1)：RRF 模式下报告应体现融合方式而非固定权重百分比。"""
+        body = self._write(
+            ans={"text": "x", "sources": [], "mode": "extractive"})
+        self.assertIn("RRF", body)
 
 
 if __name__ == "__main__":

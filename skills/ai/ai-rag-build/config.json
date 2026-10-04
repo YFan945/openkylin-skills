@@ -18,6 +18,8 @@
     "chunk_overlap": 64,
     "max_chars_per_chunk": 800,
     "retrieval_top_k": 5,
+    "fusion": "rrf",
+    "rrf_k": 60,
     "bm25_weight": 0.4,
     "vector_weight": 0.6,
     "min_hit_score": 0.02
@@ -36,6 +38,10 @@
       "lightweight": {
         "method": "char-ngram hashing + BM25",
         "dimension": 256
+      },
+      "local-onnx": {
+        "model_dir": "",
+        "hint": "可选：python3 fetch_model.py 下载 bge-small-zh-v1.5 ONNX 后，把 model_dir 指向 models/ 即启用真语义向量(512维)"
       }
     },
     "generation": {

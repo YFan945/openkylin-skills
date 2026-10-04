@@ -1,4 +1,4 @@
-﻿# AI/LLM 相关技能集
+# AI/LLM 相关技能集
 
 与 AI 大模型集成、Prompt 工程、Agent 架构相关的技能。
 

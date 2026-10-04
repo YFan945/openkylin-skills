@@ -42,6 +42,12 @@ def cmd_full(args, cfg):
     spec = intake["project_spec"]
     params = spec["params"]
 
+    # 0b) full 模式必须给 --data（友好报错而非 TypeError）
+    if not args.data:
+        print("!! --mode full 需要 --data <目录/文件> 指定知识库来源，例如:")
+        print("   python3 main.py --mode full --data ../samples --query \"RAG 是什么\"")
+        sys.exit(2)
+
     # 2) 采集 + 分块
     docs = C.collect(args.data)
     if not docs:
@@ -61,12 +67,13 @@ def cmd_full(args, cfg):
     store.add_chunks(chunks, embedder.embed)
     n = store.count()
 
-    # 4b) 知识图谱（可选，从分块抽三元组）
+    # 4b) 知识图谱（可选，从分块抽三元组；重建前先 clear 防跨轮次累积）
     kg_enabled = cfg.get("engines", {}).get("knowledge_graph", {}).get("enabled", False)
     kg = None
     kg_triples = 0
     if kg_enabled:
         kg = G.KnowledgeGraph(db_path)
+        kg.clear()
         kg_triples = kg.build(chunks)
         print(f"  知识图谱   : {kg_triples} 三元组已建")
 
@@ -79,9 +86,12 @@ def cmd_full(args, cfg):
     # 5b) 知识图谱多跳遍历（如果启用）
     graph_context = []
     if kg is not None and kg_triples > 0:
-        # 从 query 中提取可能的实体（简单：2-4字中文词）
+        # 优先用 query 中命中的图谱实体；否则退回中文 2-6 字片段
         import re as _re
-        q_ents = set(_re.findall(r"[\u4e00-\u9fa5]{2,6}", args.query))
+        ents = kg.entities()
+        q_ents = [e for e in ents if e and e in args.query]
+        if not q_ents:
+            q_ents = list(set(_re.findall(r"[\u4e00-\u9fa5]{2,6}", args.query)))
         graph_context = kg.traverse(list(q_ents), max_hops=2)
         if graph_context:
             print(f"  图谱遍历   : {len(graph_context)} 条关系路径")
@@ -91,7 +101,8 @@ def cmd_full(args, cfg):
     ans = None
     if gen is not None and gen.available:
         try:
-            ans = gen.answer(args.query, [t["chunk"]["text"] for t in top])
+            # 传给生成器的是 top chunks（含 source/heading），生成式回答据此附引用来源
+            ans = gen.answer(args.query, [t["chunk"] for t in top])
         except Exception as e:  # noqa
             print(f"  [warn] 生成引擎 {gen_mode} 失败({e})，回退抽取式回答")
             ans = None
@@ -99,12 +110,13 @@ def cmd_full(args, cfg):
         gen_mode = "extractive"
         ans = A.extractive_answer(args.query, top)
 
-    # 7) 报告
+    # 7) 报告（图谱路径与回答并列作为补充上下文）
     os.makedirs(args.out, exist_ok=True)
     ts = RP._ts()
     report_path = os.path.join(args.out, cfg["output"]["report_name"].replace("{ts}", ts))
     RP.write_report(intake, engine_used, gen_mode, docs, chunks, top, ans, params,
-                    os.path.abspath(args.data[0]) if args.data else "", report_path)
+                    os.path.abspath(args.data[0]) if args.data else "", report_path,
+                    graph_context=graph_context or None)
 
     print("=" * 60)
     print("openKylin RAG 构建完成 ✔")

@@ -10,9 +10,11 @@ import sqlite3
 
 
 # 中文关系模式：A 的 B、A 是 B、A 包含 B、A 支持 B 等
+# 第二组：捕获真实动词作为关系类型（不塌缩成字面量「关系」）
+_REL_VERBS = "是|属于|包含|支持|使用|采用|提供|基于|依赖|调用|实现|用于|位于|作为|分为|拥有|控制"
 _REL_PATTERNS = [
     (re.compile(r"([\u4e00-\u9fa5A-Za-z0-9_]{2,20})\s*的\s*([\u4e00-\u9fa5A-Za-z0-9_]{2,20})"), "的"),
-    (re.compile(r"([\u4e00-\u9fa5A-Za-z0-9_]{2,20})\s*(?:是|属于|包含|支持|使用|采用|提供)\s*([\u4e00-\u9fa5A-Za-z0-9_]{2,20})"), "关系"),
+    (re.compile(r"([\u4e00-\u9fa5A-Za-z0-9_]{2,20})\s*(" + _REL_VERBS + r")\s*([\u4e00-\u9fa5A-Za-z0-9_]{2,20})"), None),
 ]
 
 # 停用词（不作为实体）
@@ -26,12 +28,15 @@ def extract_triples(text):
     triples = []
     for pat, rel in _REL_PATTERNS:
         for m in pat.finditer(text):
-            h, t = m.group(1).strip(), m.group(2).strip()
+            if m.lastindex >= 3:
+                h, relation, t = m.group(1).strip(), m.group(2).strip(), m.group(3).strip()
+            else:
+                h, relation, t = m.group(1).strip(), rel, m.group(2).strip()
             if h.lower() in _STOP or t.lower() in _STOP:
                 continue
             if len(h) < 2 or len(t) < 2:
                 continue
-            triples.append((h, rel, t))
+            triples.append((h, relation, t))
     return triples
 
 
@@ -88,10 +93,21 @@ class KnowledgeGraph:
                     results.append(f"{head} --[{rel}]--> {ent}")
                     next_frontier.append(head)
             frontier = list(set(next_frontier) - visited)
-        return results
+        return list(dict.fromkeys(results))  # 去重，保持出现顺序
 
     def count(self):
         return self.conn.execute("SELECT COUNT(*) FROM triples").fetchone()[0]
+
+    def entities(self):
+        """返回图谱中的全部实体（head ∪ tail 去重），用于从 query 中匹配。"""
+        rows = self.conn.execute(
+            "SELECT DISTINCT head FROM triples UNION SELECT DISTINCT tail FROM triples").fetchall()
+        return [r[0] for r in rows]
+
+    def clear(self):
+        """清空全部三元组。多次构建前调用，避免跨轮次重复累积。"""
+        self.conn.execute("DELETE FROM triples")
+        self.conn.commit()
 
     def close(self):
         self.conn.close()

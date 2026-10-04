@@ -1,4 +1,4 @@
-﻿---
+---
 name: ai-rag-build
 description: 一句话「用什么数据、用在什么方面」即可在 openKylin 上端到端构建本地 RAG 知识库：采集→智能分块→原生 AI SDK 768维向量化→sqlite建库→BM25+向量双路召回→RRF融合→带引用来源的问答→Markdown报告。自动按用户水平（普通/高级）分级引导，支持混合检索、Rerank、幻觉处理、知识图谱多跳。原生模型未就绪时自动降级为零依赖轻量引擎，任何 openKylin 机器都能跑通。当提到搭建知识库、RAG、文档问答、本地向量检索、embedding、分块策略、BM25+向量混合召回、RRF、Rerank、幻觉处理、知识图谱、openKylin AI SDK 向量化时使用。
 metadata:
@@ -73,7 +73,7 @@ RAG、知识库、向量检索、embedding、文档问答、混合检索、BM25�
    ↓
 [5] store   本地建库（sqlite3：文本+向量+元数据）
    ↓
-[6] retrieve 双路召回 BM25 + 向量余弦（RRF 融合，权重可调）
+[6] retrieve 双路召回 BM25 + 向量余弦（默认 RRF 排名融合 k=60，纯排名不依赖固定权重；可切换 weighted）
    ↓
 [7] answer  生成式回答（首选 AI SDK 文本生成；未装降级抽取式，附引用来源）
    ↓
@@ -101,7 +101,7 @@ RPA 层    Astron RPA 自动驱动：导入文档→建索引→测试问答→�
 | 文本生成 | openKylin AI SDK `text_generate` / LLM Gateway | 抽取式回答（从命中分块抽句+来源） |
 | 向量库 | sqlite3 本地持久化（零依赖） | 同左 |
 | RPA | Astron Agent 原生 RPA 引擎 | headless 跑管线 + 报告输出 |
-| 知识图谱 | 可选：三元组存储+图遍历（config.json 开关） | 不启用 |
+| 知识图谱 | 默认启用：三元组存储+图遍历（config.json `knowledge_graph.enabled`，可关） | 简单问答可关闭省时 |
 
 ## 输入 / 输出
 
@@ -129,6 +129,6 @@ cat ../reports/rag-builder-*.md
 3. **samples/ 是演示数据**，生产环境替换为自己的文档目录，不要把 samples 当正式知识库
 4. **AI SDK 端侧模型仅 x86 / ARM64 架构**；RISC-V / LoongArch 自动走降级引擎
 5. **敏感信息请勿入库**；OCR 摄入图片为可选能力默认关闭
-6. **知识图谱默认关闭**，在 config.json 中 `knowledge_graph.enabled: true` 开启
+6. **知识图谱默认启用**（从分块抽实体-关系三元组，多跳问题走图遍历，结果写入报告）；如只想最快跑通简单问答，可在 config.json 中 `knowledge_graph.enabled: false` 关闭
 7. **报告目录可重复运行**，每次生成带时间戳的新报告，不覆盖历史
 8. 许可证：MulanPSL-2.0

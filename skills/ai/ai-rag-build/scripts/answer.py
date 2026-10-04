@@ -69,7 +69,10 @@ class AISDKGenerator:
 
     @property
     def available(self):
-        return self._lib is not None
+        # answer() 尚未实现（见下），即使 .so 已加载也不视为可用，
+        # 否则 build_answerer 会优先返回本引擎、遮蔽可用的 Gateway/抽取式。
+        # 待 AI 子系统 runtime 取数落地后，把 _answer_implemented 置 True 即可。
+        return self._lib is not None and getattr(self, "_answer_implemented", False)
 
     def answer(self, question, context):
         raise NotImplementedError("AISDK 文本生成取数需 AI 子系统 runtime 就绪；Demo 以抽取式/网关兜底")
@@ -99,12 +102,13 @@ class OpenKylinGatewayGenerator:
         import json
         import urllib.request
 
+        # context: 检索命中的 top chunks，每项 dict 含 source/heading/text
         prompt = (
             "你是 openKylin 上的本地知识库问答助手。请严格依据下面提供的资料回答问题；"
             "资料不足时明确说'资料中未找到相关内容'，不要编造。\n\n"
             "=== 资料 ==="
         )
-        body = "\n\n".join("- " + c.replace("\n", " ") for c in context if c)
+        body = "\n\n".join("- " + (c.get("text") or "").replace("\n", " ") for c in context if c)
         payload = {
             "model": self.model,
             "messages": [
@@ -126,7 +130,9 @@ class OpenKylinGatewayGenerator:
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             data = json.loads(resp.read().decode("utf-8", "replace"))
         text = (data.get("choices") or [{}])[0].get("message", {}).get("content", "").strip()
-        return {"text": text or "（网关未返回内容）", "mode": self.NAME, "covered": bool(text)}
+        sources = [(c.get("source", ""), c.get("heading", "")) for c in context if c]
+        return {"text": text or "（网关未返回内容）", "mode": self.NAME,
+                "covered": bool(text), "sources": sources}
 
 
 def build_answerer(cfg, prefer_native=True):

@@ -1,33 +1,65 @@
-﻿# ai-rag-build 鎶€鏈灦鏋?
-## 1. 璁捐鐩爣
+# ai-rag-build 技术架构
 
-- **绔埌绔彲澶嶇幇**锛氬湪 openKylin 涓婇浂绯荤粺渚濊禆鍗冲彲璺戦€氾紙璺嚎鈶¤交閲忓紩鎿庯級锛屾嬁鍒?AI SDK 瑁呭寘璁稿彲鍚庡彲涓€閿垏鍘熺敓绔晶锛堣矾绾库憼锛夈€?- **鍙屼汉鏍艰嚜閫傚簲**锛氫竴鍙ヨ瘽杈撳叆锛屾寜鐢ㄦ埛姘村钩锛堟櫘閫?楂樼骇锛夊垎娴佸紩瀵间笌閰嶇疆銆?- **RPA + Agent 浼樺娍**锛氫笉鍙窇鑴氭湰锛岃€屾槸 Agent 缂栨帓 + Astron RPA 椹卞姩妗岄潰 UI锛堝鍏モ啋寤虹储寮曗啋娴嬭瘯闂瓟鈫掓埅鍥惧彇璇侊級銆?
-## 2. 妯″潡鍒掑垎锛坰cripts/锛?
-| 妯″潡 | 鑱岃矗 | 鍏抽敭鐐?|
+## 1. 设计目标
+
+- **端到端可复现**：在 openKylin 上零系统依赖即可跑通（路线②轻量引擎），拿到 AI SDK 装包许可后可一键切原生端侧（路线①）。
+- **双人格自适应**：一句话输入，按用户水平（普通/高级）分流引导与配置。
+- **RPA + Agent 优势**：不只跑脚本，而是 Agent 编排 + Astron RPA 驱动桌面 UI（导入→建索引→测试问答→截图取证）。
+
+## 2. 模块划分（scripts/）
+
+| 模块 | 职责 | 关键点 |
 |---|---|---|
-| `intake.py` | 鍙屼汉鏍煎垽瀹?+ 鍙傛暟瑙ｆ瀽/鏍￠獙锛屼骇鍑?`project_spec` + `guidance_depth` | 鎶€鏈瘝鎵撳垎锛堚墺2鈫抋dvanced锛夛紱鏅€氣啋presets銆侀珮绾р啋娉ㄥ叆鍙傛暟 |
-| `collect.py` | 閲囬泦鏂囨湰绫绘枃妗ｏ紙鐩綍/鏂囦欢閫掑綊锛夛紱棰勭暀 OCR 鎽勫叆楠ㄦ灦 | 鏀寔 .md/.txt/.py/.conf 绛夛紱OCR 榛樿鍏?|
-| `chunk.py` | 鎸夈€屾爣棰?姝ｆ枃銆嶇粨鏋勫垎鍧?+ 澶у皬/閲嶅彔涓婇檺锛涙棤鏍囬閫€鍖栨粦鍔ㄥ垏鍒?| 閬垮厤璺ㄤ富棰樼鐗?|
-| `textutil.py` | 闆朵緷璧栦腑鏂?娣峰悎鍒嗚瘝锛圕JK 1/2-gram + 鎷変竵 token锛?| BM25 涓?hashing 鍚戦噺鍏辩敤 |
-| `embed.py` | 鍙彃鎷斿悜閲忓寲寮曟搸 | `AISDKEmbedder`锛堝師鐢熺渚э級/ `LightweightEmbedder`锛?56缁?hashing锛夛紱`build_embedder` 鎸夊彲鐢ㄦ€ч€夊紩鎿?|
-| `store.py` | sqlite3 鏈湴鍚戦噺搴擄紙鏂囨湰+鍚戦噺BLOB+鍏冩暟鎹級 | 闆朵緷璧栵紱澶ф暟鎹噺鍙崲 FAISS/Chroma |
-| `retrieve.py` | BM25 + 鍚戦噺浣欏鸡鍙岃矾鍙洖鍔犳潈铻嶅悎 | 鏉冮噸鏉ヨ嚜 params锛堥粯璁?0.4/0.6锛?|
-| `answer.py` | 鐢熸垚寮忓洖绛旓紙AI SDK 鏂囨湰鐢熸垚锛? 鎶藉彇寮忓洖绛旓紙鍛戒腑鍒嗗潡鎶藉彞+鏉ユ簮锛?| 鏃犳ā鍨嬩篃鑳界粰鍑哄彲婧簮绛旀 |
-| `report.py` | Markdown 鎶ュ憡锛堢敾鍍?寮曟搸/缁熻/鍛戒腑/鍥炵瓟/鏉ユ簮/璐ㄩ噺寤鸿锛?| 浣滀负婕旂ず璇佹嵁 |
-| `main.py` | 缂栨帓鍏ュ彛锛坒ull / intake 涓ゆā寮忥級 | `--no-native` 寮哄埗杞婚噺 |
-| `rpa_rag.py` | Astron RPA 椹卞姩鑴氭湰 | RPA 妯″紡锛圲I 鑷姩鍖栵級+ demo 妯″紡锛坔eadless 璺戦€?grim 鍙栬瘉锛?|
+| `intake.py` | 双人格判定 + 参数解析/校验，产出 `project_spec` + `guidance_depth` | 技术词打分（≥2→advanced）；普通→presets、高级→注入参数 |
+| `collect.py` | 采集文本类文档（目录/文件递归）；预留 OCR 摄入骨架 | 支持 .md/.txt/.py/.conf 等；OCR 默认关 |
+| `chunk.py` | 按「标题-正文」结构分块 + 大小/重叠上限；无标题退化滑动切分 | 避免跨主题碎片 |
+| `textutil.py` | 零依赖中文/混合分词（CJK 1/2-gram + 拉丁 token） | BM25 与 hashing 向量共用 |
+| `embed.py` | 可插拔向量化引擎 | `AISDKEmbedder`（原生端侧）/ `LightweightEmbedder`（256维 hashing）；`build_embedder` 按可用性选引擎 |
+| `store.py` | sqlite3 本地向量库（文本+向量BLOB+元数据） | 零依赖；大数据量可换 FAISS/Chroma |
+| `retrieve.py` | BM25 + 向量余弦双路召回融合 | 默认 RRF 排名融合（k=60，纯排名、无权重）；可切换 weighted（归一化加权） |
+| `answer.py` | 生成式回答（AI SDK 文本生成）/ 抽取式回答（命中分块抽句+来源） | 无模型也能给出可溯源答案 |
+| `report.py` | Markdown 报告（画像/引擎/统计/命中/回答/来源/质量建议） | 作为演示证据 |
+| `main.py` | 编排入口（full / intake 两模式） | `--no-native` 强制轻量 |
+| `rpa_rag.py` | Astron RPA 驱动脚本 | RPA 模式（UI 自动化）+ demo 模式（headless 跑通+grim 取证） |
 
-## 3. 寮曟搸鍙彃鎷旇璁?
+## 3. 引擎可插拔设计
+
 ```
-                    鈹屸攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?                    鈹?     embed.py / answer.py   鈹?                    鈹?  build_embedder/answerer   鈹?                    鈹斺攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?          preferred(璺嚎鈶?        鈹?           fallback(璺嚎鈶?
-    鈹屸攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹粹攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?  鈹?  鈹屸攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?    鈹?openKylin AI SDK        鈹?  鈹?  鈹? lightweight / extractive 鈹?    鈹?libkylin-coreai-embedding-dev 鈹?  鈹? 闆剁郴缁熶緷璧?             鈹?    鈹?libkysdk-genai-nlp-dev   鈹?  鈹?  鈹? char-ngram hashing      鈹?    鈹?绔晶妯″瀷(x86/arm)        鈹?  鈹?  鈹? BM25 + 鎶藉彇寮忓洖绛?       鈹?    鈹斺攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?  鈹?  鈹斺攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹?                    鍙敤鎬ф帰娴?ctypes) 鈫?涓嶅彲鐢ㄨ嚜鍔ㄩ檷绾?```
+                    ┌────────────────────────────┐
+                    │      embed.py / answer.py   │
+                    │   build_embedder/answerer   │
+                    └─────────────┬──────────────┘
+          preferred(路线①)        │            fallback(路线②)
+    ┌───────────────┴─────────┐   │   ┌─────────────────────────┐
+    │ openKylin AI SDK        │   │   │  lightweight / extractive │
+    │ libkylin-coreai-embedding-dev │   │  零系统依赖              │
+    │ libkysdk-genai-nlp-dev   │   │   │  char-ngram hashing      │
+    │ 端侧模型(x86/arm)        │   │   │  BM25 + 抽取式回答        │
+    └─────────────────────────┘   │   └─────────────────────────┘
+                    可用性探测(ctypes) → 不可用自动降级
+```
 
-- 璺嚎鈶狅細`AISDKEmbedder` 閫氳繃 ctypes 鍔犺浇 SDK 搴擄紝鎺㈡祴 `text_embedding_create/init` 鎴愬姛鍗宠涓哄彲鐢紱鍚戦噺鍙栨暟鎸?SDK 缁撴瀯浣撳疄鐜般€?- 璺嚎鈶★細鏃犱换浣曠郴缁熶緷璧栵紝openKylin 鏈 SDK / 闈?x86/arm 鏋舵瀯 / 绂佽绯荤粺鍖呮椂鑷姩闄嶇骇锛屼繚璇佺鍒扮鍙窇銆?- 涓ゅ紩鎿庡叡鐢ㄥ悓涓€ `store.py` 涓?`retrieve.py`锛屽垏鎹㈠彧褰卞搷鍚戦噺鐢熸垚鏂瑰紡銆?
-## 4. RPA 灞?
-`rpa_rag.py` 鎻愪緵涓ょ妯″紡锛?- **RPA 妯″紡**锛氬湪瑁呮湁 Astron Agent RPA 寮曟搸 + openKylin 妗岄潰鐨勭幆澧冿紝鐢?RPA 鍘熻椹卞姩 UI锛堟墦寮€鏂囦欢绠＄悊鍣ㄢ啋瀵煎叆鏂囨。鈫掔偣寤虹储寮曗啋杈撳叆娴嬭瘯闂鈫掓埅鍥惧彇璇侊級銆備綋鐜般€孉gent 鐪熷湪鎿嶄綔妗岄潰銆嶃€?- **demo 妯″紡**锛氬叡浜満/鍙鐜涓?headless 璺戦€氱绾匡紝鐢?`grim` 瀵规姤鍛婃埅鍥句綔涓虹鍒扮璇佹嵁銆?
-## 5. 璺嚎鍥?
-- [x] 0.1.0锛氬弻浜烘牸 intake + 瀹屾暣绠＄嚎 + 杞婚噺闄嶇骇寮曟搸 + RPA 鑴氭湰 + 鎶ュ憡
-- [ ] 0.2.0锛氭帴鍏?openKylin AI SDK 鍘熺敓绔晶鍚戦噺鍖?鏂囨湰鐢熸垚锛堟嬁鍒拌鍖呰鍙悗鐪熸満楠岃瘉锛?- [ ] 0.3.0锛歄CR 鎽勫叆鍥剧墖/鎵弿浠讹紙`libkysdk-coreai-vision-dev`锛?- [ ] 0.4.0锛氱煡璇嗗浘璋辨娊鍙栵紙杞欢鍖呬緷璧?鏂囨。瀹炰綋-鍏崇郴锛夆€斺€斿彲閫夊姞鍒嗛」
-- [ ] 0.5.0锛歋killHub 鍙戝竷涓庣増鏈鐞嗚鏄?
-## 6. 鍚堣涓庡畨鍏?
-- 璁稿彲 MulanPSL-2.0锛涗笉鍚晱鎰熶俊鎭€?- 鏁版嵁婧愯劚鏁忓悗鍏ュ簱锛汷CR 鎽勫叆闇€鐢ㄦ埛鏄惧紡寮€鍚€?- 鍏变韩/鐢熶骇鏈洪伒寰彧璇讳氦鎺ョ害鏉燂紙浠呭啓闅旂鐩綍锛屼笉瑁呯郴缁熷寘锛夈€?
+- 路线①：`AISDKEmbedder` 通过 ctypes 加载 SDK 库，探测 `text_embedding_create/init` 成功即视为可用；向量取数按 SDK 结构体实现。
+- 路线②：无任何系统依赖，openKylin 未装 SDK / 非 x86/arm 架构 / 禁装系统包时自动降级，保证端到端可跑。
+- 两引擎共用同一 `store.py` 与 `retrieve.py`，切换只影响向量生成方式。
+
+## 4. RPA 层
+
+`rpa_rag.py` 提供两种模式：
+- **RPA 模式**：在装有 Astron Agent RPA 引擎 + openKylin 桌面的环境，用 RPA 原语驱动 UI（打开文件管理器→导入文档→点建索引→输入测试问题→截图取证）。体现「Agent 真在操作桌面」。
+- **demo 模式**：共享机/只读环境下 headless 跑通管线，用 `grim` 对报告截图作为端到端证据。
+
+## 5. 路线图
+
+- [x] 0.1.0：双人格 intake + 完整管线 + 轻量降级引擎 + RPA 脚本 + 报告
+- [x] 0.2.0：接入 openKylin AI SDK 原生端侧向量化/文本生成（真机验证过 embedding 768维）
+- [ ] 0.3.0：OCR 摄入图片/扫描件（`libkysdk-coreai-vision-dev`）
+- [x] 0.4.0：知识图谱抽取（软件包依赖/文档实体-关系），多跳遍历进报告
+- [x] 0.5.0：SkillHub 发布与版本管理说明
+- [ ] 0.6.0：AI SDK 文本生成取数（`AISDKGenerator.answer` 落地后置 available）
+
+## 6. 合规与安全
+
+- 许可 MulanPSL-2.0；不含敏感信息。
+- 数据源脱敏后入库；OCR 摄入需用户显式开启。
+- 共享/生产机遵循只读交接约束（仅写隔离目录，不装系统包）。
