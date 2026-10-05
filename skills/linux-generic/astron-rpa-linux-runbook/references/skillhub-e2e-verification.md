@@ -69,6 +69,12 @@ npx @astron-team/skillhub install linux-session-health-check \
 实测结果：
 
 - `search linux` 正确返回发布到本地注册中心的 4 个技能（含 name/version/描述）；
+- **复检（2026-10-04，PR #19 提交前）**：09-29 那批发布已不在架——全量技能列表（24 个）
+  不包含 linux 4 技能，逐个查询详情均返回 400 "Skill not found"（不在架的根因未深究，
+  不作推断）。当前在架（唯一）版本为 `20261004.092502` / `092505` / `092508` / `092511`
+  （linux-capture-injection-probe / linux-session-health-check / linux-ui-visual-verify /
+  astron-rpa-linux-runbook，versionId 31/32/33/34），包内容来自本仓库 HEAD
+  （含 `f46c47f` 的 6 处缺陷修复与 `eae8760` 的 12 个测试），与 PR 分支一致；
 - `install` 将包落盘到 `./.agent/skills/<slug>/`（SKILL.md、config.json、
   references、scripts、preview.png 与发布内容一致），市场卡片下载计数随之 +1；
 - 直接运行安装后的脚本验证契约：
