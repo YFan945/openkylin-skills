@@ -52,3 +52,24 @@
   调用本套件脚本的端到端链路未验；
 - openKylin **2.0**（wlcom 早期版本）与 ARM64/LoongArch/RISC-V 未验；
   本次验证对象为 openKylin 3.0。
+
+## 回归复检（2026-10-04，修复版代码 f46c47f / eae8760）
+
+针对 6 处缺陷修复（A1/A2/D1/D2/D4/E3）中**可在真机复检的部分**（A1/D1/D2/D4）
+在 openKylin 3.0 真机复核；A2（文档模板 fail-closed）与 E3（config 版本号）
+为静态修改，已由单测/配置解析覆盖，无真机可运行项。本次复检全程只读
+（loginctl 查询、临时目录截图即删、Python 构造调用），未做注入、锁屏、
+激活、装包或系统配置变更：
+
+| 项 | 结果 | 证据 |
+|---|------|------|
+| A1 判不准不再误报锁屏 | 通过 | tty 会话跑 `session-health-check.sh`：`exit=4`、`verdict=UNKNOWN`（修复前误报 LOCKED/exit=1） |
+| D2 dhash 模式清理（**仅清理路径**） | 通过 | 截图失败(UNKNOWN)路径下 finally 生效，跑前/跑后 `shc-evidence-*` 残留均为 0 |
+| D4 非 wlroots 警告可达 | 通过 | 构造 KWin 场景警告触发（修复前不触发）；kylin-wlcom / sway 不触发；grim 未装不触发 |
+| D1 `--recover` 等待语义 | **未触发** | 真机所有会话 Active=yes，不进入 activate 循环（0.04s 返回）；单测覆盖逻辑，等待语义待失活会话 |
+
+**未变化**：dHash 全链路完整判定仍需 locked/unlocked 双基线（「尚未验证」第 4 项）；
+失活恢复仍需失活会话（第 3 项）。本表不改变这两项的状态。
+
+> C6（AI SDK 遮蔽 gateway）属 `ai-rag-build`，记录见该技能处，不在本套件范围。
+
