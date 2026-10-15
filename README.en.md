@@ -84,6 +84,7 @@ See [Domain Skill Set](skills/domain/README.en.md) for details
 |----------|----------|------|
 | `linux-browser-control` | Browser automation control (screenshot, reading, JS execution) | ✅ Completed |
 | `linux-blaze-fan` | EC fan speed control (炽风) — probe interfaces, decide the approach, exponential-curve temperature control | ✅ Completed |
+| `linux-apt` | apt package query, install, upgrade, cleanup and health check | ✅ Completed |
 
 ### DevOps Skills
 See [DevOps skill set](skills/devops/README.md)
