@@ -1,6 +1,7 @@
 ---
 name: linux-apt
 description: 在 openKylin（及 Debian/Ubuntu 等 apt 系统）上安全地搜索、查看、安装、卸载、升级软件包，清理无用依赖与缓存，列出可升级/安全更新，并做 apt 健康巡检（刷新索引、可升级数、依赖损坏、磁盘空间预警）。所有变更先模拟、展示计划、经用户确认后才执行。当用户提到装软件、安装 xxx、卸载 xxx、搜一下有没有 xxx 包、apt、升级系统、有哪些更新、清理无用包、apt autoremove、系统更新检查、软件源报错、磁盘快满了等意图时使用。
+version: 1.0.1
 ---
 
 # apt 包管理（linux-apt）
