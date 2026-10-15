@@ -1,0 +1,13 @@
+Source: ok-sample-hello
+Section: utils
+Priority: optional
+Maintainer: openKylin Community <contact@openkylin.top>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: ok-sample-hello
+Architecture: all
+Depends: ${misc:Depends}
+Description: sample package for devops-dpkg-build self test
+ Prints a greeting. Used only to verify the devops-dpkg-build skill.

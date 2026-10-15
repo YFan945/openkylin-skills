@@ -85,6 +85,14 @@ See [Domain Skill Set](skills/domain/README.en.md) for details
 | `linux-browser-control` | Browser automation control (screenshot, reading, JS execution) | ✅ Completed |
 | `linux-blaze-fan` | EC fan speed control (炽风) — probe interfaces, decide the approach, exponential-curve temperature control | ✅ Completed |
 
+### DevOps Skills
+See [DevOps skill set](skills/devops/README.md)
+
+| Skill | Description | Status |
+|----------|----------|------|
+| `okbs-build-checker` | OKBS build status query | ✅ Completed |
+| `devops-dpkg-build` | dpkg-buildpackage build and failure log analysis | ✅ Completed |
+
 ### Knowledge Management Skills
 | Skill | Description | Status |
 |----------|----------|------|

@@ -86,6 +86,14 @@ openkylin-skills/
 | `linux-browser-control` | 浏览器自动化控制（截图、读取、JS 执行） | ✅ 已完成 |
 | `linux-blaze-fan` | EC 风扇调速（炽风）——探接口、定方案、指数曲线控温 | ✅ 已完成 |
 
+### 开发运维技能
+详见 [DevOps 技能集](skills/devops/README.md)
+
+| 技能名称 | 功能描述 | 状态 |
+|----------|----------|------|
+| `okbs-build-checker` | OKBS 编译状态查询 | ✅ 已完成 |
+| `devops-dpkg-build` | dpkg-buildpackage 编译打包与失败日志分析 | ✅ 已完成 |
+
 ### 知识管理技能
 | 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|

@@ -9,7 +9,7 @@ Skills related to openKylin software development, CI/CD, and automated operation
 ### Build
 | Skill | Description | Status |
 |----------|----------|------|
-| `devops-dpkg-build` | dpkg-buildpackage build and packaging | ⏳ Planned |
+| `devops-dpkg-build` | dpkg-buildpackage build and packaging (pre-check, dry-run, build, log failure analysis) | ✅ Completed |
 | `devops-cmake` | cmake build system | ⏳ Planned |
 | `devops-make` | makefile usage | ⏳ Planned |
 | `okbs-build-checker` | OKBS build status query | ✅ Completed |

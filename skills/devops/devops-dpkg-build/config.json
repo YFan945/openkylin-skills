@@ -1,0 +1,40 @@
+{
+  "name": "devops-dpkg-build",
+  "display_name": "dpkg 编译打包",
+  "description": "在 openKylin 上用 dpkg-buildpackage 预检、预演、编译 Debian 软件包，捕获日志并自动归类失败原因",
+  "version": "1.0.0",
+  "author": "openKylin Community",
+  "license": "MulanPSL-2.0",
+  "tags": ["devops", "dpkg", "dpkg-buildpackage", "debian", "打包", "编译", "deb", "openKylin"],
+  "entry": "scripts/main.py",
+  "requires": {
+    "os": "openKylin 2.0+（或其他 Debian 系发行版）",
+    "commands": ["python3", "dpkg-buildpackage", "dpkg-checkbuilddeps", "fakeroot", "make"],
+    "optional_commands": ["dh", "lintian", "git"],
+    "packages": ["python3", "dpkg-dev", "fakeroot", "debhelper", "build-essential"],
+    "root": false
+  },
+  "settings": {
+    "log_dir": "~/.local/state/openkylin-skills/devops-dpkg-build",
+    "default_mode": "binary",
+    "jobs": 0,
+    "build_timeout_sec": 7200,
+    "tail_lines": 40,
+    "known_series": ["yangtze", "nile", "huanghe"],
+    "min_debhelper_compat": 10,
+    "run_lintian": false
+  },
+  "build_modes": {
+    "binary": "dpkg-buildpackage -us -uc -b（默认，本地验证）",
+    "any": "dpkg-buildpackage -us -uc -B（仅架构相关包）",
+    "all": "dpkg-buildpackage -us -uc -A（仅架构无关包）",
+    "source": "dpkg-buildpackage -us -uc -S（仅源码包，上传前）",
+    "full": "dpkg-buildpackage -us -uc（源码+二进制）"
+  },
+  "exit_codes": {
+    "0": "成功",
+    "1": "构建失败",
+    "2": "预检存在错误，未构建",
+    "3": "参数或环境错误"
+  }
+}
