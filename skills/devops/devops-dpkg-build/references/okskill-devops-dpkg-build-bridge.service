@@ -1,0 +1,15 @@
+[Unit]
+Description=devops-dpkg-build Astron bridge (openKylin local executor)
+After=network-online.target
+
+[Service]
+Type=simple
+User=maoxuan
+EnvironmentFile=/etc/okskills/devops-dpkg-build.env
+ExecStart=/usr/bin/python3 /opt/okskills/devops-dpkg-build/scripts/astron_bridge.py
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=no
+
+[Install]
+WantedBy=multi-user.target
