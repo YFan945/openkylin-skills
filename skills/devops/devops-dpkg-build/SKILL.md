@@ -1,6 +1,7 @@
 ---
 name: devops-dpkg-build
 description: 在 openKylin 上用 dpkg-buildpackage 对 Debian 源码包做打包预检、dry-run 预演、正式编译，自动保存日志、汇总产物并归类失败原因。当用户提到打 deb 包、dpkg-buildpackage、编译打包、构建 deb、debian 目录检查、打包失败排查、本地编译验证、上传 OKBS 前自测、给项目生成 debian 模板等意图时使用。
+version: 1.0.1
 ---
 
 # dpkg 编译打包（devops-dpkg-build）
