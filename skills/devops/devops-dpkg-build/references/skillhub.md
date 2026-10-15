@@ -23,3 +23,17 @@ mkdir -p ~/installed-skills/$NAME-1.0.1 && python3 -m zipfile -e /tmp/$NAME.zip 
 ```
 
 详见 [astron-local-run.md](astron-local-run.md)。
+
+## 待补截图路径（占位，勿虚构图片文件）
+
+补齐后建议放到本技能 `references/screenshots/`（或 PR 评论附图），文件名可参考：
+
+| 序号 | 建议文件名 | 内容 |
+|---|---|---|
+| 1 | `astron-workflow-canvas.jpg` | Astron 工作流画布 |
+| 2 | `astron-run-apt.jpg` / `astron-run-dpkg.jpg` | 两条中文指令运行结果 |
+| 3 | `skillhub-1.0.1-published.jpg` | SkillHub 1.0.1 PUBLISHED 详情 |
+| 4 | `skillhub-install-bridge.jpg` | 新目录安装 + systemctl 桥状态 |
+| 5 | （可选）录屏文件 | 完整工作流端到端演示 |
+
+当前仓库仅保留已有 openKylin 脚本直跑截图；上表条目均为**待补**。
