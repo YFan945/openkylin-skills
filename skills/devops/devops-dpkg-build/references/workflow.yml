@@ -101,8 +101,8 @@ flowData:
           type: string
           default: ''
       nodeParam:
-        appId: 680ab54f
-        uid: c13d8a88-1258-403b-807c-35243070f5b0
+        appId: ''
+        uid: ''
         enableChatHistoryV2:
           isEnabled: false
           rounds: 1
