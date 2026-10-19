@@ -1,0 +1,20 @@
+{
+  "name": "office-batch-to-pdf",
+  "version": "1.0.0",
+  "minimum_python": "3.8",
+  "minimum_openkylin": "2.0",
+  "output_folder_name": "PDF转换结果",
+  "recursive_by_default": true,
+  "overwrite_existing_files": false,
+  "per_file_timeout_seconds": 120,
+  "supported_extensions": {
+    "writer": [".doc", ".docx", ".odt", ".rtf"],
+    "impress": [".ppt", ".pptx", ".odp"],
+    "calc": [".xls", ".xlsx", ".ods"]
+  },
+  "dependencies": {
+    "required": ["python3", "libreoffice"],
+    "recommended": ["fonts-noto-cjk"]
+  },
+  "license": "MulanPSL-2.0"
+}
