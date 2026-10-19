@@ -1,0 +1,7 @@
+interface:
+  display_name: "Peony 桌面管理器小插件"
+  short_description: "支持仓库内和第三方项目的小插件开发"
+  default_prompt: "使用 $create-peony-desktop-manager-widget 生成或修改一个能在桌面小插件管理器中展示的 Peony 小插件。生成前先询问缺失的关键信息，并根据项目类型处理 peony-extensions 或第三方独立项目的构建与安装。"
+
+policy:
+  allow_implicit_invocation: true
