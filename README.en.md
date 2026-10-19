@@ -126,6 +126,27 @@ git clone https://gitee.com/openkylin/openkylin-skills.git
 cp -r openkylin-skills/skills/ukui/ukui-bluetooth ~/.openclaw/skills/
 ```
 
+Or use the one-line installer, which understands several agent platforms:
+
+```bash
+# Install everything for WorkBuddy (user level, available in all projects)
+curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --agent workbuddy
+
+# Install one skill into the current project's .workbuddy/skills
+curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --agent workbuddy-project --skill ukui-volume
+```
+
+| Platform | Flag | Default path | Layout |
+|----------|------|--------------|--------|
+| OpenClaw | `--agent openclaw` | `~/.openclaw/skills/` | `<category>/<skill>/` |
+| Kylin Bot | `--agent kylin-bot` | `~/.kylinbot/workspace/skills/` | `<category>/<skill>/` |
+| Claw | `--agent claw` | `~/.claw/skills/` | `<category>/<skill>/` |
+| WorkBuddy (user) | `--agent workbuddy` | `~/.workbuddy/skills/` | `<skill>/` |
+| WorkBuddy (project) | `--agent workbuddy-project` | `./.workbuddy/skills/` | `<skill>/` |
+| Custom | `--target <path>` | user specified | `<category>/<skill>/` |
+
+**WorkBuddy notes:** WorkBuddy identifies a skill by the `name` / `description` fields in `SKILL.md` frontmatter and silently ignores directories without them. The installer therefore (1) generates the missing frontmatter from the existing `# Title` + `## 技能描述` headings, and (2) names the destination folder after the declared `name` (e.g. `ukui/desktop` → `desktop-manager/`). Restart or reload WorkBuddy after installing user-level skills.
+
 ### Method 3: Manual Installation
 
 Copy the corresponding skill directory into OpenClaw's skills directory:

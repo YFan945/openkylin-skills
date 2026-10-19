@@ -141,20 +141,40 @@ curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | 
 # 按分类安装
 curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --agent kylin-bot --category ukui
 
+# 为 WorkBuddy 安装（用户级，全项目可用）
+curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --agent workbuddy
+
+# 为当前项目的 WorkBuddy 安装（项目级，仅本项目可见）
+curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --agent workbuddy-project --skill ukui-volume
+
 # 自定义安装路径
 curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | bash -s -- --target /opt/my-agent/skills --all
 ```
 
 支持以下智能体平台：
 
-| 平台 | 参数 | 默认安装路径 |
-|------|------|-------------|
-| OpenClaw | `--agent openclaw` | `~/.openclaw/skills/` |
-| Kylin Bot | `--agent kylin-bot` | `~/.kylinbot/workspace/skills/` |
-| Claw | `--agent claw` | `~/.claw/skills/` |
-| 自定义 | `--target <路径>` | 用户指定 |
+| 平台 | 参数 | 默认安装路径 | 目录布局 |
+|------|------|-------------|---------|
+| OpenClaw | `--agent openclaw` | `~/.openclaw/skills/` | `<分类>/<技能>/` |
+| Kylin Bot | `--agent kylin-bot` | `~/.kylinbot/workspace/skills/` | `<分类>/<技能>/` |
+| Claw | `--agent claw` | `~/.claw/skills/` | `<分类>/<技能>/` |
+| WorkBuddy（用户级） | `--agent workbuddy` | `~/.workbuddy/skills/` | `<技能>/` |
+| WorkBuddy（项目级） | `--agent workbuddy-project` | `./.workbuddy/skills/` | `<技能>/` |
+| 自定义 | `--target <路径>` | 用户指定 | `<分类>/<技能>/` |
 
 > 设置 `GITEE_TOKEN` 环境变量可提高 API 速率限制。
+
+#### WorkBuddy 安装说明
+
+WorkBuddy 通过 `SKILL.md` frontmatter 里的 `name` / `description` 识别技能，缺少就静默忽略。脚本会做两件自动处理：
+
+1. **自动补全 frontmatter** —— 仓库里部分技能用的是纯 Markdown 写法（`# 标题` + `## 技能描述`），安装时会从中提取内容生成 `name` 与 `description`，源仓库文件不受影响。安装结束会列出被补全的技能，建议人工复核描述文案；用 `--strict` 可让补全失败的技能直接报错。
+2. **目录名对齐 `name`** —— 例如 `ukui/desktop` 的 `name` 是 `desktop-manager`，安装后目录即为 `desktop-manager/`，避免目名与技能名不一致。`ukui-file-framework` 同理安装为 `ukui-ufile-mcp/`。
+3. 平铺布局下 `--category` 仅作筛选，不再产生分类子目录（技能名跨分类唯一）。
+
+用户级安装完成后**重启 WorkBuddy（或重载窗口）**即可在技能列表中看到。
+
+> 使用 `--agent` 时，可改用环境变量 `AGENT_TARGET` 传平台名；`AGENT` / `AGENT_TYPE` 也会被识别。注意部分 shell 会话本就导出了 `AGENT`，此时请显式传 `--agent`。
 
 ### 方式二：对话式安装
 
