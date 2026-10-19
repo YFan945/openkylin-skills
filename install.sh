@@ -152,79 +152,78 @@ api_get() {
 # Skill discovery
 # ============================================================================
 
-# Normalised skill index: one "category<TAB>skill" line per skill.
+# Normalised skill index: one "category<TAB>group<TAB>skill" line per skill.
+#   category = top-level dir under skills/          (ukui, ai, devops, ...)
+#   group    = optional sub-category, "" if none    (peony, ...)
+#   skill    = directory that actually holds SKILL.md
+#
+# The repo is NOT uniformly two levels deep: most skills live at
+# skills/<category>/<skill>/ but the peony plugins live at
+# skills/ukui/peony/<skill>/. A fixed-depth scan silently drops the latter,
+# so discovery walks until it finds either a SKILL.md (a skill) or further
+# directories (a sub-category).
+#
 # Served either by the Gitee API (normal) or by scanning a local checkout
 # (--offline), so all callers stay backend-agnostic.
+PARSER_ROOT="${REPO_ROOT:-skills}"
+
+# Classify a list of repo-relative paths into category/group/skill.
+# Input: one file path per line (relative to repo root), e.g.
+#   skills/ukui/ukui-volume/SKILL.md
+#   skills/ukui/peony/peony-menu-plugin/SKILL.md
+#   skills/ukui/peony/peony-menu-plugin/references/foo.md
+# Output: "category<US>group<US>skill" per skill. A directory counts as a skill
+# iff it contains SKILL.md, which is exactly how WorkBuddy decides too.
+parse_skill_paths() {
+  python3 -c '
+import sys
+
+ROOT = sys.argv[1].strip("/")
+US = "\x1f"
+skills = {}
+
+for line in sys.stdin:
+    path = line.strip()
+    if not path.startswith(ROOT + "/"):
+        continue
+    parts = path.split("/")[len(ROOT.split("/")):]
+    # parts: <category>/[<group>/]<skill>/<rest...>
+    if parts and parts[-1] == "SKILL.md" and len(parts) >= 3:
+        cat = parts[0]
+        skill = parts[-2]
+        group = parts[1] if len(parts) == 4 else ""
+        skills[(cat, group, skill)] = True
+
+for (cat, group, skill) in sorted(skills):
+    print(US.join((cat, group, skill)))
+' "$PARSER_ROOT"
+}
+
 skill_index() {
   if [[ -n "$OFFLINE_DIR" ]]; then
-    local d
-    for d in "${OFFLINE_DIR}"/skills/*/*/; do
-      [[ -d "$d" ]] || continue
-      local cat skill
-      cat=$(basename "$(dirname "$d")")
-      skill=$(basename "$d")
-      printf '%s\t%s\n' "$cat" "$skill"
-    done | sort
+    # Local checkout: list SKILL.md files as repo-relative paths
+    local root="${OFFLINE_DIR}/skills" d
+    local base_len=$(( ${#OFFLINE_DIR} + 1 ))
+    find "$root" -mindepth 3 -maxdepth 4 -name SKILL.md 2>/dev/null \
+      | sed "s|^${OFFLINE_DIR}/||" \
+      | PARSER_ROOT="skills" parse_skill_paths
     return 0
   fi
 
-  local categories
-  categories=$(list_categories) || return 1
-  local cat skills skill
-  for cat in $categories; do
-    skills=$(list_skills_in_category "$cat" 2>/dev/null) || continue
-    for skill in $skills; do
-      printf '%s\t%s\n' "$cat" "$skill"
-    done
-  done
-}
-
-# List all categories
-list_categories() {
-  if [[ -n "$OFFLINE_DIR" ]]; then
-    local d
-    for d in "${OFFLINE_DIR}"/skills/*/; do
-      [[ -d "$d" ]] && basename "$d"
-    done
-    return 0
-  fi
+  # Online: one /git/trees?recursive=1 request instead of one per directory
   local json
-  json=$(api_get "${GITEE_API}/repos/${REPO}/contents/skills") || return 1
-  echo "$json" | python3 -c "
+  json=$(api_get "${GITEE_API}/repos/${REPO}/git/trees/master?recursive=1") || return 1
+  # truncated=1 means Gitee cut the listing; fall back to a loud warning
+  if printf '%s' "$json" | grep -q '"truncated":true'; then
+    warn "Repository tree was truncated by the API — skill list may be incomplete."
+  fi
+  echo "$json" | python3 -c '
 import json, sys
 data = json.load(sys.stdin)
-for item in data:
-    if item['type'] == 'dir':
-        print(item['name'])
-"
-}
-
-# List skills in a category
-list_skills_in_category() {
-  local category="$1"
-  if [[ -n "$OFFLINE_DIR" ]]; then
-    local d
-    for d in "${OFFLINE_DIR}/skills/${category}"/*/; do
-      [[ -d "$d" ]] && basename "$d"
-    done
-    return 0
-  fi
-  local json
-  json=$(api_get "${GITEE_API}/repos/${REPO}/contents/skills/${category}") || return 1
-  echo "$json" | python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-for item in data:
-    if item['type'] == 'dir':
-        print(item['name'])
-"
-}
-
-# List all skills: outputs "category/skill-name" per line
-list_all_skills() {
-  skill_index | while IFS=$'\t' read -r cat skill; do
-    [[ -n "$cat" && -n "$skill" ]] && echo "${cat}/${skill}"
-  done
+for item in data.get("tree", []):
+    if item.get("type") == "blob":
+        print(item["path"])
+' | PARSER_ROOT="skills" parse_skill_paths
 }
 
 # ============================================================================
@@ -284,11 +283,20 @@ walk(data, '${path}')
 }
 
 # Download a skill directory
+# Usage: download_skill <category> <skill> <target_base> [group]
+#   group is the optional sub-category (e.g. "peony" in skills/ukui/peony/<skill>)
 download_skill() {
   local category="$1"
   local skill_name="$2"
   local target_base="$3"
+  local group="${4:-}"
+
   local skill_path="skills/${category}/${skill_name}"
+  [[ -n "$group" ]] && skill_path="skills/${category}/${group}/${skill_name}"
+
+  # Human-readable id used in log lines and nested target paths
+  local skill_id="$skill_name"
+  [[ -n "$group" ]] && skill_id="${group}/${skill_name}"
 
   if [[ "$DRY_RUN" == true ]]; then
     local preview_target
@@ -297,9 +305,9 @@ download_skill() {
       dn=$(declared_skill_name "${OFFLINE_DIR:-.}/${skill_path}/SKILL.md" 2>/dev/null || true)
       preview_target="${target_base}/${dn:-$skill_name}"
     else
-      preview_target="${target_base}/${category}/${skill_name}"
+      preview_target="${target_base}/${category}/${skill_id}"
     fi
-    info "[dry-run] Would install: ${category}/${skill_name} -> ${preview_target}"
+    info "[dry-run] Would install: ${category}/${skill_id} -> ${preview_target}"
     return 0
   fi
 
@@ -315,18 +323,18 @@ download_skill() {
     local src="${OFFLINE_DIR}/${skill_path}"
     if [[ ! -d "$src" ]]; then
       warn "Not found in offline checkout: ${skill_path}"
-      echo -e "  ${RED}✗${NC} ${category}/${skill_name} (missing)"
+      echo -e "  ${RED}✗${NC} ${category}/${skill_id} (missing)"
       return 1
     fi
     cp -a "$src/." "$staging/" 2>/dev/null || {
       warn "Failed to copy from local checkout: ${src}"
-      echo -e "  ${RED}✗${NC} ${category}/${skill_name} (copy failed)"
+      echo -e "  ${RED}✗${NC} ${category}/${skill_id} (copy failed)"
       return 1
     }
     local total_files=0
     total_files=$(find "$staging" -type f | wc -l)
     local failed_files=0
-    place_skill "$staging" "$skill_name" "$category" "$target_base" "$total_files" "$failed_files"
+    place_skill "$staging" "$skill_name" "$category" "$target_base" "$total_files" "$failed_files" "$skill_id"
     return $?
   fi
 
@@ -374,12 +382,13 @@ for item in data:
     done <<< "$parsed"
   done
 
-  place_skill "$staging" "$skill_name" "$category" "$target_base" "$total_files" "$failed_files"
+  place_skill "$staging" "$skill_name" "$category" "$target_base" "$total_files" "$failed_files" "$skill_id"
   return $?
 }
 
 # Normalise a staged skill and move it to its final location.
-# Args: staging_dir skill_name category target_base total_files failed_files
+# Args: staging_dir skill_name category target_base total_files failed_files [skill_id]
+#   skill_id = display id / nested sub-path ("peony/<skill>"), defaults to skill_name
 place_skill() {
   local staging="$1"
   local skill_name="$2"
@@ -387,13 +396,14 @@ place_skill() {
   local target_base="$4"
   local total_files="$5"
   local failed_files="$6"
+  local skill_id="${7:-$2}"
 
   # Nothing landed on disk — report and bail out
   if [[ ! -d "$staging" || -z "$(ls -A "$staging" 2>/dev/null)" ]]; then
     if [[ $failed_files -gt 0 ]]; then
-      echo -e "  ${YELLOW}⚠${NC} ${category}/${skill_name} (partial: ${failed_files} files failed)"
+      echo -e "  ${YELLOW}⚠${NC} ${category}/${skill_id} (partial: ${failed_files} files failed)"
     else
-      echo -e "  ${RED}✗${NC} ${category}/${skill_name} (no files downloaded)"
+      echo -e "  ${RED}✗${NC} ${category}/${skill_id} (no files downloaded)"
     fi
     return 1
   fi
@@ -420,22 +430,22 @@ place_skill() {
       warn "Skill already exists, overwriting: ${target_path}"
     fi
   else
-    target_path="${target_base}/${category}/${skill_name}"
+    target_path="${target_base}/${category}/${skill_id}"
   fi
 
   rm -rf "$target_path"
   mkdir -p "$(dirname "$target_path")"
   cp -a "$staging/." "$target_path/" 2>/dev/null || {
     warn "Failed to copy into: ${target_path}"
-    echo -e "  ${RED}✗${NC} ${category}/${skill_name} (copy failed)"
+    echo -e "  ${RED}✗${NC} ${category}/${skill_id} (copy failed)"
     return 1
   }
 
   if [[ $failed_files -gt 0 ]]; then
-    echo -e "  ${YELLOW}⚠${NC} ${category}/${skill_name} (partial: ${failed_files} files failed)"
+    echo -e "  ${YELLOW}⚠${NC} ${category}/${skill_id} (partial: ${failed_files} files failed)"
     return 0
   fi
-  echo -e "  ${GREEN}✓${NC} ${category}/${skill_name} (${total_files} files)"
+  echo -e "  ${GREEN}✓${NC} ${category}/${skill_id} (${total_files} files)"
   return 0
 }
 
@@ -570,18 +580,29 @@ print_skill_list() {
   echo -e "${BOLD}Available skills:${NC}"
   echo ""
 
-  local categories
-  categories=$(list_categories) || { error "Failed to list categories"; return 1; }
+  local rows
+  rows=$(skill_index) || { error "Failed to list skills"; return 1; }
 
-  for cat in $categories; do
-    echo -e "  ${BLUE}${BOLD}[${cat}]${NC}"
-    local skills
-    skills=$(list_skills_in_category "$cat" 2>/dev/null) || continue
-    for skill in $skills; do
+  local prev_cat="" prev_group="" cat group skill
+  while IFS=$'\x1f' read -r cat group skill; do
+    [[ -z "$cat" || -z "$skill" ]] && continue
+    if [[ "$cat" != "$prev_cat" ]]; then
+      echo -e "  ${BLUE}${BOLD}[${cat}]${NC}"
+      prev_cat="$cat"; prev_group=""
+    fi
+    if [[ -n "$group" && "$group" != "$prev_group" ]]; then
+      echo -e "    ${DIM}${group}/${NC}"
+      prev_group="$group"
+    elif [[ -z "$group" ]]; then
+      prev_group=""
+    fi
+    if [[ -n "$group" ]]; then
+      echo -e "      • ${skill}"
+    else
       echo -e "    • ${skill}"
-    done
-    echo ""
-  done
+    fi
+  done <<< "$rows"
+  echo ""
 
   echo -e "${DIM}Install examples:${NC}"
   echo -e "  ${CYAN}# Install all skills for openclaw${NC}"
@@ -858,12 +879,32 @@ do_install() {
 
     for skill_name in "${SKILL_FILTER[@]}"; do
       local found=false
+      # Accept "skill", "group/skill", "category/skill" or "category/group/skill".
+      # A two-part form is disambiguated against the real category list, so
+      # "peony/foo" is read as group/skill while "ukui/foo" is category/skill.
+      local want_cat="" want_group="" want_name="$skill_name"
+      if [[ "$skill_name" == */* ]]; then
+        local first="${skill_name%%/*}" part_rest="${skill_name#*/}"
+        if [[ "$part_rest" == */* ]]; then
+          want_cat="$first"
+          want_group="${part_rest%%/*}"
+          want_name="${part_rest#*/}"
+        elif printf '%s\n' "$all_skills" | cut -d$'\x1f' -f1 | grep -qxF "$first"; then
+          want_cat="$first"
+          want_name="$part_rest"
+        else
+          want_group="$first"
+          want_name="$part_rest"
+        fi
+      fi
 
-      while IFS=$'\t' read -r cat name; do
+      while IFS=$'\x1f' read -r cat group name; do
         [[ -z "$cat" || -z "$name" ]] && continue
-        [[ "$name" == "$skill_name" ]] || continue
+        [[ "$name" == "$want_name" ]] || continue
+        [[ -n "$want_cat" && "$cat" != "$want_cat" ]] && continue
+        [[ -n "$want_group" && "$group" != "$want_group" ]] && continue
         total=$((total + 1))
-        download_skill "$cat" "$name" "$target" && installed=$((installed + 1)) || failed=$((failed + 1))
+        download_skill "$cat" "$name" "$target" "$group" && installed=$((installed + 1)) || failed=$((failed + 1))
         found=true
         break
       done <<< "$all_skills"
@@ -876,28 +917,28 @@ do_install() {
 
   # Case 2: specific category
   elif [[ -n "$CATEGORY_FILTER" ]]; then
-    local skills
-    skills=$(list_skills_in_category "$CATEGORY_FILTER" 2>/dev/null) || {
-      error "Category not found: ${CATEGORY_FILTER}"
+    local rows
+    rows=$(skill_index 2>/dev/null) || rows=''
+    rows=$(printf '%s\n' "$rows" | awk -v c="$CATEGORY_FILTER" -F'\x1f' '$1==c')
+    if [[ -z "$rows" ]]; then
+      error "Category not found (or empty): ${CATEGORY_FILTER}"
       exit 1
-    }
-    for skill_name in $skills; do
+    fi
+    while IFS=$'\x1f' read -r cat group skill_name; do
+      [[ -z "$skill_name" ]] && continue
       total=$((total + 1))
-      download_skill "$CATEGORY_FILTER" "$skill_name" "$target" && installed=$((installed + 1)) || failed=$((failed + 1))
-    done
+      download_skill "$cat" "$skill_name" "$target" "$group" && installed=$((installed + 1)) || failed=$((failed + 1))
+    done <<< "$rows"
 
   # Case 3: all skills
   else
-    local categories
-    categories=$(list_categories) || { error "Failed to list categories"; exit 1; }
-    for cat in $categories; do
-      local skills
-      skills=$(list_skills_in_category "$cat" 2>/dev/null) || continue
-      for skill_name in $skills; do
-        total=$((total + 1))
-        download_skill "$cat" "$skill_name" "$target" && installed=$((installed + 1)) || failed=$((failed + 1))
-      done
-    done
+    local rows
+    rows=$(skill_index) || { error "Failed to list skills"; exit 1; }
+    while IFS=$'\x1f' read -r cat group skill_name; do
+      [[ -z "$cat" || -z "$skill_name" ]] && continue
+      total=$((total + 1))
+      download_skill "$cat" "$skill_name" "$target" "$group" && installed=$((installed + 1)) || failed=$((failed + 1))
+    done <<< "$rows"
   fi
 
   # Summary
