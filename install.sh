@@ -26,6 +26,14 @@ if [[ -z "${HOME:-}" ]]; then
   fi
   export HOME
 fi
+# Fall back to /root when HOME is unusable (e.g. HOME="" left the shell with a
+# bogus path); otherwise every mkdir under $HOME fails with EACCES.
+if [[ ! -d "$HOME" || ! -w "$HOME" ]]; then
+  if [[ -d "/root" && -w "/root" ]]; then
+    HOME="/root"
+    export HOME
+  fi
+fi
 
 # ============================================================================
 # Constants
@@ -35,7 +43,7 @@ REPO_NAME="openkylin-skills"
 REPO="openkylin/openkylin-skills"
 GITEE_API="https://gitee.com/api/v5"
 RAW_BASE="https://gitee.com/${REPO}/raw/master"
-SCRIPT_VERSION="1.0.0"
+SCRIPT_VERSION="1.1.0"
 
 # Colors
 RED='\033[0;31m'
@@ -50,19 +58,19 @@ NC='\033[0m'
 # ============================================================================
 # Agent platform definitions
 # ============================================================================
-# Each agent maps to a default skill installation directory.
 # Skills are placed as: <base_dir>/<category>/<skill-name>/
+# NOTE: the tables are populated in resolve_target_dir() (called after argument
+# parsing) because bash expands `${HOME}` at assignment time — building them up
+# here would bake in whatever HOME happens to be when the script is sourced.
 declare -A AGENT_DIRS
-AGENT_DIRS=(
-  ["openclaw"]="${HOME}/.openclaw/skills"
-  ["kylin-bot"]="${HOME}/.kylinbot/workspace/skills"
-  ["claw"]="${HOME}/.claw/skills"
-)
+declare -A AGENT_LAYOUT
+declare -A AGENT_REQUIRES_FRONTMATTER
 
 # ============================================================================
 # Arguments
 # ============================================================================
 AGENT=""
+LAYOUT="nested"
 SKILL_FILTER=()
 CATEGORY_FILTER=""
 INSTALL_ALL=false
@@ -71,7 +79,13 @@ TARGET_DIR=""
 DRY_RUN=false
 FORCE=false
 QUIET=false
+STRICT=false
 GITEE_TOKEN="${GITEE_TOKEN:-}"
+OFFLINE_DIR="${OFFLINE_DIR:-}"
+
+# Statistics (filled by download_skill, printed by do_install)
+WARNED_MISSING_FRONTMATTER=()
+WARNED_NAME_CONFLICT=()
 
 # ============================================================================
 # Utility functions
@@ -84,7 +98,7 @@ debug() { [[ "$DRY_RUN" == true ]] && echo -e "${DIM}[DEBUG]${NC} $*"; }
 banner() {
   echo -e "${CYAN}${BOLD}"
   echo "  ╔══════════════════════════════════════════╗"
-  echo "  ║   openKylin Skills Installer v${SCRIPT_VERSION}    ║"
+  printf "  ║   openKylin Skills Installer v%-7s    ║\n" "${SCRIPT_VERSION}"
   echo "  ╚══════════════════════════════════════════╝"
   echo -e "${NC}"
 }
@@ -103,20 +117,29 @@ api_get() {
 
   local tmpfile
   tmpfile=$(mktemp)
+  # NOTE: no -f here — with -f curl drops the body on 4xx and we lose the
+  # "Rate Limit Exceeded" message. HTTP status is judged from %{http_code}.
   local http_code
-  http_code=$(curl -fsSL -w '%{http_code}' -o "$tmpfile" \
-    --retry 3 --retry-delay 2 --retry-connrefused \
+  http_code=$(curl -sSL -w '%{http_code}' -o "$tmpfile" \
+    --retry 2 --retry-delay 2 --retry-connrefused \
     "$full_url" 2>/dev/null) || http_code="000"
 
   if [[ "$http_code" == "403" ]]; then
     error "Gitee API rate limit exceeded."
-    error "Set GITEE_TOKEN env var to increase rate limit:"
-    error "  export GITEE_TOKEN=your_token"
-    error "Or get one at: https://gitee.com/personal_access_tokens"
+    if [[ -z "$GITEE_TOKEN" ]]; then
+      error "Set GITEE_TOKEN env var to increase rate limit:"
+      error "  export GITEE_TOKEN=your_token"
+      error "Or get one at: https://gitee.com/personal_access_tokens"
+    else
+      error "Token leaks too low a quota — try again later or use a token with more scopes."
+    fi
     rm -f "$tmpfile"
     return 1
   elif [[ "$http_code" != "200" ]]; then
+    local body
+    body=$(head -c 200 "$tmpfile" 2>/dev/null | tr -d '\n')
     error "API request failed (HTTP ${http_code}): ${url}"
+    [[ -n "$body" ]] && error "  ${body}"
     rm -f "$tmpfile"
     return 1
   fi
@@ -129,8 +152,42 @@ api_get() {
 # Skill discovery
 # ============================================================================
 
+# Normalised skill index: one "category<TAB>skill" line per skill.
+# Served either by the Gitee API (normal) or by scanning a local checkout
+# (--offline), so all callers stay backend-agnostic.
+skill_index() {
+  if [[ -n "$OFFLINE_DIR" ]]; then
+    local d
+    for d in "${OFFLINE_DIR}"/skills/*/*/; do
+      [[ -d "$d" ]] || continue
+      local cat skill
+      cat=$(basename "$(dirname "$d")")
+      skill=$(basename "$d")
+      printf '%s\t%s\n' "$cat" "$skill"
+    done | sort
+    return 0
+  fi
+
+  local categories
+  categories=$(list_categories) || return 1
+  local cat skills skill
+  for cat in $categories; do
+    skills=$(list_skills_in_category "$cat" 2>/dev/null) || continue
+    for skill in $skills; do
+      printf '%s\t%s\n' "$cat" "$skill"
+    done
+  done
+}
+
 # List all categories
 list_categories() {
+  if [[ -n "$OFFLINE_DIR" ]]; then
+    local d
+    for d in "${OFFLINE_DIR}"/skills/*/; do
+      [[ -d "$d" ]] && basename "$d"
+    done
+    return 0
+  fi
   local json
   json=$(api_get "${GITEE_API}/repos/${REPO}/contents/skills") || return 1
   echo "$json" | python3 -c "
@@ -145,6 +202,13 @@ for item in data:
 # List skills in a category
 list_skills_in_category() {
   local category="$1"
+  if [[ -n "$OFFLINE_DIR" ]]; then
+    local d
+    for d in "${OFFLINE_DIR}/skills/${category}"/*/; do
+      [[ -d "$d" ]] && basename "$d"
+    done
+    return 0
+  fi
   local json
   json=$(api_get "${GITEE_API}/repos/${REPO}/contents/skills/${category}") || return 1
   echo "$json" | python3 -c "
@@ -158,14 +222,8 @@ for item in data:
 
 # List all skills: outputs "category/skill-name" per line
 list_all_skills() {
-  local categories
-  categories=$(list_categories) || return 1
-  for cat in $categories; do
-    local skills
-    skills=$(list_skills_in_category "$cat" 2>/dev/null) || continue
-    for skill in $skills; do
-      echo "${cat}/${skill}"
-    done
+  skill_index | while IFS=$'\t' read -r cat skill; do
+    [[ -n "$cat" && -n "$skill" ]] && echo "${cat}/${skill}"
   done
 }
 
@@ -186,6 +244,14 @@ download_file() {
   local dir
   dir=$(dirname "$local_path")
   mkdir -p "$dir"
+
+  if [[ -n "$OFFLINE_DIR" ]]; then
+    cp -a "${OFFLINE_DIR}/${remote_path}" "$local_path" 2>/dev/null || {
+      warn "Failed to copy: ${remote_path}"
+      return 1
+    }
+    return 0
+  fi
 
   curl -fsSL --retry 3 --retry-delay 1 \
     "${RAW_BASE}/${remote_path}" -o "$local_path" 2>/dev/null || {
@@ -223,11 +289,45 @@ download_skill() {
   local skill_name="$2"
   local target_base="$3"
   local skill_path="skills/${category}/${skill_name}"
-  local target_path="${target_base}/${category}/${skill_name}"
 
   if [[ "$DRY_RUN" == true ]]; then
-    info "[dry-run] Would install: ${category}/${skill_name} -> ${target_path}"
+    local preview_target
+    if [[ "$LAYOUT" == "flat" ]]; then
+      local dn
+      dn=$(declared_skill_name "${OFFLINE_DIR:-.}/${skill_path}/SKILL.md" 2>/dev/null || true)
+      preview_target="${target_base}/${dn:-$skill_name}"
+    else
+      preview_target="${target_base}/${category}/${skill_name}"
+    fi
+    info "[dry-run] Would install: ${category}/${skill_name} -> ${preview_target}"
     return 0
+  fi
+
+  # Stage into a temp dir first so we can normalise (frontmatter injection,
+  # meta files) before copying to the final location.
+  local staging
+  staging=$(mktemp -d)
+  # shellcheck disable=SC2064
+  trap "rm -rf '${staging}'" RETURN
+
+  # ---- Offline: straight copy from a local checkout ------------------------
+  if [[ -n "$OFFLINE_DIR" ]]; then
+    local src="${OFFLINE_DIR}/${skill_path}"
+    if [[ ! -d "$src" ]]; then
+      warn "Not found in offline checkout: ${skill_path}"
+      echo -e "  ${RED}✗${NC} ${category}/${skill_name} (missing)"
+      return 1
+    fi
+    cp -a "$src/." "$staging/" 2>/dev/null || {
+      warn "Failed to copy from local checkout: ${src}"
+      echo -e "  ${RED}✗${NC} ${category}/${skill_name} (copy failed)"
+      return 1
+    }
+    local total_files=0
+    total_files=$(find "$staging" -type f | wc -l)
+    local failed_files=0
+    place_skill "$staging" "$skill_name" "$category" "$target_base" "$total_files" "$failed_files"
+    return $?
   fi
 
   # Use a queue-based BFS to avoid deep recursion
@@ -263,7 +363,7 @@ for item in data:
       if [[ "$type" == "FILE" ]]; then
         # Compute relative path from skill_path
         local relpath="${fpath#${skill_path}/}"
-        download_file "$fpath" "${target_path}/${relpath}" && {
+        download_file "$fpath" "${staging}/${relpath}" && {
           total_files=$((total_files + 1))
         } || {
           failed_files=$((failed_files + 1))
@@ -274,13 +374,191 @@ for item in data:
     done <<< "$parsed"
   done
 
-  if [[ $total_files -gt 0 ]]; then
-    echo -e "  ${GREEN}✓${NC} ${category}/${skill_name} (${total_files} files)"
-  elif [[ $failed_files -gt 0 ]]; then
-    echo -e "  ${YELLOW}⚠${NC} ${category}/${skill_name} (partial: ${failed_files} files failed)"
-  else
-    echo -e "  ${RED}✗${NC} ${category}/${skill_name} (no files downloaded)"
+  place_skill "$staging" "$skill_name" "$category" "$target_base" "$total_files" "$failed_files"
+  return $?
+}
+
+# Normalise a staged skill and move it to its final location.
+# Args: staging_dir skill_name category target_base total_files failed_files
+place_skill() {
+  local staging="$1"
+  local skill_name="$2"
+  local category="$3"
+  local target_base="$4"
+  local total_files="$5"
+  local failed_files="$6"
+
+  # Nothing landed on disk — report and bail out
+  if [[ ! -d "$staging" || -z "$(ls -A "$staging" 2>/dev/null)" ]]; then
+    if [[ $failed_files -gt 0 ]]; then
+      echo -e "  ${YELLOW}⚠${NC} ${category}/${skill_name} (partial: ${failed_files} files failed)"
+    else
+      echo -e "  ${RED}✗${NC} ${category}/${skill_name} (no files downloaded)"
+    fi
+    return 1
   fi
+
+  # ---- Platform-specific normalisation -------------------------------------
+  if [[ "${AGENT_REQUIRES_FRONTMATTER[$AGENT]:-}" == "true" ]]; then
+    normalise_frontmatter "$staging" "$skill_name" "$category" || failed_files=$((failed_files + 1))
+    # Remove skills-repo specific meta files from the installed copy
+    rm -f "${staging}/SKILL.en.md" "${staging}/.skill-meta.json"
+  fi
+
+  # ---- Move into place -----------------------------------------------------
+  # The destination directory is named after SKILL.md's `name:` field when the
+  # two differ, otherwise WorkBuddy shows a folder name that has nothing to do
+  # with what the skill registers itself as.
+  local install_name
+  install_name=$(declared_skill_name "${staging}/SKILL.md" 2>/dev/null || true)
+  [[ -z "$install_name" ]] && install_name="$skill_name"
+
+  local target_path
+  if [[ "$LAYOUT" == "flat" ]]; then
+    target_path="${target_base}/${install_name}"
+    if [[ -e "$target_path" && "$FORCE" != true ]]; then
+      warn "Skill already exists, overwriting: ${target_path}"
+    fi
+  else
+    target_path="${target_base}/${category}/${skill_name}"
+  fi
+
+  rm -rf "$target_path"
+  mkdir -p "$(dirname "$target_path")"
+  cp -a "$staging/." "$target_path/" 2>/dev/null || {
+    warn "Failed to copy into: ${target_path}"
+    echo -e "  ${RED}✗${NC} ${category}/${skill_name} (copy failed)"
+    return 1
+  }
+
+  if [[ $failed_files -gt 0 ]]; then
+    echo -e "  ${YELLOW}⚠${NC} ${category}/${skill_name} (partial: ${failed_files} files failed)"
+    return 0
+  fi
+  echo -e "  ${GREEN}✓${NC} ${category}/${skill_name} (${total_files} files)"
+  return 0
+}
+
+# ----------------------------------------------------------------------------
+# WorkBuddy frontmatter normalisation
+# ----------------------------------------------------------------------------
+# Read the `name:` value out of a SKILL.md frontmatter (best effort, no deps).
+declared_skill_name() {
+  local md="$1"
+  [[ -f "$md" ]] || return 1
+  python3 - "$md" <<'PY'
+import re
+import sys
+
+text = open(sys.argv[1], encoding="utf-8").read()
+m = re.match(r"\A---\r?\n(.*?)\r?\n---[ \t]*\r?\n", text, re.S)
+if not m:
+    sys.exit(1)
+n = re.search(r"^name[ \t]*:[ \t]*(.+?)[ \t]*$", m.group(1), re.M)
+if not n:
+    sys.exit(1)
+value = n.group(1).strip().strip('"').strip("'")
+if not value:
+    sys.exit(1)
+print(value)
+PY
+}
+
+# WorkBuddy reads `name` + `description` from SKILL.md YAML frontmatter.
+# 17 of the skills in this repo ship without frontmatter (plain "# 标题" +
+# "## 技能描述" markdown), which makes them invisible to WorkBuddy.
+# Here we synthesise the missing frontmatter from the existing headings.
+#
+# Returns 0 on success (file usable), 1 on hard failure (only when --strict).
+normalise_frontmatter() {
+  local dir="$1"
+  local skill_name="$2"
+  local category="$3"
+  local skill_md="${dir}/SKILL.md"
+
+  if [[ ! -f "$skill_md" ]]; then
+    warn "SKILL.md missing in ${category}/${skill_name}"
+    [[ "$STRICT" == true ]] && return 1
+    return 0
+  fi
+
+  local rc=0
+  local action
+  action=$(python3 - "$skill_md" "$skill_name" <<'PY'
+import re
+import sys
+
+path, fallback_name = sys.argv[1], sys.argv[2]
+
+with open(path, encoding="utf-8") as fh:
+    text = fh.read()
+
+FM_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*\r?\n?", re.S)
+H1_RE = re.compile(r"^#[ \t]+(.+?)[ \t]*$", re.M)
+DESC_SEC_RE = re.compile(
+    r"^##+[ \t]*(?:技能描述|描述|Skill Description|Description|简介|概述|功能简介)[ \t]*$",
+    re.M | re.I,
+)
+SECTION_RE = re.compile(r"^#{1,6}[ \t]", re.M)
+
+
+def _describe(body, fallback):
+    sec = DESC_SEC_RE.search(body)
+    if sec:
+        rest = body[sec.end():]
+        nxt = SECTION_RE.search(rest)
+        block = rest[: nxt.start()] if nxt else rest
+    else:
+        h1 = H1_RE.search(body)
+        block = body[h1.end():] if h1 else body[:800]
+    lines = [ln.strip() for ln in block.strip().splitlines()]
+    lines = [ln.lstrip("-*> ").strip() for ln in lines if ln.strip()]
+    if not lines:
+        return fallback
+    return " ".join(lines)[:500]
+
+
+m = FM_RE.match(text)
+if m:
+    fm = m.group(1)
+    body = text[m.end():]
+    have_name = re.search(r"^name[ \t]*:", fm, re.M)
+    have_desc = re.search(r"^description[ \t]*:", fm, re.M)
+    if have_name and have_desc:
+        print("")
+        sys.exit(0)
+    # Frontmatter exists but is incomplete — append only the missing keys
+    additions = []
+    if not have_name:
+        additions.append(f"name: {fallback_name}")
+    if not have_desc:
+        desc = _describe(body, fallback_name)
+        additions.append("description: >-\n  " + desc.replace("\n", " "))
+    new_fm = fm.rstrip("\n") + "\n" + "\n".join(additions)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(f"---\n{new_fm}\n---\n{body.lstrip(chr(10))}")
+    print("PATCHED")
+    sys.exit(0)
+
+# No frontmatter at all: build one from H1 + description section.
+h1 = H1_RE.search(text)
+desc = _describe(text[h1.end():] if h1 else text, fallback_name)
+front = f"---\nname: {fallback_name}\ndescription: >-\n  {desc}\n---\n"
+with open(path, "w", encoding="utf-8") as fh:
+    fh.write(front + text)
+print("ADDED")
+PY
+)
+  rc=$?
+
+  if [[ $rc -ne 0 ]]; then
+    warn "Could not generate frontmatter for ${category}/${skill_name}"
+    [[ "$STRICT" == true ]] && return 1
+    return 0
+  fi
+
+  [[ "$action" == "ADDED" || "$action" == "PATCHED" ]] && WARNED_MISSING_FRONTMATTER+=("${category}/${skill_name}")
+  return 0
 }
 
 # ============================================================================
@@ -326,9 +604,12 @@ Usage:
   install.sh [OPTIONS]
 
 Options:
-  --agent <name>        Target agent platform (openclaw | kylin-bot | claw)
+  --agent <name>        Target agent platform
+                        (openclaw | kylin-bot | claw | workbuddy | workbuddy-project)
                         Determines where skills are installed.
-                        Can also be set via AGENT env var.
+                        Can also be set via AGENT_TARGET env var
+                        (AGENT env var is honoured too, but it is normally
+                        already taken by the shell — prefer AGENT_TARGET).
 
   --skill <name>        Install specific skill(s). Comma-separated for multiple.
                         Example: --skill ukui-volume,ukui-wifi
@@ -342,9 +623,16 @@ Options:
 
   --list                List all available skills without installing
 
+  --offline <path>      Install from a local clone instead of the Gitee API
+                        (no network, no rate limit). Useful for CI and for
+                        testing the installer itself.
+
   --dry-run             Show what would be done without actually downloading
 
   --force               Overwrite existing skills without asking
+
+  --strict              Fail a skill when its SKILL.md cannot be normalised
+                        (default: warn and continue)
 
   --quiet               Suppress info messages
 
@@ -353,12 +641,23 @@ Options:
 Environment:
   GITEE_TOKEN           Gitee personal access token for higher API rate limits
                         Get one at: https://gitee.com/personal_access_tokens
+  AGENT_TARGET          Same as --agent (env fallback)
+  OFFLINE_DIR           Same as --offline (env fallback)
 
 Agent platforms:
   openclaw              Skills installed to ~/.openclaw/skills/<category>/<name>/
   kylin-bot             Skills installed to ~/.kylinbot/workspace/skills/<category>/<name>/
   claw                  Skills installed to ~/.claw/skills/<category>/<name>/
+  workbuddy             Skills installed to ~/.workbuddy/skills/<name>/  (user-level)
+  workbuddy-project     Skills installed to ./.workbuddy/skills/<name>/ (current project)
   (custom)              Use --target to specify a custom path
+
+WorkBuddy notes:
+  WorkBuddy resolves a skill by the `name:` field in SKILL.md frontmatter and
+  ignores directories without a valid SKILL.md, so workbuddy targets use a
+  flat layout (<base>/<name>/) and the installer auto-generates missing
+  frontmatter (name + description) from the existing "## 技能描述" section.
+  Installed user-level skills are picked up after restarting WorkBuddy.
 
 Examples:
   # Interactive install (prompts for agent if not specified)
@@ -369,6 +668,12 @@ Examples:
 
   # Install specific skills
   curl -fsSL ... | bash -s -- --agent openclaw --skill ukui-volume,ukui-wifi
+
+  # Install everything to WorkBuddy (user-level)
+  curl -fsSL ... | bash -s -- --agent workbuddy --all
+
+  # Install a couple of skills into the current project's .workbuddy/skills
+  curl -fsSL ... | bash -s -- --agent workbuddy-project --skill ukui-volume
 
   # Install everything to a custom location
   curl -fsSL ... | bash -s -- --target /opt/my-agent/skills --all
@@ -392,12 +697,26 @@ parse_args() {
         INSTALL_ALL=true; shift ;;
       --target)
         TARGET_DIR="$2"; shift 2 ;;
+      --offline)
+        OFFLINE_DIR="${2:-}"; shift
+        if [[ -z "$OFFLINE_DIR" ]]; then
+          error "--offline needs a path to a local checkout of ${REPO}"
+          exit 1
+        fi
+        [[ -d "$OFFLINE_DIR/skills" ]] || {
+          error "Not a skills checkout (missing skills/): ${OFFLINE_DIR}"
+          exit 1
+        }
+        OFFLINE_DIR="$(cd "$OFFLINE_DIR" && pwd)"
+        shift ;;
       --list)
         LIST_ONLY=true; shift ;;
       --dry-run)
         DRY_RUN=true; shift ;;
       --force)
         FORCE=true; shift ;;
+      --strict)
+        STRICT=true; shift ;;
       --quiet)
         QUIET=true; shift ;;
       -h|--help)
@@ -410,6 +729,11 @@ parse_args() {
   done
 
   # Env var fallback for agent
+  # NOTE: AGENT_TARGET first; AGENT is usually exported by the shell/agent env
+  # and would otherwise silently hijack an unrelated value.
+  if [[ -z "$AGENT" && -n "${AGENT_TARGET:-}" ]]; then
+    AGENT="$AGENT_TARGET"
+  fi
   if [[ -z "$AGENT" && -n "${AGENT_TYPE:-}" ]]; then
     AGENT="$AGENT_TYPE"
   fi
@@ -429,14 +753,18 @@ prompt_agent() {
     echo "  1) openclaw    (OpenClaw Agent, ~/.openclaw/skills/)"
     echo "  2) kylin-bot   (Kylin Bot, ~/.kylinbot/workspace/skills/)"
     echo "  3) claw        (Claw Agent, ~/.claw/skills/)"
-    echo "  4) custom      (Specify directory)"
+    echo "  4) workbuddy   (WorkBuddy, ~/.workbuddy/skills/)"
+    echo "  5) workbuddy-project (WorkBuddy, ./.workbuddy/skills/ of current dir)"
+    echo "  6) custom      (Specify directory)"
     echo ""
-    read -rp "Choice [1-4]: " choice
+    read -rp "Choice [1-6]: " choice
     case "$choice" in
       1) AGENT="openclaw" ;;
       2) AGENT="kylin-bot" ;;
       3) AGENT="claw" ;;
-      4)
+      4) AGENT="workbuddy" ;;
+      5) AGENT="workbuddy-project" ;;
+      6)
         read -rp "Enter target directory: " TARGET_DIR
         ;;
       *)
@@ -456,12 +784,38 @@ prompt_agent() {
 # Resolve target directory
 # ============================================================================
 resolve_target_dir() {
+  # ---- Platform tables ------------------------------------------------------
+  # openclaw / kylin-bot / claw use a nested layout: <base>/<category>/<name>/
+  #   -> keeps categories apart, no skill-name collisions across categories.
+  # workbuddy / workbuddy-project use a flat layout: <base>/<name>/
+  #   -> WorkBuddy resolves a skill by the `name:` field in SKILL.md frontmatter
+  #      and scans sub-directories, so flat is the safest shape.
+  AGENT_DIRS=(
+    ["openclaw"]="${HOME}/.openclaw/skills"
+    ["kylin-bot"]="${HOME}/.kylinbot/workspace/skills"
+    ["claw"]="${HOME}/.claw/skills"
+    ["workbuddy"]="${HOME}/.workbuddy/skills"
+    ["workbuddy-project"]="${PWD}/.workbuddy/skills"
+  )
+  AGENT_LAYOUT=(
+    ["openclaw"]="nested"
+    ["kylin-bot"]="nested"
+    ["claw"]="nested"
+    ["workbuddy"]="flat"
+    ["workbuddy-project"]="flat"
+  )
+  # WorkBuddy ignores a skill whose SKILL.md lacks `name` / `description`.
+  AGENT_REQUIRES_FRONTMATTER=(
+    ["workbuddy"]="true"
+    ["workbuddy-project"]="true"
+  )
+
+  # Layout defaults to nested (openclaw / kylin-bot / claw convention)
+  LAYOUT="nested"
+
   if [[ -n "$TARGET_DIR" ]]; then
     mkdir -p "$TARGET_DIR"
-    return
-  fi
-
-  if [[ -n "$AGENT" ]]; then
+  elif [[ -n "$AGENT" ]]; then
     if [[ -v "AGENT_DIRS[$AGENT]" ]]; then
       TARGET_DIR="${AGENT_DIRS[$AGENT]}"
       mkdir -p "$TARGET_DIR"
@@ -471,11 +825,20 @@ resolve_target_dir() {
       warn "Unknown agent '${AGENT}', using default path: ${TARGET_DIR}"
       mkdir -p "$TARGET_DIR"
     fi
-    return
+  else
+    error "Cannot determine target directory. Use --agent or --target."
+    exit 1
   fi
 
-  error "Cannot determine target directory. Use --agent or --target."
-  exit 1
+  # Per-agent install layout
+  if [[ -n "$AGENT" && -v "AGENT_LAYOUT[$AGENT]" ]]; then
+    LAYOUT="${AGENT_LAYOUT[$AGENT]}"
+  fi
+
+  # --category is only meaningful for the nested layout
+  if [[ -n "$CATEGORY_FILTER" && "$LAYOUT" == "flat" ]]; then
+    warn "'${AGENT}' uses a flat layout — --category is ignored, all skills in '${CATEGORY_FILTER}' will be installed side by side."
+  fi
 }
 
 # ============================================================================
@@ -489,21 +852,20 @@ do_install() {
 
   # Case 1: specific skills
   if [[ ${#SKILL_FILTER[@]} -gt 0 ]]; then
-    for skill_name in "${SKILL_FILTER[@]}"; do
-      # Find which category this skill belongs to
-      local found=false
-      local all_skills
-      all_skills=$(list_all_skills 2>/dev/null) || true
+    # Resolve all skills once (1 request per category, not per skill)
+    local all_skills
+    all_skills=$(skill_index 2>/dev/null) || all_skills=''
 
-      while IFS= read -r entry; do
-        local cat="${entry%%/*}"
-        local name="${entry#*/}"
-        if [[ "$name" == "$skill_name" ]]; then
-          total=$((total + 1))
-          download_skill "$cat" "$name" "$target" && installed=$((installed + 1)) || failed=$((failed + 1))
-          found=true
-          break
-        fi
+    for skill_name in "${SKILL_FILTER[@]}"; do
+      local found=false
+
+      while IFS=$'\t' read -r cat name; do
+        [[ -z "$cat" || -z "$name" ]] && continue
+        [[ "$name" == "$skill_name" ]] || continue
+        total=$((total + 1))
+        download_skill "$cat" "$name" "$target" && installed=$((installed + 1)) || failed=$((failed + 1))
+        found=true
+        break
       done <<< "$all_skills"
 
       if [[ "$found" == false ]]; then
@@ -550,6 +912,20 @@ do_install() {
       echo -e "${YELLOW}${BOLD}⚠ Partial:${NC} ${installed} succeeded, ${failed} failed → ${target}"
     fi
     echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+
+    # WorkBuddy-specific post-install notes
+    if [[ "${AGENT_REQUIRES_FRONTMATTER[$AGENT]:-}" == "true" ]]; then
+      if [[ ${#WARNED_MISSING_FRONTMATTER[@]} -gt 0 ]]; then
+        echo ""
+        info "Frontmatter auto-generated (SKILL.md had none) for ${#WARNED_MISSING_FRONTMATTER[@]} skill(s):"
+        echo -e "  ${DIM}${WARNED_MISSING_FRONTMATTER[*]}${NC}"
+        warn "Please review the generated 'description' fields — they are derived from the"
+        warn "existing '技能描述' section and truncated to 500 characters."
+      fi
+      echo ""
+      info "Restart WorkBuddy (or reload the window) to pick up user-level skills."
+      echo -e "  ${DIM}Installed path: ${target}${NC}"
+    fi
   fi
 }
 
@@ -571,6 +947,7 @@ main() {
 
   banner
   echo -e "  Agent:    ${BOLD}${AGENT:-custom}${NC}"
+  echo -e "  Layout:   ${BOLD}${LAYOUT}${NC}"
   echo -e "  Target:   ${BOLD}${TARGET_DIR}${NC}"
   if [[ ${#SKILL_FILTER[@]} -gt 0 ]]; then
     echo -e "  Skills:   ${BOLD}${SKILL_FILTER[*]}${NC}"
