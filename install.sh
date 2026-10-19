@@ -43,7 +43,11 @@ REPO_NAME="openkylin-skills"
 REPO="openkylin/openkylin-skills"
 GITEE_API="https://gitee.com/api/v5"
 RAW_BASE="https://gitee.com/${REPO}/raw/master"
-SCRIPT_VERSION="1.1.0"
+# CDN host that serves raw files without an API request and without a token.
+# /raw/ on gitee.com 302-redirects here; going direct saves a round trip.
+RAW_CDN="https://raw.giteeusercontent.com/${REPO}/raw/master"
+REPO_WEB="https://gitee.com/${REPO}"
+SCRIPT_VERSION="1.2.0"
 
 # Colors
 RED='\033[0;31m'
@@ -199,6 +203,64 @@ for (cat, group, skill) in sorted(skills):
 ' "$PARSER_ROOT"
 }
 
+# ---------------------------------------------------------------------------
+# Skill index, three backends in order of preference (see skill_index):
+#   1. /git/trees?recursive=1   — one request, cheapest, but Gitee answers
+#      anonymous callers with 403 "Rate Limit Exceeded" (this is a policy-level
+#      block, not a per-minute quota: it persists for anonymous traffic).
+#   2. repo archive (zip)       — no API, no token, works anonymously.
+#   3. GITEE_TOKEN              — only needed if the above two are unavailable.
+# ---------------------------------------------------------------------------
+# The zip path lives here and the file's existence IS the mode flag: skill_index
+# runs inside $(...), so anything it sets itself is lost on return. The main
+# shell prepares the archive up front (prepare_archive_fallback), and every
+# later phase just checks whether the file is there.
+ARCHIVE_ZIP=""
+
+# Read archive members and print "category<US>group<US>skill" using the same
+# depth rule as parse_skill_paths. Pure python zipfile: no unzip dependency,
+# UTF-8 names survive, and nothing is written to disk to build the index.
+index_from_archive() {
+  local zip="$1"
+  python3 - "$zip" "$PARSER_ROOT" <<'PY'
+import sys, zipfile
+
+archive, root = sys.argv[1], sys.argv[2].strip("/")
+prefix = None
+paths = []
+with zipfile.ZipFile(archive) as zf:
+    for name in zf.namelist():
+        if prefix is None and "/" in name:
+            prefix = name.split("/", 1)[0] + "/"
+        if name.startswith((prefix or "") + root + "/") and not name.endswith("/"):
+            paths.append(name[len(prefix or ""):])
+
+US = "\x1f"
+skills = {}
+for path in paths:
+    parts = path.split("/")[len(root.split("/")):]
+    if parts and parts[-1] == "SKILL.md" and len(parts) >= 3:
+        skills[(parts[0], parts[1] if len(parts) == 4 else "", parts[-2])] = True
+
+for key in sorted(skills):
+    print(US.join(key))
+PY
+}
+
+# Download the branch archive once; returns 0 and leaves the zip in ARCHIVE_ZIP
+fetch_archive() {
+  [[ -n "${ARCHIVE_ZIP:-}" && -s "$ARCHIVE_ZIP" ]] && return 0
+  ARCHIVE_ZIP=$(mktemp "${TMPDIR:-/tmp}/openkylin-skills-XXXXXX.zip") || return 1
+  if ! curl -fsSL --max-time 180 --retry 2 --retry-delay 2 \
+      "${REPO_WEB}/repository/archive/master.zip" -o "$ARCHIVE_ZIP" 2>/dev/null \
+     || [[ ! -s "$ARCHIVE_ZIP" ]]; then
+    rm -f "$ARCHIVE_ZIP"; ARCHIVE_ZIP=""
+    return 1
+  fi
+  [[ -s "$ARCHIVE_ZIP" ]] || { rm -f "$ARCHIVE_ZIP"; ARCHIVE_ZIP=""; return 1; }
+  return 0
+}
+
 skill_index() {
   if [[ -n "$OFFLINE_DIR" ]]; then
     # Local checkout: list SKILL.md files as repo-relative paths
@@ -210,20 +272,53 @@ skill_index() {
     return 0
   fi
 
-  # Online: one /git/trees?recursive=1 request instead of one per directory
-  local json
-  json=$(api_get "${GITEE_API}/repos/${REPO}/git/trees/master?recursive=1") || return 1
-  # truncated=1 means Gitee cut the listing; fall back to a loud warning
-  if printf '%s' "$json" | grep -q '"truncated":true'; then
-    warn "Repository tree was truncated by the API — skill list may be incomplete."
-  fi
-  echo "$json" | python3 -c '
+  # Online: one /git/trees?recursive=1 request instead of one per directory.
+  # NB: under `set -e` an `if json=$(cmd)` that fails would abort before we can
+  # fall back, so capture the status separately.
+  local json rc=0
+  json=$(api_get "${GITEE_API}/repos/${REPO}/git/trees/master?recursive=1") || rc=$?
+  if [[ $rc -eq 0 && -n "$json" ]]; then
+    # truncated=1 means Gitee cut the listing; fall back to a loud warning
+    if printf '%s' "$json" | grep -q '"truncated":true'; then
+      warn "Repository tree was truncated by the API — skill list may be incomplete."
+    fi
+    printf '%s' "$json" | python3 -c '
 import json, sys
 data = json.load(sys.stdin)
 for item in data.get("tree", []):
     if item.get("type") == "blob":
         print(item["path"])
 ' | PARSER_ROOT="skills" parse_skill_paths
+    return 0
+  fi
+
+  # API refused (commonly 403 for anonymous callers) — use the archive instead.
+  # skill_index always runs inside $(...), so it cannot hand the zip path back
+  # to the caller; prepare_archive_fallback() prepares it in the main shell.
+  local arc_rc=0
+  fetch_archive || arc_rc=$?
+  if [[ $arc_rc -eq 0 && -s "${ARCHIVE_ZIP:-}" ]]; then
+    info "Gitee API unavailable — falling back to the repository archive." >&2
+    # index_from_archive already emits "cat<US>group<US>skill" (it classifies
+    # paths internally), so it must NOT be piped into parse_skill_paths again.
+    index_from_archive "$ARCHIVE_ZIP"
+    return 0
+  fi
+  return 1
+}
+
+# Pre-download the archive into the *caller's* shell when the API is unusable,
+# so the download phase extracts members locally instead of calling an API that
+# just answered 403. Must be invoked outside $(...).
+prepare_archive_fallback() {
+  [[ -n "$OFFLINE_DIR" ]] && return 0
+  [[ -n "${ARCHIVE_ZIP:-}" && -s "$ARCHIVE_ZIP" ]] && return 0
+  api_get "${GITEE_API}/repos/${REPO}/git/trees/master?recursive=1" >/dev/null 2>&1 \
+    && return 0
+  if fetch_archive; then
+    info "Using the repository archive (bypasses Gitee API quota)."
+  fi
+  return 0
 }
 
 # ============================================================================
@@ -252,8 +347,25 @@ download_file() {
     return 0
   fi
 
-  curl -fsSL --retry 3 --retry-delay 1 \
-    "${RAW_BASE}/${remote_path}" -o "$local_path" 2>/dev/null || {
+  # Archive mode: pull the single member out of the already-downloaded zip
+  # instead of hitting raw for every file (avoids 429s on large skills).
+  if [[ -n "${ARCHIVE_ZIP:-}" && -s "$ARCHIVE_ZIP" ]]; then
+    python3 - "$ARCHIVE_ZIP" "$remote_path" "$local_path" <<'PY' 2>/dev/null && return 0
+import sys, zipfile
+archive, member_path, dest = sys.argv[1:4]
+with zipfile.ZipFile(archive) as zf:
+    prefix = zf.namelist()[0].split("/", 1)[0] + "/"
+    with zf.open(prefix + member_path) as src, open(dest, "wb") as dst:
+        dst.write(src.read())
+PY
+    warn "Failed to extract: ${remote_path}"
+    return 1
+  fi
+
+  # CDN first (no redirect, no API quota), then the /raw/ endpoint as fallback.
+  curl -fsSL --retry 3 --retry-delay 1 "${RAW_CDN}/${remote_path}" -o "$local_path" 2>/dev/null \
+    || curl -fsSL --retry 3 --retry-delay 1 "${RAW_BASE}/${remote_path}" -o "$local_path" 2>/dev/null \
+    || {
     warn "Failed to download: ${remote_path}"
     return 1
   }
@@ -335,6 +447,36 @@ download_skill() {
     total_files=$(find "$staging" -type f | wc -l)
     local failed_files=0
     place_skill "$staging" "$skill_name" "$category" "$target_base" "$total_files" "$failed_files" "$skill_id"
+    return $?
+  fi
+
+  # ---- Archive mode: unpack the whole skill dir in one shot -----------------
+  if [[ -n "${ARCHIVE_ZIP:-}" && -s "$ARCHIVE_ZIP" ]]; then
+    local extracted
+    extracted=$(python3 - "$ARCHIVE_ZIP" "$skill_path" "$staging" <<'PY'
+import os, sys, zipfile
+archive, skill_path, dest = sys.argv[1:4]
+count = 0
+with zipfile.ZipFile(archive) as zf:
+    prefix = zf.namelist()[0].split("/", 1)[0] + "/" + skill_path + "/"
+    for name in zf.namelist():
+        if not name.startswith(prefix) or name.endswith("/"):
+            continue
+        rel = name[len(prefix):]
+        target = os.path.join(dest, rel)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with zf.open(name) as src, open(target, "wb") as out:
+            out.write(src.read())
+        count += 1
+print(count)
+PY
+) || extracted=0
+    if [[ "${extracted:-0}" -eq 0 ]]; then
+      warn "Not found in repository archive: ${skill_path}"
+      echo -e "  ${RED}✗${NC} ${category}/${skill_id} (missing)"
+      return 1
+    fi
+    place_skill "$staging" "$skill_name" "$category" "$target_base" "$extracted" "0" "$skill_id"
     return $?
   fi
 
@@ -871,11 +1013,24 @@ do_install() {
   local failed=0
   local total=0
 
+  # If the API is blocked for this caller, grab the archive once now — inside
+  # this shell, so the download phase can actually see ARCHIVE_ZIP.
+  prepare_archive_fallback
+
   # Case 1: specific skills
   if [[ ${#SKILL_FILTER[@]} -gt 0 ]]; then
     # Resolve all skills once (1 request per category, not per skill)
     local all_skills
-    all_skills=$(skill_index 2>/dev/null) || all_skills=''
+    if ! all_skills=$(skill_index 2>/dev/null); then
+      error "Failed to list skills from ${REPO}."
+      error "Gitee refused the API request and the repository archive could not be fetched."
+      error "Retry later, or supply a token:  GITEE_TOKEN=xxx bash install.sh ..."
+      exit 1
+    fi
+    if [[ -z "$all_skills" ]]; then
+      error "Skill index is empty — refusing to guess. Please report this."
+      exit 1
+    fi
 
     for skill_name in "${SKILL_FILTER[@]}"; do
       local found=false
@@ -918,7 +1073,10 @@ do_install() {
   # Case 2: specific category
   elif [[ -n "$CATEGORY_FILTER" ]]; then
     local rows
-    rows=$(skill_index 2>/dev/null) || rows=''
+    if ! rows=$(skill_index 2>/dev/null); then
+      error "Failed to list skills from ${REPO} (API refused and archive unavailable)."
+      exit 1
+    fi
     rows=$(printf '%s\n' "$rows" | awk -v c="$CATEGORY_FILTER" -F'\x1f' '$1==c')
     if [[ -z "$rows" ]]; then
       error "Category not found (or empty): ${CATEGORY_FILTER}"
@@ -974,6 +1132,9 @@ do_install() {
 # Main
 # ============================================================================
 main() {
+  # The archive (archive-fallback mode) is one temp file for the whole run
+  trap '[[ -n "${ARCHIVE_ZIP:-}" ]] && rm -f "$ARCHIVE_ZIP"' EXIT
+
   parse_args "$@"
 
   # --help
