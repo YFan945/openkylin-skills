@@ -1,0 +1,26 @@
+{
+  "name": "openkylin-shot-guard",
+  "version": "1.0.0",
+  "description": "openKylin / UKUI 截图守卫：拦截黑屏、不落盘、重复图、窄条四类失败",
+  "entry": "scripts/shot_guard.py",
+  "commands": {
+    "check": "诊断本机能否自动截图，并给出确定性结论",
+    "snap": "截图并校验，失败自动降级换后端",
+    "wait": "等待手动截图落盘并自动收录校验",
+    "verify": "校验已有图片，不修改文件"
+  },
+  "thresholds": {
+    "min_colors": 3,
+    "min_height": 120,
+    "min_width": 200,
+    "max_aspect": 12.0,
+    "min_bytes": 1024,
+    "multi_screen_ratio": 2.2
+  },
+  "backends": ["grim", "scrot"],
+  "dependencies": [],
+  "python_requires": ">=3.8",
+  "stdlib_only": true,
+  "platform": ["openKylin", "UKUI", "银河麒麟"],
+  "session": ["Wayland", "X11"]
+}

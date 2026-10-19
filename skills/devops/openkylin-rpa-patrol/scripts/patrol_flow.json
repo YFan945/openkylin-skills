@@ -1,0 +1,49 @@
+{
+  "_comment": "openKylin 服务栈巡检 —— 原生 RPA 流程定义。由 scripts/run_patrol.sh 加载并交给官方执行器执行。",
+  "_param_rule": "ParamType 只有 python/var/p_var/g_var/str/other/element 七种（没有 int）。str=加引号当字符串；python=原样当代码插入，枚举和整数必须用它。",
+  "_pitfall": "Network.http_request 的 request_type 是普通 Enum，RequestType.GET == \"get\" 为 False，必须用 python 类型传 RequestType.GET。",
+  "project_id": "openkylin-rpa-patrol",
+  "name": "openKylin 服务栈巡检",
+  "steps": [
+    {
+      "id": "step-010",
+      "key": "Network.http_request",
+      "title": "探测 astron-rpa 健康检查接口",
+      "note": "返回 900001 unauthorized 即官方认可的『部署正确』标志",
+      "inputList": [
+        {"key": "url", "value": [{"type": "str", "value": "http://127.0.0.1:32742/api/rpa-auth/user/login-check"}]},
+        {"key": "request_type", "value": [{"type": "python", "value": "__import__('astronverse.network.network', fromlist=['RequestType']).RequestType.GET"}]},
+        {"key": "time_out", "value": [{"type": "python", "value": "10"}]},
+        {"key": "save_type", "value": [{"type": "python", "value": "__import__('astronverse.network.network', fromlist=['SaveType']).SaveType.NO"}]},
+        {"key": "save_path", "value": [{"type": "str", "value": ""}]},
+        {"key": "save_name", "value": [{"type": "str", "value": ""}]}
+      ],
+      "outputList": []
+    },
+    {
+      "id": "step-020",
+      "key": "Network.http_request",
+      "title": "探测 Astron Agent 控制台",
+      "note": "HTTP 200 说明控制台可达",
+      "inputList": [
+        {"key": "url", "value": [{"type": "str", "value": "http://127.0.0.1"}]},
+        {"key": "request_type", "value": [{"type": "python", "value": "__import__('astronverse.network.network', fromlist=['RequestType']).RequestType.GET"}]},
+        {"key": "time_out", "value": [{"type": "python", "value": "10"}]},
+        {"key": "save_type", "value": [{"type": "python", "value": "__import__('astronverse.network.network', fromlist=['SaveType']).SaveType.NO"}]},
+        {"key": "save_path", "value": [{"type": "str", "value": ""}]},
+        {"key": "save_name", "value": [{"type": "str", "value": ""}]}
+      ],
+      "outputList": []
+    },
+    {
+      "id": "step-030",
+      "key": "DataConvertProcess.other_to_str",
+      "title": "巡检结论转文本",
+      "note": "统一成字符串便于写入报告",
+      "inputList": [
+        {"key": "input_data", "value": [{"type": "str", "value": "openKylin 服务栈巡检完成：astron-rpa 与 Astron Agent 均已探测"}]}
+      ],
+      "outputList": []
+    }
+  ]
+}
