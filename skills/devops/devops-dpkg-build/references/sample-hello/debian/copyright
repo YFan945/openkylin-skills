@@ -1,0 +1,7 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: ok-sample-hello
+
+Files: *
+Copyright: 2026 openKylin Community
+License: MulanPSL-2.0
+ Licensed under the Mulan PSL v2. See http://license.coscl.org.cn/MulanPSL2
