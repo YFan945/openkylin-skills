@@ -1,0 +1,42 @@
+{
+  "name": "linux-apt",
+  "display_name": "apt 包管理",
+  "description": "openKylin / Debian 系 apt 软件包搜索、查看、安装、卸载、升级、清理与健康巡检，变更前先模拟并要求确认",
+  "version": "1.0.0",
+  "author": "openKylin Community",
+  "license": "MulanPSL-2.0",
+  "tags": ["linux", "apt", "包管理", "安装", "升级", "autoremove", "巡检", "openKylin"],
+  "entry": "scripts/main.py",
+  "requires": {
+    "os": "openKylin 2.0+（或 Debian / Ubuntu 等 apt 系发行版）",
+    "commands": ["python3", "apt-get", "apt-cache", "apt", "dpkg", "dpkg-query", "apt-mark"],
+    "root": "只读命令不需要；update/install/remove/upgrade/autoremove/clean 需要 root 或 sudo"
+  },
+  "settings": {
+    "history_file": "~/.local/state/openkylin-skills/linux-apt/history.jsonl",
+    "search_limit": 30,
+    "disk_paths": ["/", "/var", "/boot", "/tmp"],
+    "disk_warn_free_percent": 15,
+    "disk_crit_free_percent": 5,
+    "disk_warn_free_mb": 2048,
+    "disk_crit_free_mb": 500,
+    "boot_crit_free_mb": 100,
+    "index_stale_days": 7,
+    "apt_cache_warn_mb": 1024,
+    "upgradable_warn_count": 50,
+    "protected_packages": [
+      "apt", "dpkg", "libc6", "systemd", "systemd-sysv", "sudo", "bash", "login", "passwd",
+      "base-files", "openkylin-*", "ukui-session-manager", "ukui-desktop-environment",
+      "network-manager", "linux-image-generic*", "grub-*", "shim-signed"
+    ],
+    "command_timeout_sec": 3600
+  },
+  "exit_codes": {
+    "0": "正常 / 巡检健康",
+    "1": "操作失败 / 巡检有警告",
+    "2": "巡检发现严重问题",
+    "3": "参数或环境错误",
+    "4": "需要用户确认（非交互且未加 --yes），未执行",
+    "5": "安全策略拒绝（计划删除受保护关键包）"
+  }
+}

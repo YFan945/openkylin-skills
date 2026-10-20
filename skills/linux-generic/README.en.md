@@ -16,7 +16,7 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 ### Package Management
 | Skill | Description | Status |
 |----------|----------|------|
-| `linux-apt` | apt package query, install, and upgrade | ⏳ Planned |
+| `linux-apt` | apt package query, install, upgrade, cleanup and health check (simulate + confirm before changes) | ✅ Completed |
 | `linux-dnf` | dnf/yum package management | ⏳ Planned |
 
 ### Service Management
