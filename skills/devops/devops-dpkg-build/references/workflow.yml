@@ -1,0 +1,239 @@
+flowMeta:
+  name: openKylin 本机技能执行工作流
+  description: 开始 → 智能体（DeepSeek + linux-apt/devops-dpkg-build 技能 + 本机执行工具）→ 结束；脚本在
+    openKylin 本机真实执行。
+  avatarIcon: https://oss-beijing-m8.openstorage.cn/SparkBotProd/icon/common/emojiitem_00_10@2x.png
+  avatarColor: '#FFEAD5'
+  category: 13
+  dslVersion: v1
+dependencyManifest:
+- type: plugin
+  nodeId: agent::ebb439be-92aa-4fcf-b482-1c068735719c
+  sourceId: tool@aa1353723821000
+  name: okskill_linux_apt
+  operationId: okskill_linux_apt-8xT14WM1
+  version: V1.0
+  contractHash: 137b70e725d6766a0398170bdf34d243c118403eb95271e2497ae16b2087d550
+  stableKey: 08e13f6873c79b1116f6914cec2a9b8abdecf35e07fae2077d3d45eee3135cbf
+- type: plugin
+  nodeId: agent::ebb439be-92aa-4fcf-b482-1c068735719c
+  sourceId: tool@aa13537be421000
+  name: okskill_dpkg_build
+  operationId: okskill_dpkg_build-b8SlQYS1
+  version: V1.0
+  contractHash: 0fd17c00d6ca0ece1bbef8e63b17cfbd34d019b9c5732f5c2886496c7af1eeae
+  stableKey: 08c87b57617c036535037d663ce28fc69f07e2a21cf93b73a655994ea6d48144
+flowData:
+  nodes:
+  - id: node-start::d61b0f71-87ee-475e-93ba-f1607f0ce783
+    dragging: false
+    selected: false
+    width: 658
+    height: 256
+    position:
+      x: -25.109019607843152
+      y: 521.7086666666667
+    positionAbsolute:
+      x: -25.109019607843152
+      y: 521.7086666666667
+    type: 开始节点
+    data:
+      allowInputReference: false
+      allowOutputReference: true
+      label: 开始
+      status: ''
+      nodeMeta:
+        aliasName: 开始节点
+        nodeType: 基础节点
+      inputs: [
+        ]
+      outputs:
+      - id: 0918514b-72a8-4646-8dd9-ff4a8fc26d44
+        name: AGENT_USER_INPUT
+        schema:
+          type: string
+          default: 用户本轮对话输入内容
+        required: true
+        deleteDisabled: true
+      nodeParam: {
+        }
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/start-node-icon.png
+      description: 工作流的开启节点，用于定义流程调用所需的业务变量信息。
+      updatable: false
+  - id: agent::ebb439be-92aa-4fcf-b482-1c068735719c
+    position:
+      x: 500
+      y: 200
+    type: 智能体节点
+    data:
+      allowInputReference: true
+      allowOutputReference: true
+      label: openKylin 智能体
+      labelEdit: false
+      references: [
+        ]
+      nodeMeta:
+        aliasName: 智能体节点
+        nodeType: Agent节点
+      inputs:
+      - id: a67b3d35-0aff-4bd3-bf67-2b5b461823da
+        name: input
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: 0918514b-72a8-4646-8dd9-ff4a8fc26d44
+              nodeId: node-start::d61b0f71-87ee-475e-93ba-f1607f0ce783
+              name: AGENT_USER_INPUT
+      outputs:
+      - id: 341692e9-3590-45df-810c-8c5d755632aa
+        name: REASONING_CONTENT
+        nameErrMsg: ''
+        schema:
+          type: string
+          default: 模型思考过程
+        customParameterType: deepseekr1
+      - id: 38e25207-44d0-4cc7-95d9-ccf59b84e13e
+        name: output
+        nameErrMsg: ''
+        schema:
+          type: string
+          default: ''
+      nodeParam:
+        appId: ''
+        uid: ''
+        enableChatHistoryV2:
+          isEnabled: false
+          rounds: 1
+        modelConfig:
+          agentStrategy: 1
+          domain: deepseek-chat
+          api: https://api.deepseek.com/v1/chat/completions
+        llmId: 593066024
+        serviceId: deepseek-chat
+        modelId: 1
+        domain: deepseek-chat
+        url: https://api.deepseek.com/v1/chat/completions
+        source: deepseek
+        instruction:
+          reasoning: 你是 openKylin 本机运维助手。用户的打包相关请求（deb、dpkg-buildpackage、打包预检/预演/构建）必须调用工具
+            okskill_dpkg_build；apt 软件包查询、健康巡检、模拟安装等请求必须调用工具 okskill_linux_apt。工具会在
+            openKylin 本机执行技能脚本并返回真实输出。必须先调用工具，再基于工具返回的 output 字段用中文总结：执行主机、执行命令、退出码、关键检查项（ok/warn/error）与建议。禁止编造任何未出现在工具输出中的结果；涉及安装/卸载/升级只能用
+            simulate 模拟。
+          answer: ''
+          query: '{{input}}'
+        plugin:
+          tools:
+          - tool_id: tool@aa1353723821000
+            version: V1.0
+          - tool_id: tool@aa13537be421000
+            version: V1.0
+          toolsList:
+          - toolId: tool@aa1353723821000
+            name: okskill_linux_apt
+            type: tool
+            icon: ''
+            tag: ''
+          - toolId: tool@aa13537be421000
+            name: okskill_dpkg_build
+            type: tool
+            icon: ''
+            tag: ''
+          - toolId: 15
+            name: linux-apt
+            type: skill
+            icon: ''
+            tag: ''
+          - toolId: 4
+            name: devops-dpkg-build
+            type: skill
+            icon: ''
+            tag: ''
+          mcpServerIds: [
+            ]
+          mcpServerUrls: [
+            ]
+          workflowIds: [
+            ]
+          knowledge: [
+            ]
+          skills:
+          - skillId: 15
+            name: linux-apt
+            description: 在 openKylin（及 Debian/Ubuntu 等 apt 系统）上安全地搜索、查看、安装、卸载、升级软件包，清理无用依赖与缓存，列出可升级/安全更新，并做
+              apt 健康巡检（刷新索引、可升级数、依赖损坏、磁盘空间预警）。所有变更先模拟、展示计划、经用户确认后才执行。当用户提到装软件、安装 xxx、卸载
+              xxx、搜一下有没有 xxx 包、apt、升级系统、有哪些更新、清理无用包、apt autoremove、系统更新检查、软件源报错、磁盘快满了等意图时使用。
+          - skillId: 4
+            name: devops-dpkg-build
+            description: 在 openKylin 上用 dpkg-buildpackage 对 Debian 源码包做打包预检、dry-run
+              预演、正式编译，自动保存日志、汇总产物并归类失败原因。当用户提到打 deb 包、dpkg-buildpackage、编译打包、构建 deb、debian
+              目录检查、打包失败排查、本地编译验证、上传 OKBS 前自测、给项目生成 debian 模板等意图时使用。
+        maxLoopCount: 10
+      icon: https://oss-beijing-m8.openstorage.cn/SparkBotProd/icon/common/agent.png
+      description: 依据任务需求，通过选择合适的工具列表，实现大 模型的智能调度
+      updatable: false
+  - id: node-end::cda617af-551e-462e-b3b8-3bb9a041bf88
+    dragging: false
+    selected: true
+    width: 408
+    height: 617
+    position:
+      x: 1100
+      y: 200
+    positionAbsolute:
+      x: 886.8833333333332
+      y: 343.91588235294114
+    type: 结束节点
+    data:
+      allowInputReference: true
+      allowOutputReference: false
+      label: 结束
+      references: [
+        ]
+      status: ''
+      nodeMeta:
+        aliasName: 结束节点
+        nodeType: 基础节点
+      inputs:
+      - id: 8706c282-96e6-4ed8-8ffb-f50e51ed925e
+        name: output
+        nameErrMsg: ''
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: 38e25207-44d0-4cc7-95d9-ccf59b84e13e
+              nodeId: agent::ebb439be-92aa-4fcf-b482-1c068735719c
+              name: output
+            contentErrMsg: ''
+      outputs: [
+        ]
+      nodeParam:
+        template: '{{output}}'
+        streamOutput: true
+        outputMode: 1
+        templateErrMsg: ''
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/end-node-icon.png
+      description: 工作流的结束节点，用于输出工作流运行后的最终结果。
+      updatable: false
+  edges:
+  - source: node-start::d61b0f71-87ee-475e-93ba-f1607f0ce783
+    target: agent::ebb439be-92aa-4fcf-b482-1c068735719c
+    type: customEdge
+    id: reactflow__edge-node-start::d61b0f71-87ee-475e-93ba-f1607f0ce783-agent::ebb439be-92aa-4fcf-b482-1c068735719c
+    markerEnd:
+      color: '#275EFF'
+      type: arrow
+    data:
+      edgeType: curve
+  - source: agent::ebb439be-92aa-4fcf-b482-1c068735719c
+    target: node-end::cda617af-551e-462e-b3b8-3bb9a041bf88
+    type: customEdge
+    id: reactflow__edge-agent::ebb439be-92aa-4fcf-b482-1c068735719c-node-end::cda617af-551e-462e-b3b8-3bb9a041bf88
+    markerEnd:
+      color: '#275EFF'
+      type: arrow
+    data:
+      edgeType: curve

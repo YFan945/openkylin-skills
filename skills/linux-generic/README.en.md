@@ -16,7 +16,7 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 ### Package Management
 | Skill | Description | Status |
 |----------|----------|------|
-| `linux-apt` | apt package query, install, and upgrade | ⏳ Planned |
+| `linux-apt` | apt package query, install, upgrade, cleanup and health check (simulate + confirm before changes) | ✅ Completed |
 | `linux-dnf` | dnf/yum package management | ⏳ Planned |
 
 ### Service Management
@@ -61,6 +61,11 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 |----------|----------|------|
 | `linux-browser-control` | Browser automation control (screenshots, reading, JS execution) | ✅ Completed |
 
+### Desktop Graphics
+| Skill | Description | Status |
+|----------|----------|------|
+| `openkylin-shot-guard` | Screenshot guard: blocks black frames, missing files, duplicate frames and thin strips (Wayland dual-screen aware) | ✅ Completed |
+
 ### Desktop Session & Unattended RPA
 | Skill | Description | Status |
 |----------|----------|------|
@@ -84,8 +89,9 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 | Hardware Control | 1 |
 | Logs and Monitoring | 3 |
 | Browser and Web | 1 |
+| Desktop Graphics | 1 |
 | Desktop Session & Unattended RPA | 4 |
-| **Total** | **23** |
+| **Total** | **24** |
 
 ---
 
