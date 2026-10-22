@@ -28,9 +28,9 @@ Skills related to AI/LLM integration, Prompt engineering, and Agent architecture
 ### RAG Knowledge Base
 | Skill | Description | Status |
 |----------|----------|------|
-| `ai-rag-build` | RAG system construction | ⏳ To be developed |
-| `ai-rag-optimize` | RAG retrieval optimization | ⏳ To be developed |
-| `ai-vector-db` | Vector database usage | ⏳ To be developed |
+| `ai-rag-build` | Dual-persona local RAG builder: one-sentence ingest, native 768-dim vectors + BM25 hybrid recall + knowledge graph | ✅ Completed |
+| `ai-rag-optimize` | RAG retrieval diagnosis and optimization: pinpoint the failing stage, deliver an actionable plan | ✅ Completed |
+| `ai-vector-db` | Vector database selection and management: sizing advice, HNSW tuning, index refresh, performance diagnosis | ✅ Completed |
 
 ### API Integration
 | Skill | Description | Status |
@@ -60,6 +60,7 @@ Skills related to AI/LLM integration, Prompt engineering, and Agent architecture
 | Skill | Description | Status |
 |----------|----------|------|
 | `ai-reader` | AI book summaries and knowledge graph generation | ✅ Completed |
+| `ai-memocap` | Memocap human-like memory system: hybrid recall, storage, forgetting, capsules and visualization | ✅ Completed |
 
 ---
 
@@ -73,8 +74,8 @@ Skills related to AI/LLM integration, Prompt engineering, and Agent architecture
 | API Integration | 3 |
 | Model Management | 2 |
 | Creative Generation | 7 |
-| Knowledge Management | 1 |
-| **Total** | **22** |
+| Knowledge Management | 2 |
+| **Total** | **23** |
 
 ---
 
