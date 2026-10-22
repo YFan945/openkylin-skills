@@ -90,6 +90,10 @@ openkylin-skills/
 |----------|----------|------|
 | `linux-browser-control` | 浏览器自动化控制（截图、读取、JS 执行） | ✅ 已完成 |
 | `linux-blaze-fan` | EC 风扇调速（炽风）——探接口、定方案、指数曲线控温 | ✅ 已完成 |
+| `linux-capture-injection-probe` | Linux 截图/注入通道探测（Wayland/X11、grim/wtype/ydotool） | ✅ 已完成 |
+| `linux-session-health-check` | 无人值守桌面会话健康门禁（活性/锁屏判定、失活恢复） | ✅ 已完成 |
+| `linux-ui-visual-verify` | 桌面操作后视觉回读验证（截图取证、断言、证据留痕） | ✅ 已完成 |
+| `astron-rpa-linux-runbook` | AstronRPA 在 openKylin/Linux 的部署与原子能力分级手册 | ✅ 已完成 |
 | `openkylin-shot-guard` | 截图守卫：拦截黑屏/不落盘/重复图/窄条四类失败（Wayland 双屏适配） | ✅ 已完成 |
 | `linux-apt` | apt 包查询、安装、升级、清理与健康巡检 | ✅ 已完成 |
 

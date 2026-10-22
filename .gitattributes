@@ -1,0 +1,22 @@
+# 文本文件统一 UTF-8 + LF，防 Windows 编辑器把 UTF-8 误判为 GBK 后按带 BOM 保存
+*.md        text eol=lf working-tree-encoding=UTF-8
+*.py        text eol=lf working-tree-encoding=UTF-8
+*.json      text eol=lf working-tree-encoding=UTF-8
+*.txt       text eol=lf working-tree-encoding=UTF-8
+*.sh        text eol=lf working-tree-encoding=UTF-8
+*.yml       text eol=lf working-tree-encoding=UTF-8
+*.yaml      text eol=lf working-tree-encoding=UTF-8
+*.html      text eol=lf working-tree-encoding=UTF-8
+*.css       text eol=lf working-tree-encoding=UTF-8
+*.js        text eol=lf working-tree-encoding=UTF-8
+*.toml      text eol=lf working-tree-encoding=UTF-8
+
+# 二进制与产物不做行尾/编码转换
+LICENSE           text eol=lf working-tree-encoding=UTF-8
+.gitattributes    text eol=lf working-tree-encoding=UTF-8
+*.png       binary
+*.jpg       binary
+*.mp4       binary
+*.db        binary
+*.onnx      binary
+*.part      binary

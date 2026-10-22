@@ -1,0 +1,25 @@
+{
+  "name": "astron-rpa-linux-runbook",
+  "display_name": "AstronRPA openKylin/Linux 落地手册",
+  "version": "1.0.0",
+  "license": "MulanPSL-2.0",
+  "category": "linux-generic",
+  "tags": ["astron", "astronrpa", "openkylin", "wlcom", "wayland", "deployment", "runbook", "script-module"],
+  "openkylin": {
+    "compatible_versions": ["2.0", "3.0"],
+    "architectures": ["x86_64", "arm64", "loong64", "riscv64"],
+    "verified_on": ["2026-09-28 openKylin 3.0(huanghe) x86_64 只读真机验证（通道/门禁/回读脚本）；engine 端到端未验（真机未部署 AstronRPA），详见 references/real-machine-verification.md", "openKylin 2.0 与 arm64/loong64/riscv64 待回归"]
+  },
+  "upstream_references": {
+    "astron_agent": "https://github.com/iflytek/astron-agent",
+    "astron_rpa": "https://github.com/iflytek/astron-rpa",
+    "skillhub": "https://gitee.com/i-flytek-op/skillhub",
+    "evidence_date": "2026-09-28"
+  },
+  "entrypoints": {
+    "docs": ["SKILL.md", "references/linux-deployment.md", "references/atom-capability-matrix.md"]
+  },
+  "default_policy": {
+    "read_only": true
+  }
+}

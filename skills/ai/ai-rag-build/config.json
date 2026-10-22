@@ -1,0 +1,66 @@
+{
+  "name": "ai-rag-build",
+  "version": "0.1.0",
+  "license": "MulanPSL-2.0",
+  "category": "ai",
+  "tags": ["rag", "knowledge-base", "embedding", "bm25", "openkylin"],
+  "openkylin": {
+    "compatible_versions": ["2.0", "3.0"],
+    "architectures": ["x86_64", "arm64"]
+  },
+  "runtime": {
+    "language": "python3",
+    "third_party_dependencies": [],
+    "system_bins_required": ["python3"]
+  },
+  "presets": {
+    "chunk_size": 512,
+    "chunk_overlap": 64,
+    "max_chars_per_chunk": 800,
+    "retrieval_top_k": 5,
+    "fusion": "rrf",
+    "rrf_k": 60,
+    "bm25_weight": 0.4,
+    "vector_weight": 0.6,
+    "min_hit_score": 0.02
+  },
+  "intake": {
+    "personas": ["ordinary", "advanced"],
+    "persona_keywords": {
+      "advanced": ["embedding","chunk","vector","bm25","rerank","reranker","rrf","hnsw","ivf","overlap","top-k","ragas","hallucination","temperature","agentic","knowledge graph","cross-encoder"]
+    },
+    "guidance_depth": {"ordinary": "full", "advanced": "terse"}
+  },
+  "engines": {
+    "embedding": {
+      "preferred": "openkylin-aisdk",
+      "fallback": "lightweight",
+      "lightweight": {
+        "method": "char-ngram hashing + BM25",
+        "dimension": 256
+      },
+      "local-onnx": {
+        "model_dir": "",
+        "hint": "可选：python3 fetch_model.py 下载 bge-small-zh-v1.5 ONNX 后，把 model_dir 指向 models/ 即启用真语义向量(512维)"
+      }
+    },
+    "generation": {
+      "preferred": ["openkylin-aisdk", "openkylin-gateway"],
+      "fallback": "extractive",
+      "extractive": {
+        "method": "extractive answer from hit chunks with citations"
+      }
+    },
+    "vector_store": {
+      "method": "sqlite3 local persistence"
+    },
+    "knowledge_graph": {
+      "enabled": true
+    }
+  },
+  "output": {
+    "report_dir": "reports",
+    "report_name": "rag-builder-{ts}.md",
+    "db_path": "rag_index.db"
+  }
+}
