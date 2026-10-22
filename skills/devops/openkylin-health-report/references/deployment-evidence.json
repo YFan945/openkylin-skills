@@ -1,0 +1,208 @@
+[
+  {
+    "service": "astron-agent-core-link",
+    "image": "ghcr.io/iflytek/astron-agent/core-link:latest",
+    "image_id": "sha256:892bb4baa38778d59d7a0c6ef9a682987da756082bdce05a24490d34d0f95539",
+    "digests": [
+      "ghcr.io/iflytek/astron-agent/core-link@sha256:acb52b842aca5eae5ac58b73ccdc6bc37757000338b5754ad1f3a4867498614e"
+    ],
+    "status": "running",
+    "health": "not_configured"
+  },
+  {
+    "service": "astron-agent-core-agent",
+    "image": "ghcr.io/iflytek/astron-agent/core-agent:latest",
+    "image_id": "sha256:09ceadcb1b88161baf69f16a6a1096858fb211a86d7efdef9ce1dd46beff3ef3",
+    "digests": [
+      "ghcr.io/iflytek/astron-agent/core-agent@sha256:0624aabb3634654ab3b2498a6fa49adaa54da4977a519b929c6c4883c8d8a0a3"
+    ],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "astron-agent-core-workflow",
+    "image": "ghcr.io/iflytek/astron-agent/core-workflow:latest",
+    "image_id": "sha256:8329f38aa74f27dddacbd6cb5ccacc94113957c9729ed38c5175f3cbb88955fd",
+    "digests": [
+      "ghcr.io/iflytek/astron-agent/core-workflow@sha256:a0411b25f04ce7cebfbb080fa50ce317a94feb3f8370dbda4b327f2f5c13d9ea"
+    ],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "astron-agent-nginx",
+    "image": "nginx:1.25-alpine",
+    "image_id": "sha256:501d84f5d06487ff81e506134dc922ed4fd2080d5521eb5b6ee4054fa17d15c4",
+    "digests": [],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "astron-agent-console-hub",
+    "image": "ghcr.io/iflytek/astron-agent/console-hub:latest",
+    "image_id": "sha256:62d310f470fd8f751d189867296c8e3e5503c3a32264502a899c8c439f109eee",
+    "digests": [
+      "ghcr.io/iflytek/astron-agent/console-hub@sha256:a08497fde863cf6cd90bc7305d3714161bf7e581c88b80fdc43b8a3d0c1c2b51"
+    ],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "astron-agent-core-aitools",
+    "image": "ghcr.io/iflytek/astron-agent/core-aitools:latest",
+    "image_id": "sha256:b0e75a6a295dae2ebb9b507ad15e0d1ea25236f5e263624bf7ea1d55aa0b3e8a",
+    "digests": [
+      "ghcr.io/iflytek/astron-agent/core-aitools@sha256:5df1a927fb0518840e2aa573682e3cb02a4385ed6587e505014fecd4bc681b61"
+    ],
+    "status": "running",
+    "health": "not_configured"
+  },
+  {
+    "service": "astron-agent-core-rpa",
+    "image": "ghcr.io/iflytek/astron-agent/core-rpa:latest",
+    "image_id": "sha256:bd3c159796f03ecdc509495eb55ec85fab595b9390841a0faeb80664b4557c23",
+    "digests": [
+      "ghcr.io/iflytek/astron-agent/core-rpa@sha256:131702ff30e679ae0cd6850be2d01b548c2d2e9b103b7acb1fad05e40f35de2c"
+    ],
+    "status": "running",
+    "health": "not_configured"
+  },
+  {
+    "service": "astron-agent-core-tenant",
+    "image": "ghcr.io/iflytek/astron-agent/core-tenant:latest",
+    "image_id": "sha256:d58be45b1d0c350b0d6637beff93c9d313f353aab6a28aa72f1e7b37d93529fc",
+    "digests": [
+      "ghcr.io/iflytek/astron-agent/core-tenant@sha256:9fc0e24f414c411659848d2a9edc27e0f31143c40920308eaf6f9ddddc417fcc"
+    ],
+    "status": "running",
+    "health": "not_configured"
+  },
+  {
+    "service": "astron-agent-core-database",
+    "image": "ghcr.io/iflytek/astron-agent/core-database:latest",
+    "image_id": "sha256:ad8bb3ba4b61cf49e625ebf2bce91ca68fcba90363db65ce58ae9f6c6583b061",
+    "digests": [
+      "ghcr.io/iflytek/astron-agent/core-database@sha256:e749da2de31d84e505f4f80b66365421dd72fe09caafd78fa8f183e01e2838e5"
+    ],
+    "status": "running",
+    "health": "not_configured"
+  },
+  {
+    "service": "astron-agent-core-knowledge",
+    "image": "ghcr.io/iflytek/astron-agent/core-knowledge:latest",
+    "image_id": "sha256:c75a68e5e5e8d48b76bc7cdbcb3083361563d051acce26d2054da918777d6dce",
+    "digests": [
+      "ghcr.io/iflytek/astron-agent/core-knowledge@sha256:416bca1334a5d7735b5b15804e1f691ec851611f9f1b04743364404384dcb30b"
+    ],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "astron-agent-casdoor",
+    "image": "casbin/casdoor:v2.67.0",
+    "image_id": "sha256:658a58821cbde424221a7daea60b74a084306b9cac3fce7bc2b46cd79fb5d3e8",
+    "digests": [],
+    "status": "running",
+    "health": "not_configured"
+  },
+  {
+    "service": "astron-agent-minio",
+    "image": "local/minio:RELEASE.2025-07-23T15-54-02Z",
+    "image_id": "sha256:695dfd21a4ff2e8297959cf3941a9342f03a41e8b568592ff2078883f94bd5ee",
+    "digests": [],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "astron-agent-console-frontend",
+    "image": "ghcr.io/iflytek/astron-agent/console-frontend:latest",
+    "image_id": "sha256:eb2f141930df329cbd415f6a2e355815ab11452d2bcf014902a5b8d8bc3c13f0",
+    "digests": [
+      "ghcr.io/iflytek/astron-agent/console-frontend@sha256:460542dde8570133bdb63b3ce851abbcfc2442202c1d5d416a8c7c17980ff403"
+    ],
+    "status": "running",
+    "health": "not_configured"
+  },
+  {
+    "service": "astron-agent-postgres",
+    "image": "postgres:14",
+    "image_id": "sha256:e8316dc7ad10433764d3ca090f24602f17b288428e899ef7072d2001de8970fc",
+    "digests": [],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "astron-agent-casdoor-mysql",
+    "image": "mysql:8.4.6",
+    "image_id": "sha256:c7fa03bf950b7fca40d7e1cae1ed638fadbc63b679ff74f1efb7d626e4c042ea",
+    "digests": [],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "astron-agent-mysql",
+    "image": "mysql:8.4.6",
+    "image_id": "sha256:c7fa03bf950b7fca40d7e1cae1ed638fadbc63b679ff74f1efb7d626e4c042ea",
+    "digests": [],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "astron-agent-redis",
+    "image": "redis:7",
+    "image_id": "sha256:64035c2c9726d90bea2a217d43da49d7a3f13dde8647c1f409059e02e0e61287",
+    "digests": [],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "skillhub-web-1",
+    "image": "ghcr.io/iflytek/skillhub-web:latest",
+    "image_id": "sha256:0eed33106c0a2094a30e9c66f6219d808ce3b43dc9027f348bcd034c455c4ed2",
+    "digests": [
+      "ghcr.io/iflytek/skillhub-web@sha256:71f21c9bc72b5b19fb7a60f6ff78b03eb28ef2799c334f856d78159406ca3002"
+    ],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "skillhub-server-1",
+    "image": "ghcr.io/iflytek/skillhub-server:latest",
+    "image_id": "sha256:b8c4e6c85383dd4a2ceadfb7b04f9545221718900ba9cfeab03179982f065b6f",
+    "digests": [
+      "ghcr.io/iflytek/skillhub-server@sha256:ebb4f9c62421cd499ae1aa8927e79247c78e7a99ae4dc58007092b69661ea264"
+    ],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "skillhub-skill-scanner-1",
+    "image": "ghcr.io/iflytek/skillhub-scanner:latest",
+    "image_id": "sha256:525f301933c6a0caf211003ab0b9d26f9e8ac069d5cdefc5825b49a6f34acdb3",
+    "digests": [
+      "ghcr.io/iflytek/skillhub-scanner@sha256:71640443585820f4356e0d66b0bee3125676a4b02f19c16c12498640403bcf9a"
+    ],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "skillhub-redis-1",
+    "image": "crpi-ptu2rqimrigtq0qx.cn-hangzhou.personal.cr.aliyuncs.com/skill_hub/redis:7-alpine",
+    "image_id": "sha256:aa189b5a1954929c393585e6dc5717a75b18f75a931df8bdcc00a3d3bd546be6",
+    "digests": [
+      "crpi-ptu2rqimrigtq0qx.cn-hangzhou.personal.cr.aliyuncs.com/skill_hub/redis@sha256:8b81dd37ff027bec4e516d41acfbe9fe2460070dc6d4a4570a2ac5b9d59df065"
+    ],
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "service": "skillhub-postgres-1",
+    "image": "crpi-ptu2rqimrigtq0qx.cn-hangzhou.personal.cr.aliyuncs.com/skill_hub/postgres:16-alpine",
+    "image_id": "sha256:108b27c919e6e7bc124350fb265deea9adac58e118eade428c6d1ad44b90debe",
+    "digests": [
+      "crpi-ptu2rqimrigtq0qx.cn-hangzhou.personal.cr.aliyuncs.com/skill_hub/postgres@sha256:20edbde7749f822887a1a022ad526fde0a47d6b2be9a8364433605cf65099416"
+    ],
+    "status": "running",
+    "health": "healthy"
+  }
+]
