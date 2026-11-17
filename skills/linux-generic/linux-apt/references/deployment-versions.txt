@@ -1,0 +1,19 @@
+arch: x86_64
+os: openKylin 3.0 (huanghe)
+Astron Agent images (running):
+  console-frontend: ghcr.io/iflytek/astron-agent/console-frontend:latest
+  console-hub: ghcr.io/iflytek/astron-agent/console-hub:latest
+  core-agent: ghcr.io/iflytek/astron-agent/core-agent:latest
+  core-workflow: ghcr.io/iflytek/astron-agent/core-workflow:latest
+  core-link: ghcr.io/iflytek/astron-agent/core-link:latest
+  core-rpa: ghcr.io/iflytek/astron-agent/core-rpa:latest
+  (other cores also :latest)
+SkillHub images:
+  skillhub-server:latest (Aliyun personal registry)
+  skillhub-web:latest
+  skillhub-scanner:latest
+SkillHub published:
+  global/linux-apt 1.0.1 PUBLISHED (and prior 20261015.125513)
+  global/devops-dpkg-build 1.0.1 PUBLISHED (and prior 20261015.125512)
+Workflow: id=202034 flowId=7516515008250482688 name=openKylin 本机技能执行工作流
+Bridges: okskill-linux-apt-bridge :18766 , okskill-devops-dpkg-build-bridge :18767 (from SkillHub-installed 1.0.1)

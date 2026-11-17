@@ -1,0 +1,13 @@
+{
+  "name": "cangjie-skill",
+  "display_name": "仓颉 Skill — 知识蒸馏",
+  "version": "1.0.0",
+  "upstream": "https://github.com/kangarooking/cangjie-skill",
+  "website": "https://cangjie-skill.pages.dev/",
+  "license": "MIT",
+  "category": "ai",
+  "tags": ["知识蒸馏", "book-to-skill", "方法论提取", "RIA-TV++"],
+  "input_formats": ["txt", "md", "pdf", "epub", "srt", "字幕文件", "转写稿"],
+  "output": "结构化 Skill 工具包（多 SKILL.md）+ 精华长文 DIGEST.md",
+  "stars": 5300
+}

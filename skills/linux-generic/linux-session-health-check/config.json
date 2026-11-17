@@ -1,0 +1,40 @@
+{
+  "name": "linux-session-health-check",
+  "display_name": "Linux 无人值守会话健康门禁",
+  "version": "1.0.0",
+  "license": "MulanPSL-2.0",
+  "category": "linux-generic",
+  "tags": ["wayland", "wlcom", "logind", "lock-screen", "unattended", "rpa", "astron"],
+  "openkylin": {
+    "compatible_versions": ["2.0", "3.0"],
+    "architectures": ["x86_64", "arm64", "loong64", "riscv64"],
+    "verified_on": ["2026-09-28 openKylin 3.0(huanghe) x86_64 UKUI Wayland/kylin-wlcom 只读真机验证（会话枚举、grim 抓帧、NEEDS_VISUAL 门禁、SSH 接入）", "openKylin 2.0 与 arm64/loong64/riscv64 待真机回归"]
+  },
+  "runtime": {
+    "language": "python3",
+    "third_party_dependencies": [],
+    "system_bins_required": ["loginctl", "python3"],
+    "system_bins_optional": {
+      "capture_wayland": ["grim"],
+      "capture_x11": ["xwd", "convert"],
+      "cross_user": ["runuser"]
+    }
+  },
+  "entrypoints": {
+    "cli": "python3 scripts/session_guard.py --json",
+    "rpa_script_module": "scripts/session_guard.py :: main(recover=False, lock_mode='agent')"
+  },
+  "exit_codes": {
+    "0": "HEALTHY",
+    "1": "LOCKED",
+    "2": "INACTIVE",
+    "3": "RECOVERED",
+    "4": "UNKNOWN or NEEDS_VISUAL"
+  },
+  "default_policy": {
+    "read_only": true,
+    "recover_requires_flag": true,
+    "unlock_requires_flag": true,
+    "lock_mode": "agent"
+  }
+}

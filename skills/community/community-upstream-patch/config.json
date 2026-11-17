@@ -1,0 +1,14 @@
+{
+  "name": "community-upstream-patch",
+  "display_name": "源码包同步上游",
+  "description": "指导 openKylin 开发者同步上游开源项目源码包的管理流程",
+  "version": "1.0.0",
+  "author": "openKylin Community",
+  "tags": ["upstream", "源码包", "同步", "git", "debian", "打包"],
+  "branch_types": {
+    "upstream": "上游源码分支（不含 debian 目录）",
+    "native": "开发分支（含 debian 目录）",
+    "quilt": "打包分支（patch 形式保存修改）",
+    "patch-queue": "临时分支（CI 构建使用）"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-09-29T20:24:26.106416+00:00",
+  "system": {
+    "name": "openKylin 3.0",
+    "version": "3.0",
+    "architecture": "x86_64",
+    "kernel": "7.0.0-2-generic"
+  },
+  "execution": {
+    "mode": "AstronRPA CustomBdb + atomicMg",
+    "native_rpa_verified": true
+  },
+  "checks": [
+    {
+      "id": "disk",
+      "title": "根分区空间",
+      "status": "ok",
+      "evidence": "已用 40.5%，可用 28.4 GiB",
+      "advice": "使用磁盘分析器定位大文件；删除前确认用途。"
+    },
+    {
+      "id": "memory",
+      "title": "可用内存",
+      "status": "ok",
+      "evidence": "可用比例 28.7%",
+      "advice": "查看资源监视器，确认高内存进程后再处理。"
+    },
+    {
+      "id": "services",
+      "title": "失败的系统服务",
+      "status": "warning",
+      "evidence": "2 个失败单元",
+      "advice": "运行 systemctl --failed 查看详情；不要直接重启未知服务。"
+    },
+    {
+      "id": "updates",
+      "title": "软件更新缓存",
+      "status": "warning",
+      "evidence": "缓存可升级项 147；缓存年龄 0.4 天",
+      "advice": "此检查不联网刷新软件源。缓存过旧时先在软件更新工具中刷新，再重新巡检。"
+    },
+    {
+      "id": "journal",
+      "title": "本次启动错误日志",
+      "status": "warning",
+      "evidence": "可见错误条目 50（最多读取 200 条）；未发现权限限制提示",
+      "advice": "本报告不导出日志正文。使用 journalctl -b -p err 在本机查看原因。"
+    },
+    {
+      "id": "docker",
+      "title": "容器部署工具",
+      "status": "ok",
+      "evidence": "docker 可用",
+      "advice": "工具存在不代表 Astron Agent / Skillhub 已完成部署。"
+    },
+    {
+      "id": "python",
+      "title": "Python 运行环境",
+      "status": "ok",
+      "evidence": "python3 可用",
+      "advice": "工具存在不代表 Astron Agent / Skillhub 已完成部署。"
+    }
+  ]
+}

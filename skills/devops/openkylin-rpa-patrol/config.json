@@ -1,0 +1,29 @@
+{
+  "skill": "openkylin-rpa-patrol",
+  "version": "1.0.0",
+  "license": "MulanPSL-2.0",
+  "engine": "iflytek astron-rpa native executor (astronverse-executor)",
+  "target_distros": ["openkylin-3.0", "kylin", "other-linux"],
+  "targets": [
+    {
+      "id": "astron-rpa-health",
+      "name": "astron-rpa 健康检查",
+      "url": "http://127.0.0.1:32742/api/rpa-auth/user/login-check",
+      "expect": "900001",
+      "note": "官方规定返回 900001 unauthorized 即为部署正确"
+    },
+    {
+      "id": "astron-agent-console",
+      "name": "Astron Agent 控制台",
+      "url": "http://127.0.0.1",
+      "expect": "200"
+    }
+  ],
+  "runtime": {
+    "venv_python": "~/rpa-executor-venv/bin/python",
+    "gateway_port": 13159,
+    "executor_port": 13158,
+    "no_x11": true,
+    "note": "执行器只装纯逻辑组件(network/dataprocess/script/report)，未引入 pyautogui"
+  }
+}

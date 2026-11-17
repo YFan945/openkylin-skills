@@ -1,0 +1,33 @@
+{
+  "name": "linux-ui-visual-verify",
+  "display_name": "Linux 桌面操作视觉回读验证",
+  "version": "1.0.0",
+  "license": "MulanPSL-2.0",
+  "category": "linux-generic",
+  "tags": ["verification", "visual-assertion", "screenshot", "evidence", "unattended", "astron", "opencv"],
+  "openkylin": {
+    "compatible_versions": ["2.0", "3.0"],
+    "architectures": ["x86_64", "arm64", "loong64", "riscv64"],
+    "verified_on": ["2026-09-28 openKylin 3.0(huanghe) x86_64 UKUI Wayland/kylin-wlcom 只读真机验证（grim 截图 capture/prepare/record/report 全链路）", "openKylin 2.0 与 arm64/loong64/riscv64 待真机回归"]
+  },
+  "runtime": {
+    "language": "python3",
+    "third_party_dependencies": [],
+    "system_bins_optional": {
+      "capture_wayland": ["grim"],
+      "capture_x11": ["xwd", "convert"]
+    }
+  },
+  "entrypoints": {
+    "capture": "python3 scripts/visual_verify.py capture --case <name> [--region X,Y,W,H]",
+    "prepare": "python3 scripts/visual_verify.py prepare --case <name> --question <q>",
+    "record": "python3 scripts/visual_verify.py record --case <name> --verdict yes|no|uncertain",
+    "report": "python3 scripts/visual_verify.py report",
+    "rpa_script_module": "scripts/visual_verify.py :: main(action, case, ...)"
+  },
+  "exit_codes": {
+    "0": "success / all assertions pass",
+    "1": "report contains at least one no",
+    "4": "parameter or environment error"
+  }
+}

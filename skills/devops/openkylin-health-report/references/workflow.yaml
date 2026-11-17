@@ -1,0 +1,144 @@
+flowMeta:
+  name: 麒麟巡检
+  description: 检查 openKylin 系统状态，使用原生 RPA 生成本地报告。
+  avatarIcon: icon/common/emojiitem_00_10@2x.png
+  avatarColor: '#FFEAD5'
+  category: 13
+  dslVersion: v1
+dependencyManifest:
+- type: plugin
+  nodeId: plugin::2600984a-f2fc-4d52-97a1-b22ce50e3043
+  sourceId: tool@a8ce296e8c21000
+  name: openkylin_health_report
+  operationId: openkylin_health_report-ItY4hc3t
+  version: V1.0
+  contractHash: 4cf1eda5d24895d74aa86cb81e927d78df32c53f907c819900db2c52a08335a8
+  stableKey: 1601449996cb626e3a17108fe89550bef47c641329246709d6461f30d089330c
+flowData:
+  nodes:
+  - id: node-start::85220567-d90d-4a3d-bb7d-221eb945ab63
+    position:
+      x: 0
+      y: 200
+    type: custom
+    data:
+      allowInputReference: false
+      allowOutputReference: true
+      label: 开始
+      nodeMeta:
+        nodeType: 基础节点
+        aliasName: 开始节点
+      inputs: [
+        ]
+      outputs:
+      - id: 0211382e-5432-481c-a3af-d774707aa68d
+        name: AGENT_USER_INPUT
+        schema:
+          type: string
+          default: 用户本轮对话输入内容
+        required: true
+        deleteDisabled: true
+      nodeParam: {
+        }
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/start-node-icon.png
+      description: 工作流的开启节点，用于定义流程调用所需的业务变量信息。
+  - id: plugin::2600984a-f2fc-4d52-97a1-b22ce50e3043
+    position:
+      x: 450
+      y: 200
+    type: custom
+    data:
+      allowInputReference: true
+      allowOutputReference: true
+      label: 生成巡检报告
+      references: [
+        ]
+      nodeMeta:
+        nodeType: 工具
+        aliasName: 工具
+      inputs: [
+        ]
+      outputs:
+      - id: 904c6fb1-afba-45d2-baf1-dd953b97f1f1
+        name: summary
+        schema:
+          type: string
+      - id: d586a315-5dfb-4d84-8496-4d6cf524a1b8
+        name: artifact_id
+        schema:
+          type: string
+      nodeParam:
+        pluginId: tool@a8ce296e8c21000
+        operationId: openkylin_health_report-ItY4hc3t
+        toolDescription: 通过 AstronRPA 原生执行器只读检查 openKylin，生成本地巡检报告。
+        version: V1.0
+        appId: ''
+        uid: ''
+        businessInput: [
+          ]
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/tool-icon.png
+  - id: node-end::a670878e-78cf-497d-ac95-e8dc84876a88
+    position:
+      x: 900
+      y: 200
+    type: custom
+    data:
+      allowInputReference: true
+      allowOutputReference: false
+      label: 结束
+      references: [
+        ]
+      nodeMeta:
+        nodeType: 基础节点
+        aliasName: 结束节点
+      inputs:
+      - id: edd4a0e5-4fff-4e92-8683-a06f54b8e48c
+        name: summary
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: 904c6fb1-afba-45d2-baf1-dd953b97f1f1
+              nodeId: plugin::2600984a-f2fc-4d52-97a1-b22ce50e3043
+              name: summary
+      - id: 8e53b380-50e2-43ad-a473-8b9618d2b60c
+        name: artifact_id
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: d586a315-5dfb-4d84-8496-4d6cf524a1b8
+              nodeId: plugin::2600984a-f2fc-4d52-97a1-b22ce50e3043
+              name: artifact_id
+      outputs: [
+        ]
+      nodeParam:
+        outputMode: 1
+        template: |-
+          {{summary}}
+          报告编号：{{artifact_id}}
+          请在本机报告目录中打开 report.html。
+        streamOutput: false
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/end-node-icon.png
+      description: 工作流的结束节点，用于输出工作流运行后的最终结果。
+  edges:
+  - source: node-start::85220567-d90d-4a3d-bb7d-221eb945ab63
+    target: plugin::2600984a-f2fc-4d52-97a1-b22ce50e3043
+    type: customEdge
+    id: 1181af0b-61ce-4d11-8ad6-60d70f160e49
+    markerEnd:
+      type: arrow
+      color: '#1677ff'
+    data:
+      edgeType: curve
+  - source: plugin::2600984a-f2fc-4d52-97a1-b22ce50e3043
+    target: node-end::a670878e-78cf-497d-ac95-e8dc84876a88
+    type: customEdge
+    id: cd3829b5-810c-4eb1-ba5f-deac82a51c8f
+    markerEnd:
+      type: arrow
+      color: '#1677ff'
+    data:
+      edgeType: curve

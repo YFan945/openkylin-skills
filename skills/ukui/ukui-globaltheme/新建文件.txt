@@ -1,0 +1,33 @@
+我是ukui-globaltheme的skills
+我主要是用来新增系统UKUI主题的配置
+在当前目录的references/globaltheme目录下现在有HeYin Light-Seeking两个文件夹，这两个是系统自带的和印主题和寻光主题的配置文件。新增的主题也需要放在这个目录下。
+默认的是寻光（Light-Seeking）主题，以它为例，对里面的文件分别进行描述：
+preview.png、v11-preview.png都是一张1640*1080的图片，是当前主题的桌面的一个默认壁纸预览图，它两可以是一样的，当这个主题壁纸更新，这两个图片也要更新，保持跟壁纸一样；
+xcedu-preview.png一张1920*1080的是教育版本的图片，也是教育版本系统上该主题的示意图；
+kdefault-light.css是寻光浅色主题DesinToken的配置文件，kfashion-light.css是和印浅色主题的DesinToken配置文件，配置文件里字段的基本信息我放在这个skill的DesinToken.md文件里面了；这个DT配置文件必须是以k开头的，浅色主题以-light.css结束，深色主题以-dark.css结束，中间则是以theme.conf里[qt]下的widgetThemeName字段对应的名字组合而成的文件名；生成主题可以深色主题跟浅色主题的dt配置文件也就是css一样，也可以根据风格来设计不一样的css；生成的css文件里的DT字段必须不能少于Light-Seeking里kdefault-light.css的字段；css里的字段的key格式需要保持跟kdefault-light.css或者kfashion-light.css一样，包括大小写和顺序；后面value的格式需要保持一致,可以是var(**)引用到其他变量，也可以类似rgba(0, 0, 0, 1)表示颜色，或者是类似linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.1) 100%), rgba(114, 46, 209, 1)表示渐变，以这个字段为例分解一下：180deg表示上下渐变，目前只支持0deg或者180deg；最后rgba(114, 46, 209, 1)是基色，与第一个rgba（255, 255, 255, 0.1）叠加成为渐变色开始颜色，与第二个rgba(0, 0, 0, 0.1)叠加变成渐变结束颜色；还有类似6px这种数值的也要保持格式一致，值可以变化，类似0px 4px 20px 0px rgba(0, 0, 0, 0.2)格式的也是需要保持格式一致，只能变值，同理400 12px "noto sans cjk sc"也是只能变值;强调所有key要跟kdefault-light.css的保持一致，包括大小写；所有value的格式要保持kdefault-light.css或者kfashion-light.css一致，每个key对应的value的格式要保持跟这两个css一致一定要格式一致,描边的那些变量如果是表示颜色的，value就只要颜色
+theme.yaml是每个主题都一样的一个配置文件
+theme.conf是代表该主题的一些信息：
+generic字段里如Name[zh_CN]字段对应的就是中文显示的该主题名字，以此类推Name[**]表示对应语言的显示的主题名字；
+color-schemes里面 defaultLightDarkMode代表默认的是用浅色主题（light）还是默认深色主题（dark）  supportLightDarkMode是否支持深浅主题
+effect这里面是特效相关的字段
+gtk gtk应用的配置  accent是gtk的高亮色 darkThemeName深色主题名字   lightThemeName浅色主题名字  themeName默认主题名字
+qt  qt应用的配置  accentRole高亮色  darkThemeName深色主题名字  lightThemeName浅色主题名字  widgetThemeName默认主题名字
+wallpaper  wallPaperPath这个是配置的桌面背景图片路径
+xdg  cursorThemeName这个是光标主题 iconThemeName图标主题
+
+
+globaltheme目录下globaltheme.conf是作为一个全局配置的文件，也就是说多所有主题都生效的配置。这里面主要是目前系统配置的高亮色，及对应语言的翻译。[theme-color]里面表示的是高亮色，新增高亮色可以在这个字段后面按照目前的格式依次新增，目前已有kbrand1-kbrand9了  这个可以新增kbrand10、kbrand11...,只能增不能减，且值的格式要跟目前的kbrand1-9的格式保持一致，window-radius里面表示的是圆角的配置，目前只支持bigRadius、mediumRadius、noRadius这三个字段，但是他们后面对应的值可以变化，以bigRadius="12,8"为例，这是表示大圆角，窗口圆角是12，窗口控件的圆角是8，这里面的值是可以调整的。transparency表示系统的透明度，transparency="0.35,1"表示透明度可以从0.35到1；值也是可以变化的。后面这些就是各种语言下这些内容对应的翻译了。
+
+
+生成的新主题的整个文件夹需要拷贝到/usr/share/config/globaltheme目录下，类似寻光(Light-Seeking)、和印（HeYin），如果更新globaltheme.conf也需要拷贝到/usr/share/config/globaltheme目录下，另外生成的新主题的qml文件跟css文件需要将文件拷贝到/usr/share/config/themeconfig/token里面，寻光(Light-Seeking)、和印（HeYin）的css、qml这些文件都在这个目录下已经有了。一定要特别注意到的是不允许对寻光(Light-Seeking)、和印（HeYin）主题的配置进行修改。
+
+
+
+以下是关于光标主题的内容：如果用户在新增主题的时候愿意等待创建一套光标主题那就要注意：
+是以现有光标主题（dark-sense或者blue-crystal）为模板生成新的？还是从0开始创造一套全新的？
+新生成的光标主题文件放在当前目录下的references/cursor里面；dark-sense和blue-crystal是默认有的光标主题，如果愿意可以用于生成新光标主题进行参考；
+不管是参考模板生成的还是从0开始生成的新的光标主题文件目录也references/cursor下面，光标主题文件夹内又包含一个cursor文件夹，用于放光标文件，里面的光标文件的名字需要保持跟dark-sense和blue-crystal的光标文件名字一模一样，个数也要一样；如果是从0开始生成的光标文件，常规的都需要有5个尺寸（96px、64px、48px、32px、24px），这个尺寸个数需要与默认的光标主题里的光标文件保持一致。
+然后还要有一个index.theme的文件，里面内容格式跟dark-sense和blue-crystal保持一致，要有[Icon Theme]段，然后Name表示当前光标主题的名字，Comment表示对当前主题的一个简介；
+还要有cursor.theme这个文件，也与dark-sense和blue-crystal里面的格式保持一致，要有[Icon Theme]段，Inherits对应的key也是当前光标主题名字
+光标文件的要求  内部填充的与边框要有明显的颜色区别，能分得清光标的形状大小，颜色相近会导致看不清
+

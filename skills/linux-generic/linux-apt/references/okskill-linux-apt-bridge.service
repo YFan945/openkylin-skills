@@ -1,0 +1,15 @@
+[Unit]
+Description=linux-apt Astron bridge (openKylin local executor)
+After=network-online.target
+
+[Service]
+Type=simple
+User=maoxuan
+EnvironmentFile=/etc/okskills/linux-apt.env
+ExecStart=/usr/bin/python3 /opt/okskills/linux-apt/scripts/astron_bridge.py
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=no
+
+[Install]
+WantedBy=multi-user.target
