@@ -96,6 +96,7 @@ openkylin-skills/
 | `astron-rpa-linux-runbook` | AstronRPA 在 openKylin/Linux 的部署与原子能力分级手册 | ✅ 已完成 |
 | `openkylin-shot-guard` | 截图守卫：拦截黑屏/不落盘/重复图/窄条四类失败（Wayland 双屏适配） | ✅ 已完成 |
 | `linux-apt` | apt 包查询、安装、升级、清理与健康巡检 | ✅ 已完成 |
+| [linux-disk-usage](skills/linux-generic/linux-disk-usage/SKILL.md) | 只读查询磁盘容量和 inode，定位高占用目录与文件 | ✅ 已完成 |
 
 ### 开发运维技能
 详见 [DevOps 技能集](skills/devops/README.md)

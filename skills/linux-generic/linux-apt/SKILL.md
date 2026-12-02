@@ -119,7 +119,7 @@ python3 $SKILL_DIR/scripts/main.py health --report ~/apt-health-$(date +%Y%m%d).
 
 - 无强制依赖，可独立使用。
 - `devops-dpkg-build`：打包时调用本技能安装 dpkg-dev、debhelper 与缺失构建依赖。
-- `linux-disk-usage`（规划中）：磁盘告警时可进一步分析大文件。
+- `linux-disk-usage`：磁盘告警时可进一步查询容量和 inode，定位大目录与文件。
 
 ## 输出产物
 
