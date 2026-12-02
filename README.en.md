@@ -86,6 +86,7 @@ See [Domain Skill Set](skills/domain/README.en.md) for details
 | `linux-blaze-fan` | EC fan speed control (炽风) — probe interfaces, decide the approach, exponential-curve temperature control | ✅ Completed |
 | `linux-apt` | apt package query, install, upgrade, cleanup and health check | ✅ Completed |
 | [linux-disk-usage](skills/linux-generic/linux-disk-usage/SKILL.en.md) | Read-only disk capacity and inode checks, with directory and file rankings | ✅ Completed |
+| [linux-log-analysis](skills/linux-generic/linux-log-analysis/SKILL.en.md) | Read-only system, kernel, and login log analysis | ✅ Completed |
 
 ### DevOps Skills
 See [DevOps skill set](skills/devops/README.md)
