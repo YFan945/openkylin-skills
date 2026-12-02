@@ -52,7 +52,7 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 ### Logs and Monitoring
 | Skill | Description | Status |
 |----------|----------|------|
-| `linux-log-analysis` | journal/log viewing and analysis | ⏳ Planned |
+| [linux-log-analysis](linux-log-analysis/SKILL.en.md) | Read-only analysis of systemd journal, syslog, and login events | ✅ Completed |
 | `linux-process` | Process inspection and killing | ⏳ Planned |
 | `linux-cron` | crontab scheduled tasks | ⏳ Planned |
 

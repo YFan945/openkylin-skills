@@ -52,7 +52,7 @@
 ### 日志与监控
 | 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| `linux-log-analysis` | journal/log 查看分析 | ⏳ 待开发 |
+| [linux-log-analysis](linux-log-analysis/SKILL.md) | 只读分析 systemd journal、syslog 和登录事件 | ✅ 已完成 |
 | `linux-process` | 进程查看、杀进程 | ⏳ 待开发 |
 | `linux-cron` | crontab 定时任务 | ⏳ 待开发 |
 
