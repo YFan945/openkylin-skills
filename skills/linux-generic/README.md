@@ -34,7 +34,7 @@
 ### 磁盘与存储
 | 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| `linux-disk-usage` | 磁盘使用查看 | ⏳ 待开发 |
+| [linux-disk-usage](linux-disk-usage/SKILL.md) | 只读查询磁盘容量和 inode，定位高占用目录与文件 | ✅ 已完成 |
 | `linux-mount` | 分区挂载管理 | ⏳ 待开发 |
 | `linux-lvm` | LVM 逻辑卷管理 | ⏳ 待开发 |
 

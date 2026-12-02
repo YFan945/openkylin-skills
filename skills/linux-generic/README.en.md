@@ -34,7 +34,7 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 ### Disk and Storage
 | Skill | Description | Status |
 |----------|----------|------|
-| `linux-disk-usage` | Disk usage inspection | ⏳ Planned |
+| [linux-disk-usage](linux-disk-usage/SKILL.en.md) | Read-only disk capacity and inode checks, with directory and file rankings | ✅ Completed |
 | `linux-mount` | Partition mount management | ⏳ Planned |
 | `linux-lvm` | LVM logical volume management | ⏳ Planned |
 
