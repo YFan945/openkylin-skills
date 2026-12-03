@@ -54,6 +54,7 @@
 |----------|----------|------|
 | [linux-log-analysis](linux-log-analysis/SKILL.md) | 只读分析 systemd journal、syslog 和登录事件 | ✅ 已完成 |
 | `linux-process` | 进程查看、杀进程 | ⏳ 待开发 |
+| [linux-process-sampling](linux-process-sampling/SKILL.md) | 进程树内存与活动采样、线程等待和资源组限流核验 | ✅ 已完成 |
 | `linux-cron` | crontab 定时任务 | ⏳ 待开发 |
 
 ### 浏览器与网页
@@ -87,11 +88,11 @@
 | 磁盘与存储 | 3 |
 | 网络 | 2 |
 | 硬件控制 | 1 |
-| 日志与监控 | 3 |
+| 日志与监控 | 4 |
 | 浏览器与网页 | 1 |
 | 桌面图形 | 1 |
 | 桌面会话与无人值守 RPA | 4 |
-| **总计** | **24** |
+| **总计** | **25** |
 
 ---
 

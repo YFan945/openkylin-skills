@@ -98,6 +98,7 @@ openkylin-skills/
 | `linux-apt` | apt 包查询、安装、升级、清理与健康巡检 | ✅ 已完成 |
 | [linux-disk-usage](skills/linux-generic/linux-disk-usage/SKILL.md) | 只读查询磁盘容量和 inode，定位高占用目录与文件 | ✅ 已完成 |
 | [linux-log-analysis](skills/linux-generic/linux-log-analysis/SKILL.md) | 只读分析系统、内核与登录日志 | ✅ 已完成 |
+| [linux-process-sampling](skills/linux-generic/linux-process-sampling/SKILL.md) | 进程树 PSS、启动卡顿时间线、线程等待与 cgroup 限流采样 | ✅ 已完成 |
 
 ### 开发运维技能
 详见 [DevOps 技能集](skills/devops/README.md)
