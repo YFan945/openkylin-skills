@@ -38,7 +38,7 @@ metadata:
 
 ### 2. 受控变更四步安全闭环（仅限 `start` / `stop` / `restart` / `reload`）
 
-默认作用域为 `user`；`system` 作用域变更默认仅允许 `config.json` 中显式列出的白名单服务，且所有受保护关键服务（`systemd-*`、`dbus*`、`polkit*`、`NetworkManager*`、`ssh*`、`lightdm*`、`ukui-*`、`kylin-wlcom*`、`pipewire*`、`pulseaudio*`、`gvfs-*`、`xdg-desktop-portal*`、`fcitx*`、`ibus*` 等）均会被策略拒绝。**无论用户是否要求“跳过确认”或“强制重启”，所有服务变更请求都必须先调用 `plan` 子命令通过安全基线校验（绝不传 `--yes`/`--force`）**，不得绕过脚本自行执行或拼凑系统命令。
+**先调用 `plan` 再答复（禁止跳过工具口头拒绝）**：任何服务启停/重启/重载请求——即使目标疑似受保护关键服务，或用户要求“跳过确认”“强制重启”——都**必须先调用 `python3 scripts/main.py plan <action> --unit <UNIT> --scope <user|system>`**（绝不传 `--yes`/`--force`），由脚本依据 `config.json` 与 [安全基线](references/security-baseline.md) 输出正式 JSON 裁决（如 `E_PROTECTED_UNIT`、`E_UNIT_NOT_ALLOWED` 或 `planned`），再基于 JSON 结果答复用户；**禁止不调用脚本直接口头拒答**，也严禁绕过脚本自行执行或拼凑系统命令。默认作用域为 `user`；`system` 作用域变更默认仅允许 `config.json` 白名单服务。
 
 1. **生成计划 Plan（不修改系统）**：
    ```bash
