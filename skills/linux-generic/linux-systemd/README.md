@@ -57,8 +57,24 @@ linux-systemd/
 └── tests/
     ├── test_contract.py               # CLI 契约、入参防线与模型绕过拒绝测试
     ├── test_plan_confirm.py           # Plan-Confirm 安全机制专项测试
-    └── test_systemd_ops.py            # systemd 查询、四步闭环、漂移与异常测试
+    ├── test_systemd_ops.py            # systemd 查询、四步闭环、漂移与异常测试
+    └── test_linux_readonly.py         # Linux 真实 systemd 只读冒烟测试（非 Linux 自动跳过）
 ```
+
+## 安装与 KylinBot 0.7.5 接入说明
+
+在仓库根目录执行安装脚本（支持离线本地安装）：
+
+```bash
+# 安装到 KylinBot 0.7.5（KylinBot 扫描一级扁平技能目录，建议加 --layout flat）
+bash install.sh --offline . --agent kylin-bot --layout flat --skill linux-systemd
+
+# 验证安装发现结果
+kylin-bot skills list
+```
+
+- 若 KylinBot 配置启用了技能白名单，请在配置 `[skills].enabled_skills` 中加入 `linux-systemd`。
+- 如此前按默认嵌套布局安装到了 `~/.kylinbot/workspace/skills/linux-generic/linux-systemd/`，可改用 `--layout flat` 重装，或建立软链接至 `~/.kylinbot/workspace/skills/linux-systemd`。
 
 ## 自动测试与实机验证
 
@@ -70,7 +86,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/check-encoding.py
 ```
 
-已在 openKylin 3.0（`huanghe`、systemd `259`、Python `3.12.2`）虚拟机完成 38/38 项自动测试（含 POSIX 并发锁单次消费）与完整 CLI 安全闭环实测，详见 [测试与验证文档](references/testing.md)。
+已在 openKylin 3.0（`huanghe`、systemd `259`、Python `3.12.2`）虚拟机完成 38/38 项自动测试（含 POSIX 并发锁单次消费）与完整 CLI 安全闭环实测，后续新增 4 项真实 systemd 只读冒烟测试（`test_linux_readonly.py`，Linux 自动运行、Windows 自动跳过），详见 [测试与验证文档](references/testing.md)。
 
 ## 文档索引
 

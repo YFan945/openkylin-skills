@@ -101,3 +101,38 @@
    - `2`：入参非法或检测到 `--yes`/`--force` 绕过；
    - `4`：缺少确认门禁、未确认、回执无效、计划过期或已消耗；
    - `5`：安全策略拒绝、TOCTOU 状态漂移中止或权限不足。
+
+### 最小跨技能复用示例（以 `linux-process` 受控 `SIGTERM` 为例）
+
+```python
+from pathlib import Path
+import plan_confirm as pc
+
+store = pc.PlanStore(Path("~/.local/state/openkylin-skills/linux-process").expanduser())
+audit = pc.AuditLogger(store.state_dir / "audit.jsonl")
+
+# 1) Plan 阶段：绑定进程快照（pid + start_time_ticks + uid + comm），防止 PID 复用
+plan = store.create_plan(
+    skill="linux-process",
+    action="sigterm",
+    scope="user",
+    target="pid:4242",
+    pre_snapshot={"pid": 4242, "start_ticks": 987654, "uid": 1000, "comm": "worker"},
+    risk_level="medium",
+    impact_summary="向 PID 4242 (worker) 发送 SIGTERM",
+    manual_command=["kill", "-TERM", "4242"],
+    ttl_seconds=120,
+)
+
+# 2) Execute 阶段：在排他锁内完成防重放、TTL、宿主回执验签与 TOCTOU 漂移复核
+with store.exclusive_lock():
+    saved = store.load_plan(plan["plan_id"])
+    store.check_pending_and_fresh(saved)
+    confirm = pc.verify_host_receipt(saved, host_receipt, store)
+    diffs = pc.detect_state_drift(saved["pre_snapshot"], read_proc_snapshot(4242), ("pid", "start_ticks", "uid"))
+    if diffs:
+        raise pc.PlanConfirmError("E_STATE_DRIFT", "目标进程身份已漂移", exit_code=5)
+    saved["status"] = "consumed"
+    store.update_plan(saved)
+# 3) 执行 pidfd_send_signal(SIGTERM) → 回读进程终态 → audit.append(...)
+```

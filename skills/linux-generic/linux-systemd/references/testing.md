@@ -14,7 +14,8 @@ python3 -m unittest discover -s tests -v
 | --- | --- |
 | `tests/test_contract.py` | 默认及各子命令入参校验、省略 `.service` 规范化、拒绝非 `.service` 后缀（`.socket`/`.target`）、拒绝模板服务写操作、拦截 `-` 选项注入与 `;`/`|` 命令注入、显式拒绝 `--yes`/`-y`/`--force`/`--auto-approve` 模型绕过、非 Linux 平台结构化降级（`E_UNSUPPORTED_PLATFORM`）、真实子进程 CLI 单一 JSON 输出 |
 | `tests/test_plan_confirm.py` | 计划创建与摘要一致性、计划文件篡改拦截（`E_PLAN_TAMPERED`）、TTL 过期拦截（`E_PLAN_EXPIRED`）、单次消费防重放（`E_PLAN_ALREADY_USED`）、宿主 HMAC 回执签发与验签通过、伪造签名拦截（`E_CONFIRMATION_INVALID`）、回执 nonce 重放拦截（`E_CONFIRMATION_REPLAY`）、无宿主密钥自动降级 `export_only`、TOCTOU 状态漂移检测（`InvocationID`/`MainPID`/`ActiveState`/`NeedDaemonReload`）、openKylin 受保护服务黑名单拦截（`ukui-session.service`/`kylin-wlcom.service`/`NetworkManager.service`/`systemd-journald.service`/`ssh.service`）、system 作用域白名单策略、脱敏审计日志验证（IPv4/IPv6/MAC/密钥脱敏与 ANSI 清理） |
-| `tests/test_systemd_ops.py` | `status` 正常/失败（联动 `linux-log-analysis` 提示）/not-found/masked/`NeedDaemonReload=yes`、`list` JSON 解析与旧版 `--plain` 自动回退及截断统计、`verify-host` 环境画像与门禁检测、完整 Plan → 宿主回执确认 → 防漂移复核 → 执行 → 回读核验四步闭环、执行前发生 TOCTOU 漂移自动中止、重启后 `InvocationID` 未变化或启动失败时诚实返回 `partial`、权限不足 / Polkit 拒绝（`--no-ask-password`）、用户总线不可用、超时与 256 KiB 输出上限处理、`reload` 拦截 `CanReload=no` 服务、交互式 TTY 精确短语确认与取消 |
+| `tests/test_systemd_ops.py` | `status` 正常/失败（联动 `linux-log-analysis` 提示）/not-found/masked/`NeedDaemonReload=yes`、`list` JSON 解析与旧版 `--plain` 自动回退及截断统计、`verify-host` 环境画像与门禁检测、完整 Plan → 宿主回执确认 → 防漂移复核 → 执行 → 回读核验四步闭环、执行前发生 TOCTOU 漂移自动中止、重启后 `InvocationID` 未变化或启动失败时诚实返回 `partial`、权限不足 / Polkit 拒绝（`--no-ask-password`）、用户总线不可用、超时与 256 KiB 输出上限处理、`reload` 拦截 `CanReload=no` 服务、交互式 TTY 精确短语确认与取消、Alias 规范名绕过拦截、POSIX 并发锁单次消费 |
+| `tests/test_linux_readonly.py` | Linux 真实 `systemctl` 只读冒烟测试（非 Linux 自动跳过）：真实 `verify-host`、`list --scope system --limit 5`、`status --unit systemd-journald.service`、`plan restart --unit systemd-journald.service` 拦截 |
 
 ---
 
