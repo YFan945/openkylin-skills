@@ -1,5 +1,7 @@
 # Linux Generic Skills
 
+[中文](README.md) | English
+
 Generic capabilities related to openKylin/Linux systems, helping Agents operate Linux environments better.
 
 ---
@@ -22,7 +24,7 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 ### Service Management
 | Skill | Description | Status |
 |----------|----------|------|
-| [linux-systemd](linux-systemd/SKILL.md) | Read-only systemd service inspection and Plan-Confirm controlled start/stop/restart/reload | ✅ Completed (openKylin 3.0 VM 42/42 tests + KylinBot E2E passed) |
+| [linux-systemd](linux-systemd/README.en.md) | Read-only systemd service inspection and Plan-Confirm controlled start/stop/restart/reload | ✅ Completed (openKylin 3.0 VM 42/42 tests + KylinBot E2E passed) |
 | `linux-service` | Legacy init.d service management | ⏳ Planned |
 
 ### Users and Permissions
@@ -34,14 +36,14 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 ### Disk and Storage
 | Skill | Description | Status |
 |----------|----------|------|
-| [linux-disk-usage](linux-disk-usage/SKILL.en.md) | Read-only disk capacity and inode checks, with directory and file rankings | ✅ Completed |
+| [linux-disk-usage](linux-disk-usage/README.en.md) | Read-only disk capacity and inode checks, with directory and file rankings | ✅ Completed |
 | `linux-mount` | Partition mount management | ⏳ Planned |
 | `linux-lvm` | LVM logical volume management | ⏳ Planned |
 
 ### Network
 | Skill | Description | Status |
 |----------|----------|------|
-| `linux-network-diagnosis` | Network diagnostics (IP, routes, DNS) | ⏳ Planned |
+| [linux-network-diagnosis](linux-network-diagnosis/README.en.md) | Read-only interface, address, routing, and DNS checks with optional target probing | Verified CLI on openKylin VM |
 | `linux-firewall` | iptables/ufw firewall configuration | ⏳ Planned |
 
 ### Hardware Control
@@ -52,9 +54,9 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 ### Logs and Monitoring
 | Skill | Description | Status |
 |----------|----------|------|
-| [linux-log-analysis](linux-log-analysis/SKILL.en.md) | Read-only analysis of systemd journal, syslog, and login events | ✅ Completed |
+| [linux-log-analysis](linux-log-analysis/README.en.md) | Read-only analysis of systemd journal, syslog, and login events | ✅ Completed |
 | `linux-process` | Process inspection and killing | ⏳ Planned |
-| [linux-process-sampling](linux-process-sampling/README.md) | Sample process-tree memory and activity, thread waits, and cgroup limits | ✅ Completed |
+| [linux-process-sampling](linux-process-sampling/README.en.md) | Sample process-tree memory and activity, thread waits, and cgroup limits | ✅ Completed |
 | `linux-cron` | crontab scheduled tasks | ⏳ Planned |
 
 ### Browser and Web

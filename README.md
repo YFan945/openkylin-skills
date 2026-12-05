@@ -1,5 +1,7 @@
 # openKylin Skills 仓库
 
+中文 | [English](README.en.md)
+
 用于存放 openKylin 社区相关的技能（Skill）文档和工具，供 AI Agent 自动化执行各类任务。
 
 ---

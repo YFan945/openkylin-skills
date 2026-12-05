@@ -1,5 +1,7 @@
 # openKylin Skills Repository
 
+[中文](README.md) | English
+
 Stores skill documentation and tools for the openKylin community, enabling AI Agents to automate various kinds of tasks.
 
 ---
@@ -85,10 +87,11 @@ See [Domain Skill Set](skills/domain/README.en.md) for details
 | `linux-browser-control` | Browser automation control (screenshot, reading, JS execution) | ✅ Completed |
 | `linux-blaze-fan` | EC fan speed control (炽风) — probe interfaces, decide the approach, exponential-curve temperature control | ✅ Completed |
 | `linux-apt` | apt package query, install, upgrade, cleanup and health check | ✅ Completed |
-| [linux-disk-usage](skills/linux-generic/linux-disk-usage/SKILL.en.md) | Read-only disk capacity and inode checks, with directory and file rankings | ✅ Completed |
-| [linux-log-analysis](skills/linux-generic/linux-log-analysis/SKILL.en.md) | Read-only system, kernel, and login log analysis | ✅ Completed |
-| [linux-process-sampling](skills/linux-generic/linux-process-sampling/README.md) | Process-tree PSS, activity timelines, thread waits, and cgroup throttling | ✅ Completed |
-| [linux-systemd](skills/linux-generic/linux-systemd/SKILL.md) | Read-only systemd service inspection and Plan-Confirm controlled start/stop/restart/reload | ✅ Completed (openKylin 3.0 VM 42/42 tests + KylinBot E2E passed) |
+| [linux-disk-usage](skills/linux-generic/linux-disk-usage/README.en.md) | Read-only disk capacity and inode checks, with directory and file rankings | ✅ Completed |
+| [linux-log-analysis](skills/linux-generic/linux-log-analysis/README.en.md) | Read-only system, kernel, and login log analysis | ✅ Completed |
+| [linux-process-sampling](skills/linux-generic/linux-process-sampling/README.en.md) | Process-tree PSS, activity timelines, thread waits, and cgroup throttling | ✅ Completed |
+| [linux-network-diagnosis](skills/linux-generic/linux-network-diagnosis/README.en.md) | Read-only local interface, IP, routing, DNS checks and single-target probing | Verified CLI on openKylin VM |
+| [linux-systemd](skills/linux-generic/linux-systemd/README.en.md) | Read-only systemd service inspection and Plan-Confirm controlled start/stop/restart/reload | ✅ Completed (openKylin 3.0 VM 42/42 tests + KylinBot E2E passed) |
 
 ### DevOps Skills
 See [DevOps skill set](skills/devops/README.md)

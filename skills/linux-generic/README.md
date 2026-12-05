@@ -1,5 +1,7 @@
 # Linux 通用技能集
 
+中文 | [English](README.en.md)
+
 与 openKylin/Linux 系统相关的通用能力，让 Agent 更好地操作 Linux 环境。
 
 ---

@@ -1,5 +1,7 @@
 # Linux 进程树资源采样
 
+中文 | [English](README.en.md)
+
 读取目标 Linux 实例的 procfs 和 cgroup v2，观察进程树内存、进程活动、线程等待和资源组限流。脚本仅使用 Python 3.9 及以上版本的标准库，以调用者的现有权限读取数据。
 
 ## 命令行

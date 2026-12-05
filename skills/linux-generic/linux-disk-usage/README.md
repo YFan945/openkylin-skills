@@ -1,5 +1,7 @@
 # Linux 磁盘使用分析
 
+中文 | [English](README.en.md)
+
 面向 openKylin/Linux 的文件系统容量与目录占用诊断。脚本使用 Python 3.8 及以上版本的标准库和 Linux 的 `/proc/self`，以当前账号执行，向标准输出返回 JSON。
 
 ## 调用接口

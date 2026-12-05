@@ -1,5 +1,7 @@
 # Linux 日志分析
 
+中文 | [English](README.en.md)
+
 面向 openKylin/Linux 日常故障排查。以当前账号读取 systemd journal 或 syslog 文本，聚合级别和常见事件，返回供 Agent 解读的 JSON。入口使用 Python 3.8 及以上版本，依赖标准库。实时 journal 模式需要 systemd 236 及以上版本的 `journalctl`。
 
 ## 接口

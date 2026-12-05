@@ -1,5 +1,7 @@
 # Linux systemd 服务管理 Skill（`linux-systemd`）
 
+中文 | [English](README.en.md)
+
 面向 openKylin 2.0 / 3.0 及通用 Linux 的系统级 systemd 服务管理技能，同时承载小组通用 **Plan-Confirm 安全框架** 的参考实现与安全基线。
 
 ## 核心特性
@@ -43,6 +45,7 @@ python3 scripts/main.py execute --plan-id <PLAN_ID> --receipt /path/to/receipt.j
 linux-systemd/
 ├── SKILL.md                           # 技能说明（Agent 渐进式加载入口）
 ├── README.md                          # 本文档
+├── README.en.md                       # 英文文档
 ├── config.json                        # 安全基线策略配置（受保护服务清单/白名单/TTL/超时）
 ├── scripts/
 │   ├── __init__.py
