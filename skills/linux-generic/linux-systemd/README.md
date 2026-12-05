@@ -60,7 +60,7 @@ linux-systemd/
     └── test_systemd_ops.py            # systemd 查询、四步闭环、漂移与异常测试
 ```
 
-## 自动测试与编码检查
+## 自动测试与实机验证
 
 ```bash
 # 运行全部自动测试（在技能目录）
@@ -69,6 +69,8 @@ python3 -m unittest discover -s tests -v
 # 运行仓库 UTF-8 无 BOM 编码检查（在仓库根目录）
 python3 scripts/check-encoding.py
 ```
+
+已在 openKylin 3.0（`huanghe`、systemd `259`、Python `3.12.2`）虚拟机完成 38/38 项自动测试（含 POSIX 并发锁单次消费）与完整 CLI 安全闭环实测，详见 [测试与验证文档](references/testing.md)。
 
 ## 文档索引
 
