@@ -71,6 +71,12 @@ class PlanConfirmTests(unittest.TestCase):
             ("system", "lightdm.service"),
             ("user", "ukui-session.service"),
             ("user", "kylin-wlcom.service"),
+            ("user", "pipewire.service"),
+            ("user", "pulseaudio.service"),
+            ("user", "gvfs-daemon.service"),
+            ("user", "xdg-desktop-portal.service"),
+            ("user", "fcitx5.service"),
+            ("user", "ibus-daemon.service"),
             ("system", "dbus.service"),
             ("system", "polkit.service"),
         ]
@@ -232,6 +238,40 @@ class PlanConfirmTests(unittest.TestCase):
         with self.assertRaises(pc.PlanConfirmError) as ctx2:
             self.store.record_nonce_once("b" * 32)
         self.assertEqual(ctx2.exception.code, "E_STATE_CORRUPTED")
+
+    def test_prune_stale_plans_removes_old_and_keeps_recent(self):
+        old_plan = self._create_sample_plan(ttl=60)
+        old_path = self.state_dir / "plans" / f"{old_plan['plan_id']}.json"
+        self.assertTrue(old_path.is_file())
+
+        # 两天后创建新计划时，应自动清理超过 24 小时保留期的旧计划，同时保留新计划
+        later = self.base_time + timedelta(hours=48)
+        new_plan = self.store.create_plan(
+            skill="linux-systemd",
+            action="restart",
+            scope="user",
+            target="demo.service",
+            pre_snapshot=dict(self.sample_snapshot),
+            risk_level="medium",
+            impact_summary="restart demo.service",
+            manual_command=["systemctl", "--user", "restart", "--", "demo.service"],
+            ttl_seconds=180,
+            now_fn=lambda: later,
+        )
+        new_path = self.state_dir / "plans" / f"{new_plan['plan_id']}.json"
+        self.assertFalse(old_path.exists())
+        self.assertTrue(new_path.is_file())
+
+    def test_interactive_tty_confirmation_uses_injected_now_fn(self):
+        plan = self._create_sample_plan()
+        fixed = self.base_time + timedelta(seconds=42)
+        confirmed = pc.verify_interactive_tty_confirmation(
+            plan,
+            input_fn=lambda _: "CONFIRM restart demo.service",
+            is_tty=True,
+            now_fn=lambda: fixed,
+        )
+        self.assertEqual(confirmed["approved_at"], "2026-12-05T10:00:42Z")
 
 
 if __name__ == "__main__":

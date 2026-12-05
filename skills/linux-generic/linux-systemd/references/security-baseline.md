@@ -16,7 +16,8 @@
 | **误停 openKylin 核心与桌面服务（含 Alias 绕过）** | 导致黑屏、桌面会话中断、SSH 断连、网络丢失或系统不可用 | 默认限定 `--scope user`；`system` 作用域默认拒绝非白名单服务；内置覆盖 openKylin/UKUI 与 Linux 基础服务的受保护黑名单（不可被白名单覆盖），并在读取 `systemctl show` 后对真实规范名（`Id`）及全部别名（`Names`）执行二次策略校验 | `E_PROTECTED_UNIT` / `E_UNIT_NOT_ALLOWED` (5) |
 | **静默提权 / Polkit 挂死 / 密码泄露** | 非交互 Agent 卡在密码弹窗，或引导用户把密码发进对话日志 | 绝不调用 `sudo`/`pkexec`/`su`；所有 `systemctl` 命令固定携带 `--no-ask-password` 与 `--no-pager`；零密码索取与零密码存储 | `E_PERMISSION_DENIED` (5) |
 | **挂死与大输出内存耗尽** | 异常服务阻塞或海量输出拖垮 Agent | 单步强制超时（默认 10s/15s，上限 30s），POSIX 进程组 `SIGKILL` 清理；stdout+stderr 合计硬上限 256 KiB | `E_TIMEOUT` / `E_OUTPUT_LIMIT` (1) |
-| **敏感信息泄露与终端注入** | 审计日志或错误摘要泄漏内网 IP、MAC、凭据或包含 ANSI 控制序列 | `sanitize_text` 自动剥离 ANSI/控制字符，脱敏非回环 IPv4、IPv6、MAC 及 `password/token/secret/api_key` 键值；状态目录 `0700`、计划与审计文件 `0600` | N/A（全链路生效） |
+| **策略配置损坏导致静默降级** | 管理员收紧的 `config.json` 发生语法错误或截断，若静默回退默认配置会放宽写权限 | `load_policy` 对存在但损坏/结构非法的 `config.json` 强制 fail-closed，直接拒绝执行 | `E_CONFIG_INVALID` (5) |
+| **敏感信息泄露与终端注入** | 审计日志或错误摘要泄漏内网 IP、MAC、凭据或包含 ANSI 控制序列 | `sanitize_text` 自动剥离 ANSI/控制字符，脱敏非回环 IPv4、IPv6、MAC 及 `password/token/secret/api_key` 键值；状态目录 `0700`、计划与审计文件 `0600`；双阶段审计（`execution_started` + 终态）消除崩溃空窗 | N/A（全链路生效） |
 
 ---
 
@@ -42,7 +43,7 @@
 黑名单优先级**高于**任何白名单规则，命中即以 `E_PROTECTED_UNIT`（退出码 `5`）拒绝所有写操作：
 
 1. **systemd 核心与总线**：`systemd-*`、`dbus*`、`polkit*`、`udevd*`、`user@*`、`user-runtime-dir@*`
-2. **openKylin / UKUI 桌面与显示管理**：`ukui-*`、`kylin-wlcom*`、`kylin-session*`、`kylin-display*`、`kylin-greeter*`、`peony*`、`lightdm*`、`gdm*`、`sddm*`、`display-manager.service`
+2. **openKylin / UKUI 桌面、显示与用户态基础组件**：`ukui-*`、`kylin-wlcom*`、`kylin-session*`、`kylin-display*`、`kylin-greeter*`、`peony*`、`lightdm*`、`gdm*`、`sddm*`、`display-manager.service`、`pipewire*`、`pulseaudio*`、`gvfs-*`、`xdg-desktop-portal*`、`fcitx*`、`ibus*`
 3. **网络与远程可达性**：`NetworkManager*`、`networkd-dispatcher*`、`wpa_supplicant*`、`ssh.service`、`sshd.service`、`ssh@*`、`sshd@*`、`openssh-server*`
 4. **安全、日志与存储底座**：`firewalld*`、`ufw*`、`apparmor*`、`auditd*`、`rsyslog*`、`cron.service`、`getty*`、`serial-getty*`、`multipathd*`、`lvm2-*`、`cryptsetup*`
 
@@ -51,6 +52,6 @@
 ## 4. 文件系统与审计基线
 
 - **状态目录**：默认 `~/.local/state/openkylin-skills/linux-systemd`（测试可通过 `OPENKYLIN_SKILL_STATE_DIR` 隔离），目录权限 `0700`。
-- **计划文件**：`plans/<plan_id>.json`，通过 `O_NOFOLLOW` + 原子 `os.replace` 写入，权限 `0600`。
-- **宿主密钥文件**：由 `OPENKYLIN_CONFIRM_SECRET_FILE` 指向；POSIX 下若权限允许组或其他用户读/写/执行（`mode & 0o077 != 0`），直接拒绝加载。
-- **审计日志**：`audit.jsonl`（权限 `0600`），每行一条脱敏 JSON，记录 `plan_id`、`action`、`scope`、`unit`、`outcome`、`confirmation_channel`、`pre_active_state`、`post_active_state`、`recorded_at`，绝不写入明文密码、密钥、原始用户凭据或未脱敏 IP/MAC。
+- **计划文件**：`plans/<plan_id>.json`，通过 `O_NOFOLLOW` + 原子 `os.replace` 写入，权限 `0600`；生成新计划时自动清理超过 24 小时保留期的陈旧终态/过期计划文件。
+- **宿主密钥文件**：由 `OPENKYLIN_CONFIRM_SECRET_FILE` 指向；POSIX 下若权限允许组或其他用户读/写/执行（`mode & 0o077 != 0`），直接拒绝加载。**部署前提**：宿主进程须通过独立 UID 或工具沙箱隔离密钥文件读取权限，防止同 UID 下被提示词注入的 Agent 工具直接读取密钥。
+- **审计日志**：`audit.jsonl`（权限 `0600`），每行一条脱敏 JSON，采用双阶段留痕（执行前落盘 `execution_started`，结束后落盘 `completed` / `partial_readback_mismatch` / `execution_failed` / `readback_failed`），记录 `plan_id`、`action`、`scope`、`unit`、`outcome`、`confirmation_channel`、`pre_active_state`、`post_active_state`、`recorded_at`，绝不写入明文密码、密钥、原始用户凭据或未脱敏 IP/MAC。

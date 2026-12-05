@@ -8,7 +8,7 @@
 
 ```text
 python3 scripts/main.py status --unit NAME[.service] [--scope user|system] [--timeout 1..30]
-python3 scripts/main.py list [--scope user|system] [--state all|running|failed|inactive|activating|deactivating] [--pattern GLOB] [--limit 1..200] [--timeout 1..30]
+python3 scripts/main.py list [--scope user|system] [--state all|running|failed|inactive|activating|deactivating|reloading|dead|exited] [--pattern GLOB] [--limit 1..200] [--timeout 1..30]
 python3 scripts/main.py verify-host [--scope user|system] [--timeout 1..30]
 python3 scripts/main.py plan <start|stop|restart|reload> --unit NAME[.service] [--scope user|system] [--ttl 30..600] [--reason TEXT] [--timeout 1..30]
 python3 scripts/main.py execute --plan-id HEX32 [--receipt FILE | --receipt-json JSON | --interactive] [--timeout 1..30]
@@ -69,9 +69,9 @@ python3 scripts/main.py inspect-plan --plan-id HEX32
 ### 各子命令关键 `data` 字段
 
 1. **`status`**：`scope`、`service`（含 `unit`、`description`、`load_state`、`active_state`、`sub_state`、`unit_file_state`、`main_pid`、`invocation_id`、`n_restarts`、`need_daemon_reload`、`fragment_path`、`result`、`exec_main_status`、`memory_current_bytes`、`can_reload`）、`protected_by_baseline`、`protected_rule`。
-2. **`list`**：`scope`、`state_filter`、`pattern`、`format_used`（`json` 或 `plain`）、`total_matched`、`returned_count`、`truncated`、`failed_count`、`failed_units`、`services`。
+2. **`list`**：`scope`、`state_filter`、`pattern`、`format_used`（`json` 或 `plain`）、`total_matched`、`returned_count`、`truncated`、`failed_count`、`failed_units`、`failed_units_truncated`、`services`。
 3. **`verify-host`**：`platform`、`os_release`、`systemctl_available`、`systemd_version`、`systemd_major`、`json_list_supported`、`scope`、`scope_manager_state`、`current_uid`、`is_root`、`host_confirmation_gate`、`recommended_mode`。
-4. **`plan`**：`plan`（含 `plan_id`、`plan_digest`、`snapshot_digest`、`pre_snapshot`、`risk_level`、`impact_summary`、`expires_at`、`manual_command`、`manual_command_text`、`host_confirmation_available`、`execution_mode`）、`current_service_state`、`next_step`。
+4. **`plan`**：`plan`（含 `plan_id`、`plan_digest`、`snapshot_digest`、`pre_snapshot`、`risk_level`、`impact_summary`、`expires_at`、`manual_command`、`manual_command_text`、`host_confirmation_available`、`execution_mode`）、`current_service_state`、`next_step`（若服务已处于目标状态，`diagnosis.findings` 包含 `ALREADY_IN_TARGET_STATE`）。
 5. **`execute`**：`plan_id`、`mutation`、`scope`、`unit`、`confirmation`、`drift_checked`、`pre_snapshot`、`post_service_state`、`readback_verified`、`readback_summary`、`readback_check`、`audit_recorded`、`audit_recorded_at`。
 
 ---
@@ -85,4 +85,4 @@ python3 scripts/main.py inspect-plan --plan-id HEX32
 | `2` | `E_INVALID_ARGUMENT`、`E_MODEL_BYPASS_REJECTED`、`E_ACTION_NOT_SUPPORTED` | 参数非法、拦截到 `--yes`/`--force` 绕过或服务不支持 `reload`（`CanReload=no`） |
 | `3` | `E_UNSUPPORTED_PLATFORM`、`E_TOOL_UNAVAILABLE` | 非 Linux 平台或缺少 `systemctl` |
 | `4` | `E_HOST_GATE_UNAVAILABLE`、`E_HOST_GATE_MISCONFIGURED`、`E_CONFIRMATION_REQUIRED`、`E_CONFIRMATION_INVALID`、`E_CONFIRMATION_REPLAY`、`E_PLAN_NOT_FOUND`、`E_PLAN_EXPIRED`、`E_PLAN_ALREADY_USED`、`E_PLAN_TAMPERED`、`E_STATE_CORRUPTED` | 确认门禁未就绪（降级 export_only）、计划/回执未通过校验或防重放记录损坏（fail-closed） |
-| `5` | `E_PROTECTED_UNIT`、`E_UNIT_NOT_ALLOWED`、`E_SCOPE_DENIED`、`E_UNIT_MASKED`、`E_STATE_DRIFT`、`E_PERMISSION_DENIED` | 安全策略拦截（含 Alias 规范名二次校验）、TOCTOU 状态漂移中止或权限不足（绝不静默提权） |
+| `5` | `E_PROTECTED_UNIT`、`E_UNIT_NOT_ALLOWED`、`E_SCOPE_DENIED`、`E_UNIT_MASKED`、`E_CONFIG_INVALID`、`E_STATE_DRIFT`、`E_PERMISSION_DENIED` | 安全策略拦截（含 Alias 规范名二次校验）、策略配置损坏（fail-closed）、TOCTOU 状态漂移中止或权限不足（绝不静默提权） |

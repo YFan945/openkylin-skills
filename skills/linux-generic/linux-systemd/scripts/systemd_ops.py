@@ -302,7 +302,18 @@ def _make_evidence(check_name: str, res: CommandResult, outcome: str) -> dict[st
     return ev
 
 
-def classify_systemctl_failure(res: CommandResult, scope: str) -> SystemdOpError:
+def _format_byte_limit(max_bytes: int) -> str:
+    if max_bytes >= 1024 and max_bytes % 1024 == 0:
+        return f"{max_bytes // 1024} KiB"
+    return f"{max_bytes} B"
+
+
+def classify_systemctl_failure(
+    res: CommandResult,
+    scope: str,
+    *,
+    max_bytes: int = DEFAULT_MAX_OUTPUT_BYTES,
+) -> SystemdOpError:
     """将 systemctl 失败归类为稳定错误码与可操作提示。"""
     if res.timed_out:
         return SystemdOpError(
@@ -314,7 +325,7 @@ def classify_systemctl_failure(res: CommandResult, scope: str) -> SystemdOpError
     if res.output_limited:
         return SystemdOpError(
             "E_OUTPUT_LIMIT",
-            "systemctl 输出超过安全字节上限（256 KiB），已中止并丢弃不完整数据",
+            f"systemctl 输出超过安全字节上限（{_format_byte_limit(max_bytes)}），已中止并丢弃不完整数据",
             exit_code=1,
             evidence=_make_evidence("systemctl", res, "output_limit"),
         )
@@ -437,7 +448,7 @@ def query_unit_status(
     ]
     res = runner(argv, scope=scope, timeout=timeout, max_bytes=max_bytes)
     if res.timed_out or res.output_limited or res.returncode != 0:
-        raise classify_systemctl_failure(res, scope)
+        raise classify_systemctl_failure(res, scope, max_bytes=max_bytes)
     parsed = parse_show_output(res.stdout)
     if not parsed["unit"]:
         parsed["unit"] = unit
@@ -588,16 +599,16 @@ def list_services(
         if re.search(r"unrecognized option|invalid option|output", res.stderr, re.IGNORECASE):
             evidences.append(_make_evidence("list_units_json", res, "unsupported_option_fallback"))
         else:
-            raise classify_systemctl_failure(res, scope)
+            raise classify_systemctl_failure(res, scope, max_bytes=max_bytes)
     else:
-        raise classify_systemctl_failure(res, scope)
+        raise classify_systemctl_failure(res, scope, max_bytes=max_bytes)
 
     if items is None:
         used_format = "plain"
         plain_argv = [*base, "--plain", "--no-legend", *pattern_args]
         res_plain = runner(plain_argv, scope=scope, timeout=timeout, max_bytes=max_bytes)
         if res_plain.timed_out or res_plain.output_limited or res_plain.returncode != 0:
-            raise classify_systemctl_failure(res_plain, scope)
+            raise classify_systemctl_failure(res_plain, scope, max_bytes=max_bytes)
         items = _parse_list_plain(res_plain.stdout)
         evidences.append(_make_evidence("list_units_plain", res_plain, "ok"))
 
@@ -616,6 +627,7 @@ def list_services(
         "truncated": truncated,
         "failed_count": len(failed_units),
         "failed_units": failed_units[:20],
+        "failed_units_truncated": len(failed_units) > 20,
         "services": returned,
     }
     return data, evidences
@@ -642,7 +654,7 @@ def execute_systemctl_mutation(
     ]
     res = runner(argv, scope=scope, timeout=timeout, max_bytes=max_bytes)
     if res.timed_out or res.output_limited or res.returncode != 0:
-        raise classify_systemctl_failure(res, scope)
+        raise classify_systemctl_failure(res, scope, max_bytes=max_bytes)
     return _make_evidence(f"systemctl_{action}", res, "ok")
 
 
@@ -659,11 +671,15 @@ def verify_post_condition(
     pre_pid = pre_snapshot.get("main_pid", 0)
     post_pid = post_info.get("main_pid", 0)
 
+    post_result = post_info.get("result", "")
+
     check_details = {
         "expected_action": action,
+        "service_type": post_info.get("service_type", "unknown"),
         "pre_active_state": pre_snapshot.get("active_state"),
         "post_active_state": active,
         "post_sub_state": sub,
+        "post_result": post_result,
         "pre_invocation_id": pre_inv,
         "post_invocation_id": post_inv,
         "pre_main_pid": pre_pid,
@@ -674,7 +690,7 @@ def verify_post_condition(
         post_info.get("service_type") == "oneshot"
         and not post_info.get("remain_after_exit", False)
         and active == "inactive"
-        and post_info.get("result") == "success"
+        and post_result == "success"
     )
 
     if action == "start":
@@ -691,6 +707,12 @@ def verify_post_condition(
 
     if action == "restart":
         if is_oneshot_completed:
+            if pre_inv and post_inv and pre_inv == post_inv:
+                return (
+                    False,
+                    "回读核验告警：oneshot 服务状态为 inactive/dead，但 InvocationID 未变化，无法确认是否完成了新一次执行。",
+                    check_details,
+                )
             return True, "回读核验通过：oneshot 服务已重新执行完毕（inactive/dead, Result=success）。", check_details
         if active != "active":
             return False, f"回读核验未达预期：执行 restart 后服务当前为 {active}/{sub}（非 active）。", check_details
@@ -703,8 +725,14 @@ def verify_post_condition(
         return True, f"回读核验通过：服务已重启并处于 active/{sub} 状态。", check_details
 
     if action == "reload":
-        if active == "active":
+        if active == "active" and (not post_result or post_result == "success"):
             return True, f"回读核验通过：服务配置重载后保持 active/{sub} 状态。", check_details
+        if active == "active" and post_result != "success":
+            return (
+                False,
+                f"回读核验告警：服务仍为 active/{sub}，但 Result={post_result}（非 success），重载可能未完全生效。",
+                check_details,
+            )
         return False, f"回读核验未达预期：执行 reload 后服务当前为 {active}/{sub}（非 active）。", check_details
 
     return False, f"未知动作 {action} 的回读规则。", check_details

@@ -457,8 +457,9 @@ class SystemdOpsTests(unittest.TestCase):
         self.assertEqual(code_e, 1)
         self.assertEqual(exec_rep["errors"][0]["code"], "E_TIMEOUT")
         audit_lines = (self.state_dir / "audit.jsonl").read_text(encoding="utf-8").splitlines()
-        self.assertEqual(len(audit_lines), 1)
-        self.assertEqual(json.loads(audit_lines[0])["outcome"], "readback_failed")
+        self.assertEqual(len(audit_lines), 2)
+        self.assertEqual(json.loads(audit_lines[0])["outcome"], "execution_started")
+        self.assertEqual(json.loads(audit_lines[1])["outcome"], "readback_failed")
 
     def test_verify_host_on_linux_and_inspect_plan_expiration(self):
         runner = ScriptedRunner([
@@ -647,6 +648,92 @@ class SystemdOpsTests(unittest.TestCase):
         self.assertEqual(codes, [0, 4], results)
         err_rep = next(rep for c, rep in results if c == 4)
         self.assertEqual(err_rep["errors"][0]["code"], "E_PLAN_ALREADY_USED")
+
+    def test_plan_reports_idempotent_state_and_canonical_unit_reload_warning(self):
+        # 1. 对已 active 的别名服务 plan start：应报 ALREADY_IN_TARGET_STATE 且 NEED_DAEMON_RELOAD 使用规范名
+        runner = ScriptedRunner([
+            {
+                "rc": 0,
+                "stdout": make_show_stdout(
+                    "real-worker.service",
+                    names="real-worker.service alias-worker.service",
+                    active="active",
+                    sub="running",
+                    need_reload="yes",
+                ),
+            }
+        ])
+        code, rep = systemd_main.dispatch(
+            ["plan", "start", "--unit", "alias-worker.service", "--scope", "user"],
+            runner=runner,
+            now_fn=lambda: self.base_time,
+        )
+        self.assertEqual(code, 0, rep)
+        findings = rep["diagnosis"]["findings"]
+        codes = {f["code"] for f in findings}
+        self.assertIn("ALREADY_IN_TARGET_STATE", codes)
+        self.assertIn("NEED_DAEMON_RELOAD", codes)
+        reload_msg = next(f["message"] for f in findings if f["code"] == "NEED_DAEMON_RELOAD")
+        self.assertIn("real-worker.service", reload_msg)
+
+        # 2. 对已 inactive 服务 plan stop：应报 ALREADY_IN_TARGET_STATE
+        runner_stop = ScriptedRunner([
+            {"rc": 0, "stdout": make_show_stdout("idle.service", active="inactive", sub="dead", pid=0, inv="")}
+        ])
+        code2, rep2 = systemd_main.dispatch(
+            ["plan", "stop", "--unit", "idle.service", "--scope", "user"],
+            runner=runner_stop,
+            now_fn=lambda: self.base_time,
+        )
+        self.assertEqual(code2, 0, rep2)
+        self.assertIn("ALREADY_IN_TARGET_STATE", {f["code"] for f in rep2["diagnosis"]["findings"]})
+
+    def test_verify_post_condition_oneshot_restart_and_reload_result_and_dynamic_limit_msg(self):
+        from systemd_ops import classify_systemctl_failure, list_services, verify_post_condition
+
+        # 1. oneshot restart 若 InvocationID 未变应判 False
+        pre_snap = {"active_state": "inactive", "invocation_id": "aaaa1111bbbb2222cccc3333dddd4444", "main_pid": 0}
+        post_same = {
+            "active_state": "inactive",
+            "sub_state": "dead",
+            "invocation_id": "aaaa1111bbbb2222cccc3333dddd4444",
+            "main_pid": 0,
+            "service_type": "oneshot",
+            "remain_after_exit": False,
+            "result": "success",
+        }
+        ok1, msg1, _ = verify_post_condition("restart", pre_snap, post_same)
+        self.assertFalse(ok1)
+        self.assertIn("InvocationID", msg1)
+
+        # 2. reload 后虽仍 active 但 Result=exit-code 应判 False
+        post_bad_reload = {
+            "active_state": "active",
+            "sub_state": "running",
+            "invocation_id": "aaaa1111bbbb2222cccc3333dddd4444",
+            "main_pid": 1234,
+            "service_type": "simple",
+            "remain_after_exit": False,
+            "result": "exit-code",
+        }
+        ok2, msg2, _ = verify_post_condition("reload", pre_snap, post_bad_reload)
+        self.assertFalse(ok2)
+        self.assertIn("Result=exit-code", msg2)
+
+        # 3. classify_systemctl_failure 输出超限文案应反映实际 max_bytes
+        lim_res = CommandResult(argv=["systemctl"], returncode=None, stdout="", stderr="", duration_ms=5, output_limited=True)
+        err = classify_systemctl_failure(lim_res, "user", max_bytes=65536)
+        self.assertIn("64 KiB", str(err))
+
+        # 4. list_services 失败服务超 20 个时标记 failed_units_truncated=True
+        many_failed = json.dumps([
+            {"unit": f"bad-{i}.service", "load": "loaded", "active": "failed", "sub": "failed", "description": f"Bad {i}"}
+            for i in range(25)
+        ])
+        data, _ = list_services(scope="user", limit=50, runner=ScriptedRunner([{"rc": 0, "stdout": many_failed}]))
+        self.assertEqual(data["failed_count"], 25)
+        self.assertEqual(len(data["failed_units"]), 20)
+        self.assertTrue(data["failed_units_truncated"])
 
 
 if __name__ == "__main__":

@@ -62,6 +62,12 @@
       "kylin-display*",
       "kylin-greeter*",
       "peony*",
+      "pipewire*",
+      "pulseaudio*",
+      "gvfs-*",
+      "xdg-desktop-portal*",
+      "fcitx*",
+      "ibus*",
       "getty*",
       "serial-getty*",
       "user@*",
@@ -96,6 +102,6 @@
     "2": "参数无效、输入防线拦截、服务不支持动作（如 CanReload=no），或检测到模型 --yes/--force 绕过尝试",
     "3": "当前平台非 Linux 或缺少 systemctl",
     "4": "缺少宿主确认门禁（已降级 export_only）、未确认、回执无效、计划过期/已消耗，或防重放状态损坏（fail-closed）",
-    "5": "安全策略拒绝（受保护服务/别名命中黑名单/未在白名单）、TOCTOU 状态漂移中止或系统权限不足"
+    "5": "安全策略拒绝（受保护服务/别名命中黑名单/未在白名单）、策略配置损坏（E_CONFIG_INVALID，fail-closed）、TOCTOU 状态漂移中止或系统权限不足"
   }
 }

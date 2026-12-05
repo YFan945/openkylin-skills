@@ -71,6 +71,12 @@ DEFAULT_PROTECTED_UNITS = (
     "kylin-display*",
     "kylin-greeter*",
     "peony*",
+    "pipewire*",
+    "pulseaudio*",
+    "gvfs-*",
+    "xdg-desktop-portal*",
+    "fcitx*",
+    "ibus*",
     "getty*",
     "serial-getty*",
     "user@*",
@@ -479,6 +485,38 @@ class PlanStore:
             raise PlanConfirmError("E_INVALID_ARGUMENT", "plan_id 必须是 32 位小写十六进制字符串", exit_code=2)
         return self.plans_dir / f"{plan_id}.json"
 
+    def prune_stale_plans(
+        self,
+        *,
+        retention_seconds: int = 86400,
+        now_fn: Optional[Callable[[], datetime]] = None,
+    ) -> int:
+        """清理超过保留期的终态或已过期计划文件，防止 plans/ 目录无限增长。"""
+        if not self.plans_dir.is_dir():
+            return 0
+        now = utc_now(now_fn)
+        cutoff = now - timedelta(seconds=max(0, retention_seconds))
+        removed = 0
+        for path in self.plans_dir.glob("*.json"):
+            try:
+                raw = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(raw, dict):
+                    continue
+                status = raw.get("status")
+                ref_ts_str = raw.get("consumed_at") or raw.get("expires_at")
+                if not isinstance(ref_ts_str, str) or not ref_ts_str:
+                    continue
+                ref_ts = parse_utc(ref_ts_str)
+                if status != "pending" and ref_ts < cutoff:
+                    path.unlink()
+                    removed += 1
+                elif status == "pending" and ref_ts < cutoff:
+                    path.unlink()
+                    removed += 1
+            except (OSError, ValueError, PlanConfirmError):
+                continue
+        return removed
+
     def create_plan(
         self,
         *,
@@ -494,6 +532,7 @@ class PlanStore:
         reason: Optional[str] = None,
         now_fn: Optional[Callable[[], datetime]] = None,
     ) -> dict[str, Any]:
+        self.prune_stale_plans(now_fn=now_fn)
         now = utc_now(now_fn)
         expires = now + timedelta(seconds=ttl_seconds)
         plan_id = secrets.token_hex(16)
@@ -687,6 +726,7 @@ def verify_interactive_tty_confirmation(
     *,
     input_fn: Callable[[str], str] = input,
     is_tty: Optional[bool] = None,
+    now_fn: Optional[Callable[[], datetime]] = None,
 ) -> dict[str, Any]:
     """交互式终端确认：要求用户输入精确确认短语 `CONFIRM <action> <target>`。"""
     tty_ok = (sys.stdin.isatty() and sys.stdout.isatty()) if is_tty is None else is_tty
@@ -716,7 +756,7 @@ def verify_interactive_tty_confirmation(
     return {
         "channel": "interactive_tty",
         "approver": "local-tty-user",
-        "approved_at": format_utc(utc_now()),
+        "approved_at": format_utc(utc_now(now_fn)),
     }
 
 

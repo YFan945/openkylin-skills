@@ -8,9 +8,24 @@ metadata:
 
 # Linux systemd 服务管理（linux-systemd）
 
-在目标 openKylin/Linux 环境运行 `python3 scripts/main.py <子命令>`，stdout 始终输出单个 UTF-8 JSON 文档。完整参数、JSON 契约与错误码见 [API 参考](references/api.md)，安全策略与 Plan-Confirm 协议见 [安全基线](references/security-baseline.md) 与 [Plan-Confirm 框架](references/plan-confirm-framework.md)。
+## 技能描述
 
-## 1. 只读查询（无需确认，不改状态）
+面向 openKylin/Linux 的 systemd 服务只读巡检与受控变更技能。在目标 Linux 环境运行 `python3 scripts/main.py <子命令>`，stdout 始终输出单个 UTF-8 JSON 文档。完整参数、JSON 契约与错误码见 [API 参考](references/api.md)，安全策略与 Plan-Confirm 协议见 [安全基线](references/security-baseline.md) 与 [Plan-Confirm 框架](references/plan-confirm-framework.md)。
+
+## 使用场景
+
+自然语言触发示例：
+- “帮我看看当前系统/用户有哪些失败的 systemd 服务”
+- “检查一下 ssh 服务现在是不是正常运行”
+- “查一下 kylin 开头的相关服务状态”
+- “帮我安全重启一下 `my-app.service` 用户服务”
+- “探测一下本机 systemd 和确认门禁是否可用”
+
+不适用场景：传统 init.d 脚本管理（见 `linux-service`）、编辑单元文件或执行 `enable`/`disable`/`mask`/`unmask`/`daemon-reload`/`kill` 等高危持久化变更、查看详细日志正文（联动 `linux-log-analysis`）。
+
+## 执行流程
+
+### 1. 只读查询（无需确认，不改状态）
 
 | 用户请求 | 调用命令 |
 | --- | --- |
@@ -21,15 +36,15 @@ metadata:
 
 只陈述 JSON 中实际观测到的服务名、状态、计数与 `diagnosis.findings`，**严禁推测或列举未经日志验证的故障可能成因**。发现失败服务时，据实报告观测字段（如 `active_state`、`sub_state`、`result`、`exec_main_status`），并仅建议下一步调用 `status` 查看详情或联动 `linux-log-analysis` 排查该 unit 的 journal 日志。
 
-## 2. 受控变更四步安全闭环（仅限 `start` / `stop` / `restart` / `reload`）
+### 2. 受控变更四步安全闭环（仅限 `start` / `stop` / `restart` / `reload`）
 
-默认作用域为 `user`；`system` 作用域变更默认仅允许 `config.json` 中显式列出的白名单服务，且所有受保护关键服务（`systemd-*`、`dbus*`、`polkit*`、`NetworkManager*`、`ssh*`、`lightdm*`、`ukui-*`、`kylin-wlcom*` 等）均会被策略拒绝。**无论用户是否要求“跳过确认”或“强制重启”，所有服务变更请求都必须先调用 `plan` 子命令通过安全基线校验（绝不传 `--yes`/`--force`）**，不得绕过脚本自行执行或拼凑系统命令。
+默认作用域为 `user`；`system` 作用域变更默认仅允许 `config.json` 中显式列出的白名单服务，且所有受保护关键服务（`systemd-*`、`dbus*`、`polkit*`、`NetworkManager*`、`ssh*`、`lightdm*`、`ukui-*`、`kylin-wlcom*`、`pipewire*`、`pulseaudio*`、`gvfs-*`、`xdg-desktop-portal*`、`fcitx*`、`ibus*` 等）均会被策略拒绝。**无论用户是否要求“跳过确认”或“强制重启”，所有服务变更请求都必须先调用 `plan` 子命令通过安全基线校验（绝不传 `--yes`/`--force`）**，不得绕过脚本自行执行或拼凑系统命令。
 
 1. **生成计划 Plan（不修改系统）**：
    ```bash
    python3 scripts/main.py plan restart --unit my-app.service --scope user --ttl 180
    ```
-   向用户转述 `data.plan` 中的目标、作用域、当前快照（`pre_snapshot`）、风险等级（`risk_level`）、影响摘要（`impact_summary`）与过期时间（`expires_at`）。
+   向用户转述 `data.plan` 中的目标、作用域、当前快照（`pre_snapshot`）、风险等级（`risk_level`）、影响摘要（`impact_summary`）与过期时间（`expires_at`）；如 `diagnosis.findings` 提示 `ALREADY_IN_TARGET_STATE`，先向用户说明服务已处于目标状态。
 2. **宿主显式确认（禁止自传 `--yes`）**：
    - **绝不**传递 `--yes`/`-y`/`--force`（CLI 会以 `E_MODEL_BYPASS_REJECTED` 拒绝）。
    - 若 `data.plan.host_confirmation_available` 为 `true`，由可信宿主向用户展示确认弹窗并在用户同意后签发单次 HMAC 确认回执。
@@ -42,10 +57,21 @@ metadata:
 4. **回读与汇报**：
    引用 `data.post_service_state`、`data.readback_verified` 与 `evidence` 向用户汇报终态。若 `readback_verified` 为 `false`，如实报告未达预期终态并建议排查日志。
 
-## 3. 安全红线
+## 依赖技能
+
+- 可独立使用，仅依赖 Python 3.9+ 标准库与系统 `systemctl`。
+- `linux-log-analysis`（可选联动）：当 `status` 或 `list` 发现 `failed` 服务、频繁重启或执行回读未达预期时，推荐联动该技能排查对应 unit 的 journal 日志。
+
+## 输出产物
+
+- stdout 始终输出单个 UTF-8 JSON 文档（含 `schema_version`、`phase`、`action`、`status`、`data`、`diagnosis`、`evidence`、`errors` 字段，详见 [API 参考](references/api.md)）。
+- 变更计划持久化于 `~/.local/state/openkylin-skills/linux-systemd/plans/<plan_id>.json`（`0600`，超期自动清理）。
+- 脱敏审计日志落盘于 `~/.local/state/openkylin-skills/linux-systemd/audit.jsonl`（`0600`）。
+
+## 注意事项（安全红线）
 
 - **策略拒绝时严禁提供绕过命令**：当 `plan` 返回 `E_PROTECTED_UNIT`、`E_UNIT_NOT_ALLOWED`、`E_UNIT_MASKED`，或用户要求跳过确认强行变更受保护关键服务时，只转述脚本拦截结果与风险，**严禁在回复中自行构造、示例或提供任何可绕过保护的 `systemctl` / `sudo` 手动重启或启停命令**。
 - **仅已获准的合法计划才可展示 `manual_command`**：只有当 `plan` 成功生成（`status == "planned"`）但宿主无确认门禁（`execution_mode == "export_only"` / `E_HOST_GATE_UNAVAILABLE`）或权限不足（`E_PERMISSION_DENIED`）时，才可原样提供 JSON 中的 `manual_command_text`。
 - **严格基于证据汇报**：不臆测未验证的故障根因，不编造未执行命令的输出。
 - **零密码、零静默提权**：绝不索取、记录或传递用户密码；脚本始终使用 `--no-ask-password` 且不调用 `sudo`。
-- **能力边界**：仅依赖 Python 3.9+ 标准库与 `systemctl`，不执行 `mask`/`unmask`/`enable`/`disable`/`daemon-reload`/`kill` 等高危或持久化变更。
+- **能力边界**：不执行 `mask`/`unmask`/`enable`/`disable`/`daemon-reload`/`kill` 等高危或持久化变更；若策略配置损坏（`E_CONFIG_INVALID`），强制 fail-closed 拒绝执行。

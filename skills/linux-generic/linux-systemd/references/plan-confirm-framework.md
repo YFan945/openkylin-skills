@@ -42,8 +42,8 @@
       ├─ 复核策略基线（防止计划期后策略收紧）
       ├─ 校验回执签名、plan_id/plan_digest 绑定、签发时间窗与单次 nonce（防伪造与跨计划重放）
       ├─ 执行前重采快照对比关键字段 → 有差异则标记 aborted_drift 并中止（防 TOCTOU 漂移）
-      ├─ 先原子标记 status="consumed"，再以 shell=False + 无提权方式执行白名单命令
-      └─ 失败则标记 status="failed" 并记录审计日志
+      ├─ 先原子标记 status="consumed" 并写入 `execution_started` 审计事件，再以 shell=False + 无提权方式执行白名单命令
+      └─ 失败则在锁内标记 status="failed" 并记录 `execution_failed` 审计日志
       │
       ▼
   (4) READBACK & AUDIT
@@ -65,9 +65,10 @@
 
 当可信宿主（如 KylinBot、OpenClaw、WorkBuddy 或外部审批网桥）支持原生确认弹窗时，按以下契约与 Skill 集成：
 
-1. **宿主密钥准备**：
+1. **宿主密钥准备与同 UID 信任前提**：
    - 宿主生成长度 ≥ 16 字节（推荐 32 字节）的随机密钥，写入仅属主可读文件（POSIX 权限必须为 `0600`，不允许组或其他用户可读，否则框架以 `E_HOST_GATE_MISCONFIGURED` 拒绝加载）。
    - 启动 Skill 子进程时通过环境变量 `OPENKYLIN_CONFIRM_SECRET_FILE` 注入路径。密钥内容**绝不**进入 LLM Prompt 或上下文窗口。
+   - **信任边界说明**：若 Agent 宿主的 shell/文件读取工具与 Skill 进程运行在同一系统 UID 下且未隔离密钥路径，受提示词注入的 Agent 理论上可读取同属主的 `0600` 文件并伪造签名。因此生产接入该通道时，密钥应由独立特权/沙箱隔离宿主进程持有，或由宿主工具沙箱明确禁止 Agent 读取该密钥路径；尚未具备该隔离能力的宿主应保持默认 `export_only` 模式。
 2. **回执 JSON 格式**：
    ```json
    {

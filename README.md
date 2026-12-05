@@ -101,8 +101,8 @@ openkylin-skills/
 | [linux-disk-usage](skills/linux-generic/linux-disk-usage/SKILL.md) | 只读查询磁盘容量和 inode，定位高占用目录与文件 | ✅ 已完成 |
 | [linux-log-analysis](skills/linux-generic/linux-log-analysis/SKILL.md) | 只读分析系统、内核与登录日志 | ✅ 已完成 |
 | [linux-process-sampling](skills/linux-generic/linux-process-sampling/SKILL.md) | 进程树 PSS、启动卡顿时间线、线程等待与 cgroup 限流采样 | ✅ 已完成 |
-| [linux-network-diagnosis](skills/linux-generic/linux-network-diagnosis/README.md) | 本机接口、地址、路由、DNS 检查与单目标探测 | 已在 openKylin 虚拟机验证 CLI |
-| [linux-systemd](skills/linux-generic/linux-systemd/SKILL.md) | systemd 服务只读巡检与基于 Plan-Confirm 安全框架的受控启停/重启/重载 | ✅ 已完成（openKylin 3.0 虚拟机 42 项测试 + KylinBot 端到端全过） |
+| [linux-network-diagnosis](skills/linux-generic/linux-network-diagnosis/SKILL.md) | 本机接口、地址、路由、DNS 检查与单目标探测 | 已在 openKylin 虚拟机验证 CLI |
+| [linux-systemd](skills/linux-generic/linux-systemd/SKILL.md) | systemd 服务只读巡检与基于 Plan-Confirm 安全框架的受控启停/重启/重载 | ✅ 已完成 |
 
 ### 开发运维技能
 详见 [DevOps 技能集](skills/devops/README.md)
@@ -167,7 +167,7 @@ curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | 
 | 平台 | 参数 | 默认安装路径 | 目录布局 |
 |------|------|-------------|---------|
 | OpenClaw | `--agent openclaw` | `~/.openclaw/skills/` | `<分类>/<技能>/` |
-| Kylin Bot | `--agent kylin-bot` | `~/.kylinbot/workspace/skills/` | `<分类>/<技能>/` |
+| Kylin Bot | `--agent kylin-bot` | `~/.kylinbot/workspace/skills/` | `<技能>/`（支持 `--layout nested`） |
 | Claw | `--agent claw` | `~/.claw/skills/` | `<分类>/<技能>/` |
 | WorkBuddy（用户级） | `--agent workbuddy` | `~/.workbuddy/skills/` | `<技能>/` |
 | WorkBuddy（项目级） | `--agent workbuddy-project` | `./.workbuddy/skills/` | `<技能>/` |

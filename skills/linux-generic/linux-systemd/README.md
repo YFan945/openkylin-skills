@@ -12,7 +12,7 @@
   2. **Confirm**：由可信宿主签发单次 HMAC-SHA256 确认回执（或真实交互式终端输入精确确认短语），**显式拒绝模型自传 `--yes`/`--force`**；宿主未接入确认门禁时自动降级为 `export_only`（只读 + 计划导出）；
   3. **Verify & Execute**：校验防重放、防篡改、TTL、策略基线与 **TOCTOU 状态漂移**，使用 `shell=False` + `--no-ask-password` 执行白名单动作，绝不静默提权；
   4. **Readback & Audit**：强制回读终态核验预期条件（含 `restart` 核验 `InvocationID` 变化），写入 IP/MAC/凭据脱敏的 `0600` 审计日志。
-- **openKylin 深度适配**：安全基线内置 `ukui-*`、`kylin-wlcom*`、`kylin-session*`、`lightdm*`、`NetworkManager*`、`systemd-*`、`dbus*`、`polkit*`、`ssh*` 等关键服务保护清单；非交互 `user` 作用域下自动探测当前 UID 的 `/run/user/<uid>/bus` 并在总线不可达时给出清晰诊断；服务失败时推荐联动仓库已有 `linux-log-analysis` 技能定位日志。
+- **openKylin 深度适配**：安全基线内置 `ukui-*`、`kylin-wlcom*`、`kylin-session*`、`lightdm*`、`pipewire*`、`pulseaudio*`、`gvfs-*`、`xdg-desktop-portal*`、`fcitx*`、`ibus*`、`NetworkManager*`、`systemd-*`、`dbus*`、`polkit*`、`ssh*` 等关键服务保护清单；非交互 `user` 作用域下自动探测当前 UID 的 `/run/user/<uid>/bus` 并在总线不可达时给出清晰诊断；服务失败时推荐联动仓库已有 `linux-log-analysis` 技能定位日志。
 - **零外部依赖**：纯 Python 3.9+ 标准库实现，自包含目录，兼容 `install.sh` 一键安装至 OpenClaw、KylinBot、WorkBuddy 等宿主。
 
 ## 快速开始
@@ -69,15 +69,15 @@ linux-systemd/
 在仓库根目录执行安装脚本（支持离线本地安装）：
 
 ```bash
-# 安装到 KylinBot 0.7.5（KylinBot 扫描一级扁平技能目录，建议加 --layout flat）
-bash install.sh --offline . --agent kylin-bot --layout flat --skill linux-systemd
+# 安装到 KylinBot 0.7.5（install.sh 已默认对 kylin-bot 使用 flat 扁平布局）
+bash install.sh --offline . --agent kylin-bot --skill linux-systemd
 
 # 验证安装发现结果
 kylin-bot skills list
 ```
 
 - 若 KylinBot 配置启用了技能白名单，请在配置 `[skills].enabled_skills` 中加入 `linux-systemd`。
-- 如此前按默认嵌套布局安装到了 `~/.kylinbot/workspace/skills/linux-generic/linux-systemd/`，可改用 `--layout flat` 重装，或建立软链接至 `~/.kylinbot/workspace/skills/linux-systemd`。
+- 如此前按旧版嵌套布局安装到了 `~/.kylinbot/workspace/skills/linux-generic/linux-systemd/`，建议清理旧目录后用新版 `install.sh` 重装（或显式指定 `--layout flat`）。
 
 ## 自动测试与实机验证
 
@@ -89,7 +89,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/check-encoding.py
 ```
 
-已在 openKylin 3.0（`huanghe`、systemd `259`、Python `3.12.2`）虚拟机完成 42/42 项自动测试（含 POSIX 并发锁单次消费与 4 项真实 systemd 只读冒烟测试）、完整 CLI 安全闭环实测及 KylinBot 0.7.5 自然语言端到端验证，详见 [测试与验证文档](references/testing.md)。
+已在 openKylin 3.0（`huanghe`、x86_64、systemd `259`、Python `3.12.2`）虚拟机完成完整 CLI 安全闭环实测及 KylinBot 0.7.5 自然语言端到端验证（openKylin 2.0 及 ARM64/LoongArch/RISC-V 待补充实测），详见 [测试与验证文档](references/testing.md)。
 
 ## 文档索引
 

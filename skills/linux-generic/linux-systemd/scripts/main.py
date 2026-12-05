@@ -81,7 +81,7 @@ DISALLOWED_UNIT_SUFFIXES = (
 
 UNIT_PREFIX_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9@_.:-]{0,246}$")
 GLOB_PATTERN_RE = re.compile(r"^[A-Za-z0-9*?][A-Za-z0-9@_.:*?-]{0,127}$")
-VALID_LIST_STATES = ("all", "running", "failed", "inactive", "activating", "deactivating")
+VALID_LIST_STATES = ("all", "running", "failed", "inactive", "activating", "deactivating", "reloading", "dead", "exited")
 
 DEFAULT_POLICY: dict[str, Any] = {
     "default_scope": "user",
@@ -129,14 +129,34 @@ class StrictArgumentParser(argparse.ArgumentParser):
 
 
 def load_policy(config_path: Optional[Path] = None) -> dict[str, Any]:
+    """加载安全基线策略配置；配置文件存在但损坏或格式非法时强制 fail-closed。"""
     policy = dict(DEFAULT_POLICY)
     path = config_path or CONFIG_PATH
+    if not path.exists():
+        return policy
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(raw, dict) and isinstance(raw.get("policy"), dict):
-            policy.update(raw["policy"])
-    except (OSError, ValueError):
-        pass
+    except (OSError, ValueError) as exc:
+        raise SkillError(
+            "E_CONFIG_INVALID",
+            f"策略配置文件 {path.name} 不可读或 JSON 语法损坏，为防止静默降级安全基线已拒绝执行（fail-closed）",
+            exit_code=5,
+        ) from exc
+    if not isinstance(raw, dict):
+        raise SkillError(
+            "E_CONFIG_INVALID",
+            f"策略配置文件 {path.name} 顶层必须是 JSON 对象（fail-closed）",
+            exit_code=5,
+        )
+    raw_policy = raw.get("policy")
+    if raw_policy is not None and not isinstance(raw_policy, dict):
+        raise SkillError(
+            "E_CONFIG_INVALID",
+            f"策略配置文件 {path.name} 的 policy 字段必须是 JSON 对象（fail-closed）",
+            exit_code=5,
+        )
+    if isinstance(raw_policy, dict):
+        policy.update(raw_policy)
     return policy
 
 
@@ -587,7 +607,19 @@ def handle_plan(
         findings.append({
             "severity": "warning",
             "code": "NEED_DAEMON_RELOAD",
-            "message": f"服务 {unit} 单元文件已变化（NeedDaemonReload=yes），变更后可能仍运行旧定义。",
+            "message": f"服务 {canonical_unit} 单元文件已变化（NeedDaemonReload=yes），变更后可能仍运行旧定义。",
+        })
+    if mutation == "start" and pre_info.get("active_state") == "active":
+        findings.append({
+            "severity": "info",
+            "code": "ALREADY_IN_TARGET_STATE",
+            "message": f"服务 {canonical_unit} 当前已处于 active/{pre_info.get('sub_state', 'unknown')} 状态，执行 start 通常为幂等无变更操作。",
+        })
+    elif mutation == "stop" and pre_info.get("active_state") == "inactive":
+        findings.append({
+            "severity": "info",
+            "code": "ALREADY_IN_TARGET_STATE",
+            "message": f"服务 {canonical_unit} 当前已处于 inactive/{pre_info.get('sub_state', 'unknown')} 状态，执行 stop 通常为幂等无变更操作。",
         })
     if not plan["host_confirmation_available"]:
         findings.append({
@@ -709,7 +741,7 @@ def handle_execute(
                 locked_plan = store.load_plan(args.plan_id)
                 store.check_pending_and_fresh(locked_plan, now_fn=now_fn)
         interactive_confirmation = verify_interactive_tty_confirmation(
-            preview_plan, input_fn=input_fn, is_tty=is_tty
+            preview_plan, input_fn=input_fn, is_tty=is_tty, now_fn=now_fn
         )
 
     # 在排他锁保护下完成计划重加载、TTL 复检、回执校验、漂移复核与单次消费标记，杜绝并发重放与等待期过期
@@ -811,11 +843,23 @@ def handle_execute(
                 evidence=evidences,
             )
 
-        # 5. 在执行写命令前先原子标记为 consumed，彻底杜绝同一计划并发或失败重放
+        # 5. 在执行写命令前先原子标记为 consumed 并落盘开始执行审计记录，杜绝并发重放与崩溃审计空窗
         plan["status"] = "consumed"
         plan["consumed_at"] = format_utc(utc_now(now_fn))
         plan["confirmation_channel"] = confirmation["channel"]
         store.update_plan(plan)
+        audit.append({
+            "skill": SKILL_NAME,
+            "plan_id": plan["plan_id"],
+            "action": mutation,
+            "scope": scope,
+            "unit": unit,
+            "outcome": "execution_started",
+            "confirmation_channel": confirmation["channel"],
+            "approver": confirmation.get("approver"),
+            "pre_active_state": plan["pre_snapshot"].get("active_state"),
+            "pre_main_pid": plan["pre_snapshot"].get("main_pid"),
+        }, now_fn=now_fn)
 
     # 6. 执行白名单变更命令（--no-ask-password，绝不静默提权）
     try:
@@ -826,8 +870,9 @@ def handle_execute(
     except SystemdOpError as exc:
         if exc.evidence:
             evidences.append(exc.evidence)
-        plan["status"] = "failed"
-        store.update_plan(plan)
+        with store.exclusive_lock():
+            plan["status"] = "failed"
+            store.update_plan(plan)
         audit.append({
             "skill": SKILL_NAME,
             "plan_id": plan["plan_id"],
@@ -997,10 +1042,10 @@ def dispatch(
     input_fn: Callable[[str], str] = input,
     is_tty: Optional[bool] = None,
 ) -> tuple[int, dict[str, Any]]:
-    active_policy = policy if policy is not None else load_policy()
     action: Optional[str] = None
     phase = "read"
     try:
+        active_policy = policy if policy is not None else load_policy()
         parser = create_parser(active_policy)
         args = parser.parse_args(argv)
         _check_bypass_flags(args)

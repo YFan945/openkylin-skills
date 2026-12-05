@@ -786,8 +786,8 @@ Options:
   --target <path>       Custom installation directory (overrides --agent default)
 
   --layout <mode>       Directory layout: nested (<category>/<name>/) or flat (<name>/).
-                        Defaults to each agent's convention (e.g. use --layout flat for
-                        KylinBot 0.7.5 workspaces that scan top-level skill directories)
+                        Defaults to each agent's convention (kylin-bot and workbuddy
+                        default to flat; openclaw and claw default to nested)
 
   --list                List all available skills without installing
 
@@ -960,11 +960,11 @@ prompt_agent() {
 # ============================================================================
 resolve_target_dir() {
   # ---- Platform tables ------------------------------------------------------
-  # openclaw / kylin-bot / claw use a nested layout: <base>/<category>/<name>/
+  # openclaw / claw use a nested layout: <base>/<category>/<name>/
   #   -> keeps categories apart, no skill-name collisions across categories.
-  # workbuddy / workbuddy-project use a flat layout: <base>/<name>/
-  #   -> WorkBuddy resolves a skill by the `name:` field in SKILL.md frontmatter
-  #      and scans sub-directories, so flat is the safest shape.
+  # kylin-bot / workbuddy / workbuddy-project use a flat layout: <base>/<name>/
+  #   -> KylinBot 0.7.5 scans top-level workspace skill directories, and WorkBuddy
+  #      resolves skills by SKILL.md frontmatter `name:`, so flat is the safest shape.
   AGENT_DIRS=(
     ["openclaw"]="${HOME}/.openclaw/skills"
     ["kylin-bot"]="${HOME}/.kylinbot/workspace/skills"
@@ -974,7 +974,7 @@ resolve_target_dir() {
   )
   AGENT_LAYOUT=(
     ["openclaw"]="nested"
-    ["kylin-bot"]="nested"
+    ["kylin-bot"]="flat"
     ["claw"]="nested"
     ["workbuddy"]="flat"
     ["workbuddy-project"]="flat"

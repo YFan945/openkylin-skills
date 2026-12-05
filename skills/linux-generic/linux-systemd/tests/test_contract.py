@@ -144,6 +144,32 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(payload["status"], "error")
         self.assertEqual(payload["errors"][0]["code"], "E_INVALID_ARGUMENT")
 
+    def test_corrupted_config_json_fails_closed(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_json = Path(tmp) / "bad.json"
+            bad_json.write_text("{broken-json", encoding="utf-8")
+            with mock.patch.object(systemd_main, "CONFIG_PATH", bad_json):
+                code, report = systemd_main.dispatch(["verify-host"])
+            self.assertEqual(code, 5)
+            self.assertEqual(report["status"], "error")
+            self.assertEqual(report["errors"][0]["code"], "E_CONFIG_INVALID")
+
+            bad_policy = Path(tmp) / "bad_policy.json"
+            bad_policy.write_text('{"policy": ["not-a-dict"]}', encoding="utf-8")
+            with mock.patch.object(systemd_main, "CONFIG_PATH", bad_policy):
+                code2, report2 = systemd_main.dispatch(["verify-host"])
+            self.assertEqual(code2, 5)
+            self.assertEqual(report2["errors"][0]["code"], "E_CONFIG_INVALID")
+
+    def test_list_accepts_extended_states(self):
+        parser = systemd_main.create_parser(systemd_main.DEFAULT_POLICY)
+        for st in ("reloading", "dead", "exited"):
+            with self.subTest(state=st):
+                parsed = parser.parse_args(["list", "--state", st])
+                self.assertEqual(parsed.state, st)
+
 
 if __name__ == "__main__":
     unittest.main()

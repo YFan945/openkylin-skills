@@ -12,7 +12,7 @@ System-level systemd service management skill for openKylin 2.0 / 3.0 and genera
   2. **Confirm**: Requires a single-use HMAC-SHA256 receipt issued by a trusted host (or exact confirmation phrase on a real interactive TTY), **explicitly rejecting model `--yes`/`--force` bypass flags**. Automatically degrades to `export_only` (read-only + manual command export) when no host confirmation gate is configured.
   3. **Verify & Execute**: Validates replay protection, integrity, TTL, policy baseline, and **TOCTOU state drift**; executes allowlisted actions via `shell=False` + `--no-ask-password` with zero silent privilege escalation.
   4. **Readback & Audit**: Mandatory post-execution state readback (including `InvocationID` change verification for `restart`) and `0600` audit logging with IP/MAC/credential redaction.
-- **openKylin Adaptation**: Built-in protected service baseline (`ukui-*`, `kylin-wlcom*`, `kylin-session*`, `lightdm*`, `NetworkManager*`, `systemd-*`, `dbus*`, `polkit*`, `ssh*`, etc.); auto-detects `/run/user/<uid>/bus` in non-interactive `user` scope; recommends `linux-log-analysis` when services are `failed`.
+- **openKylin Adaptation**: Built-in protected service baseline (`ukui-*`, `kylin-wlcom*`, `kylin-session*`, `lightdm*`, `pipewire*`, `pulseaudio*`, `gvfs-*`, `xdg-desktop-portal*`, `fcitx*`, `ibus*`, `NetworkManager*`, `systemd-*`, `dbus*`, `polkit*`, `ssh*`, etc.); auto-detects `/run/user/<uid>/bus` in non-interactive `user` scope; recommends `linux-log-analysis` when services are `failed`.
 - **Zero External Dependencies**: Pure Python 3.9+ standard library, self-contained directory, compatible with `install.sh` for OpenClaw, KylinBot, WorkBuddy, and similar hosts.
 
 ## Quick Start
@@ -69,15 +69,15 @@ linux-systemd/
 Run from the repository root (supports offline local installation):
 
 ```bash
-# Install to KylinBot 0.7.5 (uses flat top-level skill discovery; pass --layout flat)
-bash install.sh --offline . --agent kylin-bot --layout flat --skill linux-systemd
+# Install to KylinBot 0.7.5 (install.sh defaults to flat layout for kylin-bot)
+bash install.sh --offline . --agent kylin-bot --skill linux-systemd
 
 # Verify discovery
 kylin-bot skills list
 ```
 
 - If KylinBot uses an explicit allowlist, add `linux-systemd` to `[skills].enabled_skills`.
-- If previously installed with the nested layout under `~/.kylinbot/workspace/skills/linux-generic/linux-systemd/`, reinstall with `--layout flat` or create a symlink at `~/.kylinbot/workspace/skills/linux-systemd`.
+- If previously installed with the legacy nested layout under `~/.kylinbot/workspace/skills/linux-generic/linux-systemd/`, remove the old directory and reinstall with the updated `install.sh` (or pass `--layout flat`).
 
 ## Automated Tests & Real-Machine Verification
 
@@ -89,7 +89,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/check-encoding.py
 ```
 
-Verified on openKylin 3.0 (`huanghe`, systemd `259`, Python `3.12.2`) VM with **42/42 automated tests passing** (including POSIX concurrent lock single-consumption and 4 real systemd read-only smoke tests), full CLI Plan-Confirm loop verification, and KylinBot 0.7.5 natural-language E2E testing. See [testing.md](references/testing.md) for details.
+Verified on an openKylin 3.0 (`huanghe`, x86_64, systemd `259`, Python `3.12.2`) VM with full CLI Plan-Confirm loop verification and KylinBot 0.7.5 natural-language E2E testing (openKylin 2.0 and ARM64/LoongArch/RISC-V verification pending). See [testing.md](references/testing.md) for details.
 
 ## Documentation Index
 

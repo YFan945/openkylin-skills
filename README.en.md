@@ -91,7 +91,7 @@ See [Domain Skill Set](skills/domain/README.en.md) for details
 | [linux-log-analysis](skills/linux-generic/linux-log-analysis/README.en.md) | Read-only system, kernel, and login log analysis | ✅ Completed |
 | [linux-process-sampling](skills/linux-generic/linux-process-sampling/README.en.md) | Process-tree PSS, activity timelines, thread waits, and cgroup throttling | ✅ Completed |
 | [linux-network-diagnosis](skills/linux-generic/linux-network-diagnosis/README.en.md) | Read-only local interface, IP, routing, DNS checks and single-target probing | Verified CLI on openKylin VM |
-| [linux-systemd](skills/linux-generic/linux-systemd/README.en.md) | Read-only systemd service inspection and Plan-Confirm controlled start/stop/restart/reload | ✅ Completed (openKylin 3.0 VM 42/42 tests + KylinBot E2E passed) |
+| [linux-systemd](skills/linux-generic/linux-systemd/README.en.md) | Read-only systemd service inspection and Plan-Confirm controlled start/stop/restart/reload | ✅ Completed |
 
 ### DevOps Skills
 See [DevOps skill set](skills/devops/README.md)
@@ -151,7 +151,7 @@ curl -fsSL https://gitee.com/openkylin/openkylin-skills/raw/master/install.sh | 
 | Platform | Flag | Default path | Layout |
 |----------|------|--------------|--------|
 | OpenClaw | `--agent openclaw` | `~/.openclaw/skills/` | `<category>/<skill>/` |
-| Kylin Bot | `--agent kylin-bot` | `~/.kylinbot/workspace/skills/` | `<category>/<skill>/` |
+| Kylin Bot | `--agent kylin-bot` | `~/.kylinbot/workspace/skills/` | `<skill>/` (`--layout nested` optional) |
 | Claw | `--agent claw` | `~/.claw/skills/` | `<category>/<skill>/` |
 | WorkBuddy (user) | `--agent workbuddy` | `~/.workbuddy/skills/` | `<skill>/` |
 | WorkBuddy (project) | `--agent workbuddy-project` | `./.workbuddy/skills/` | `<skill>/` |

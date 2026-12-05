@@ -24,7 +24,7 @@
 ### 服务管理
 | 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| [linux-systemd](linux-systemd/SKILL.md) | systemd 服务只读巡检与基于 Plan-Confirm 安全框架的受控启停/重启/重载 | ✅ 已完成（openKylin 3.0 虚拟机 42 项测试 + KylinBot 端到端全过） |
+| [linux-systemd](linux-systemd/SKILL.md) | systemd 服务只读巡检与基于 Plan-Confirm 安全框架的受控启停/重启/重载 | ✅ 已完成 |
 | `linux-service` | 传统 init.d 服务管理 | ⏳ 待开发 |
 
 ### 用户与权限
@@ -43,7 +43,7 @@
 ### 网络
 | 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| [linux-network-diagnosis](linux-network-diagnosis/README.md) | 只读检查接口、地址、路由及 DNS，可探测指定目标 | 已在 openKylin 虚拟机验证 CLI |
+| [linux-network-diagnosis](linux-network-diagnosis/SKILL.md) | 只读检查接口、地址、路由及 DNS，可探测指定目标 | 已在 openKylin 虚拟机验证 CLI |
 | `linux-firewall` | iptables/ufw 防火墙配置 | ⏳ 待开发 |
 
 ### 硬件控制
