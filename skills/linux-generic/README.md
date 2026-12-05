@@ -41,7 +41,7 @@
 ### 网络
 | 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| `linux-network-diagnosis` | 网络诊断（IP、路由、DNS） | ⏳ 待开发 |
+| [linux-network-diagnosis](linux-network-diagnosis/README.md) | 只读检查接口、地址、路由及 DNS，可探测指定目标 | 已在 openKylin 虚拟机验证 CLI |
 | `linux-firewall` | iptables/ufw 防火墙配置 | ⏳ 待开发 |
 
 ### 硬件控制

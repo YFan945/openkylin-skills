@@ -99,6 +99,7 @@ openkylin-skills/
 | [linux-disk-usage](skills/linux-generic/linux-disk-usage/SKILL.md) | 只读查询磁盘容量和 inode，定位高占用目录与文件 | ✅ 已完成 |
 | [linux-log-analysis](skills/linux-generic/linux-log-analysis/SKILL.md) | 只读分析系统、内核与登录日志 | ✅ 已完成 |
 | [linux-process-sampling](skills/linux-generic/linux-process-sampling/SKILL.md) | 进程树 PSS、启动卡顿时间线、线程等待与 cgroup 限流采样 | ✅ 已完成 |
+| [linux-network-diagnosis](skills/linux-generic/linux-network-diagnosis/README.md) | 本机接口、地址、路由、DNS 检查与单目标探测 | 已在 openKylin 虚拟机验证 CLI |
 
 ### 开发运维技能
 详见 [DevOps 技能集](skills/devops/README.md)
