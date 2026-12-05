@@ -87,6 +87,7 @@ See [Domain Skill Set](skills/domain/README.en.md) for details
 | `linux-apt` | apt package query, install, upgrade, cleanup and health check | ✅ Completed |
 | [linux-disk-usage](skills/linux-generic/linux-disk-usage/SKILL.en.md) | Read-only disk capacity and inode checks, with directory and file rankings | ✅ Completed |
 | [linux-log-analysis](skills/linux-generic/linux-log-analysis/SKILL.en.md) | Read-only system, kernel, and login log analysis | ✅ Completed |
+| [linux-process-sampling](skills/linux-generic/linux-process-sampling/README.md) | Process-tree PSS, activity timelines, thread waits, and cgroup throttling | ✅ Completed |
 
 ### DevOps Skills
 See [DevOps skill set](skills/devops/README.md)

@@ -3,27 +3,66 @@ import argparse
 import json
 import math
 import os
+import sys
 import time
 from collections import Counter
 from pathlib import Path
 
 
 PROC = Path("/proc")
-TICKS = os.sysconf("SC_CLK_TCK")
-PAGE_KIB = os.sysconf("SC_PAGE_SIZE") // 1024
+
+
+class SamplingError(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
 
 
 def emit(data):
     print(json.dumps(data, ensure_ascii=True), flush=True)
 
 
+def emit_error(code, message):
+    emit({"status": "error", "error": {"code": code, "message": message}})
+
+
+class JsonArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        emit_error("invalid_arguments", message)
+        raise SystemExit(2)
+
+
+def run_sampling(action, *args):
+    try:
+        if sys.platform != "linux":
+            raise SamplingError("unsupported_platform", "Linux procfs is required")
+        if not (PROC / "self/stat").is_file():
+            raise SamplingError("procfs_unavailable", "cannot find /proc/self/stat")
+        action(*args)
+    except SamplingError as error:
+        emit_error(error.code, str(error))
+    except OSError as error:
+        emit_error("read_failed", str(error))
+    except OverflowError:
+        emit_error("invalid_arguments", "sampling duration exceeds platform limits")
+        return 2
+    except ValueError as error:
+        emit_error("invalid_system_data", str(error))
+    else:
+        return 0
+    return 1
+
+
 def stat(path):
     data = (path / "stat").read_text(errors="replace")
     end = data.rindex(")")
     fields = data[end + 2:].split()
+    if len(fields) < 22:
+        raise ValueError(f"incomplete procfs stat for {path.name}")
+    page_kib = os.sysconf("SC_PAGE_SIZE") // 1024
     return dict(pid=int(path.name), name=data[data.index("(") + 1:end],
                 state=fields[0], parent=int(fields[1]), start=int(fields[19]),
-                ticks=int(fields[11]) + int(fields[12]), rss=int(fields[21]) * PAGE_KIB)
+                ticks=int(fields[11]) + int(fields[12]), rss=int(fields[21]) * page_kib)
 
 
 def fields(path, keys):
@@ -66,8 +105,10 @@ def tree(rows, root):
 
 
 def check_root(rows, pid, start=None):
-    if pid not in rows or (start is not None and rows[pid]["start"] != start):
-        raise SystemExit("target exited, changed identity, or is unreadable")
+    if pid not in rows:
+        raise SamplingError("target_unavailable", "target exited or is unreadable")
+    if start is not None and rows[pid]["start"] != start:
+        raise SamplingError("target_changed", "target changed identity during observation")
     return rows[pid]["start"]
 
 
@@ -82,7 +123,7 @@ def group(pid):
         try:
             if stat(path)["start"] != row["start"]:
                 continue
-        except OSError:
+        except (OSError, ValueError):
             continue
         members.append(dict(pid=row["pid"], parent=row["parent"], start=row["start"],
                             name=row["name"], rss_kib=mem.get("Rss", row["rss"]),
@@ -116,12 +157,14 @@ def wait_channel(path):
 
 
 def capture(args):
+    ticks = os.sysconf("SC_CLK_TCK")
+    steps = max(1, math.ceil(args.seconds / args.interval))
     start = check_root(snapshot(), args.pid) if args.pid else None
     prev = sample(args.pid, start)
     begin = last = time.monotonic()
     emit(dict(event="ready", scope=args.pid or "visible processes", baseline_count=len(prev),
               io_accounting="per-PID counters may include reaped children; do not sum across a tree"))
-    for step in range(1, math.ceil(args.seconds / args.interval) + 1):
+    for step in range(1, steps + 1):
         deadline = begin + min(step * args.interval, args.seconds)
         time.sleep(max(0, deadline - time.monotonic()))
         curr = sample(args.pid, start)
@@ -130,7 +173,7 @@ def capture(args):
         changes = []
         for key in curr.keys() & prev.keys():
             row, old = curr[key], prev[key]
-            cpu = (row["ticks"] - old["ticks"]) * 100 / TICKS / elapsed
+            cpu = (row["ticks"] - old["ticks"]) * 100 / ticks / elapsed
             io = {k: row[k] - old[k] if k in row and k in old else None
                   for k in ("read_bytes", "write_bytes")}
             rss = row["rss"] - old["rss"]
@@ -164,7 +207,7 @@ def wait_samples(args):
             try:
                 row = stat(task)
                 counts[(row["pid"], row["start"], row["name"], row["state"], wait_channel(task))] += 1
-            except OSError:
+            except (OSError, ValueError):
                 continue
         if i + 1 < args.samples:
             time.sleep(args.interval)
@@ -172,8 +215,8 @@ def wait_samples(args):
           for (t, s, n, state, w), c in sorted(counts.items())])
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None):
+    parser = JsonArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="mode", required=True)
     g = subs.add_parser("group")
     g.add_argument("pid", type=int)
@@ -186,20 +229,20 @@ def main():
     w.add_argument("pid", type=int)
     w.add_argument("--samples", type=int, default=5)
     w.add_argument("--interval", type=float, default=0.5)
-    args = parser.parse_args()
-    for k, v in vars(args).items():
-        if k != "mode" and v is not None and (not math.isfinite(v) or v <= 0):
-            parser.error(k + " must be finite and positive")
-    try:
-        if args.mode == "capture":
-            capture(args)
-        elif args.mode == "group":
-            group(args.pid)
-        else:
-            wait_samples(args)
-    except OSError as e:
-        parser.exit(1, str(e) + "\n")
+    args = parser.parse_args(argv)
+    for name, value in vars(args).items():
+        if isinstance(value, (int, float)) and (
+            value <= 0 or isinstance(value, float) and not math.isfinite(value)
+        ):
+            parser.error(name + " must be finite and positive")
+    if args.mode == "capture":
+        if not math.isfinite(args.seconds / args.interval):
+            parser.error("seconds / interval must be finite")
+        return run_sampling(capture, args)
+    if args.mode == "group":
+        return run_sampling(group, args.pid)
+    return run_sampling(wait_samples, args)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -1,20 +1,20 @@
 """Sample the visible cgroup v2 ancestors of one PID on the local host."""
-import argparse
 import math
 import re
 import time
 from pathlib import Path
 
-from observe import PROC, emit, stat
+import observe
+from observe import JsonArgumentParser, SamplingError, emit, run_sampling, stat
 
 
 def location(pid):
-    target = PROC / str(pid)
+    target = observe.PROC / str(pid)
     member = next((s[3:] for s in (target / "cgroup").read_text().splitlines()
                    if s.startswith("0::")), None)
     if member is None or not member.startswith("/") or ".." in Path(member).parts:
-        raise ValueError("no visible unified cgroup path in this namespace")
-    for line in (PROC / "self/mountinfo").read_text().splitlines():
+        raise SamplingError("cgroup_unavailable", "no visible unified cgroup path in this namespace")
+    for line in (observe.PROC / "self/mountinfo").read_text().splitlines():
         mount, fs = line.split(" - ", 1)
         if fs.split()[0] != "cgroup2":
             continue
@@ -24,7 +24,7 @@ def location(pid):
             leaf = point / Path(member).relative_to(root)
             if leaf.is_dir():
                 return leaf, point
-    raise ValueError("target cgroup is outside the visible cgroup2 mount")
+    raise SamplingError("cgroup_unavailable", "target cgroup is outside the visible cgroup2 mount")
 
 
 def read(path, name):
@@ -52,32 +52,38 @@ def measure(leaf, mount):
         path = path.parent
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("pid", type=int)
-    p.add_argument("--seconds", type=float, default=2)
-    args = p.parse_args()
-    if not math.isfinite(args.seconds) or args.seconds <= 0:
-        p.error("seconds must be finite and positive")
-    target = PROC / str(args.pid)
+def sample_limits(pid, seconds):
+    target = observe.PROC / str(pid)
     try:
         start = stat(target)["start"]
-        scope = location(args.pid)
+        scope = location(pid)
         before = measure(*scope)
         begin = time.monotonic()
-        time.sleep(args.seconds)
+        time.sleep(seconds)
         after = measure(*scope)
-        if start != stat(target)["start"] or location(args.pid) != scope:
-            p.exit(1, "target changed during observation\n")
-        for level, values in after.items():
-            for key in ("cpu.stat", "memory.events"):
-                old = before[level][key]
-                values[key + ".delta"] = {k: v - old[k] for k, v in values.pop(key).items()
-                                          if k in old}
-        emit(dict(pid=args.pid, seconds=round(time.monotonic()-begin, 3), levels=after))
-    except (OSError, ValueError) as e:
-        p.exit(1, str(e) + "\n")
+        if start != stat(target)["start"] or location(pid) != scope:
+            raise SamplingError("target_changed", "target changed identity or cgroup during observation")
+    except FileNotFoundError as error:
+        raise SamplingError("target_unavailable", str(error)) from error
+    for level, values in after.items():
+        for key in ("cpu.stat", "memory.events"):
+            old = before[level][key]
+            values[key + ".delta"] = {k: v - old[k] for k, v in values.pop(key).items()
+                                      if k in old}
+    emit(dict(pid=pid, seconds=round(time.monotonic() - begin, 3), levels=after))
+
+
+def main(argv=None):
+    p = JsonArgumentParser(description=__doc__)
+    p.add_argument("pid", type=int)
+    p.add_argument("--seconds", type=float, default=2)
+    args = p.parse_args(argv)
+    if args.pid <= 0:
+        p.error("pid must be positive")
+    if not math.isfinite(args.seconds) or args.seconds <= 0:
+        p.error("seconds must be finite and positive")
+    return run_sampling(sample_limits, args.pid, args.seconds)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

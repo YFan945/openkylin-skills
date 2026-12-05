@@ -54,6 +54,7 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 |----------|----------|------|
 | [linux-log-analysis](linux-log-analysis/SKILL.en.md) | Read-only analysis of systemd journal, syslog, and login events | ✅ Completed |
 | `linux-process` | Process inspection and killing | ⏳ Planned |
+| [linux-process-sampling](linux-process-sampling/README.md) | Sample process-tree memory and activity, thread waits, and cgroup limits | ✅ Completed |
 | `linux-cron` | crontab scheduled tasks | ⏳ Planned |
 
 ### Browser and Web
@@ -87,11 +88,11 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 | Disk and Storage | 3 |
 | Network | 2 |
 | Hardware Control | 1 |
-| Logs and Monitoring | 3 |
+| Logs and Monitoring | 4 |
 | Browser and Web | 1 |
 | Desktop Graphics | 1 |
 | Desktop Session & Unattended RPA | 4 |
-| **Total** | **24** |
+| **Total** | **25** |
 
 ---
 

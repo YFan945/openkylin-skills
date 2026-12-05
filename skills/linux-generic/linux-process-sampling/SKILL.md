@@ -20,7 +20,7 @@ description: 在 openKylin 或 Linux 上采样指定应用及子进程的资源�
 
 ## 执行流程
 
-在运行目标应用的 Linux 实例中确认 PID。用户只给出名称时，可用 `ps -eo pid,ppid,user,lstart,comm` 定位；有多个候选时先确认目标。进入本技能的安装目录，将下列命令中的 `PID` 替换为实际编号，按问题选择一条执行。
+在运行目标应用的 Linux 实例中确认 PID。用户只给出名称时，可用 `ps -eo pid,ppid,user,lstart,comm` 定位；有多个候选时先确认目标。按问题选择下列内置采样命令，将 `PID` 替换为实际编号。从其他目录执行时，使用已安装技能中 `scripts/` 的绝对路径。
 
 | 采样命令 | 如何读结果 |
 |---|---|
@@ -35,7 +35,7 @@ description: 在 openKylin 或 Linux 上采样指定应用及子进程的资源�
 
 ## 输出产物
 
-结果写入标准输出。`group` 和 `limits.py` 各输出一个 JSON 对象，`wait` 输出 JSON 数组，`capture` 每行输出一个 JSON 对象。回答中给出目标、采样范围、单位及支持判断的字段。用户要求核实技能调用时，附实际执行的命令和对应的原始输出片段。
+结果写入标准输出。`group` 和 `limits.py` 各输出一个 JSON 对象，`wait` 输出 JSON 数组，`capture` 每行输出一个 JSON 对象。退出码非零时读取 `error.code` 和 `error.message`；若 `capture` 在采样途中失败，已输出的行只覆盖失败前的窗口。字段和退出码见 [接口文档](README.md)。回答中给出目标、采样范围、单位及支持判断的字段。用户要求核实技能调用时，附实际执行的命令和对应的原始输出片段。
 
 ## 注意事项
 
