@@ -22,7 +22,7 @@ Generic capabilities related to openKylin/Linux systems, helping Agents operate 
 ### Service Management
 | Skill | Description | Status |
 |----------|----------|------|
-| `linux-systemd` | systemd service start/stop and status | ⏳ Planned |
+| [linux-systemd](linux-systemd/SKILL.md) | Read-only systemd service inspection and Plan-Confirm controlled start/stop/restart/reload | Implemented with 38 tests (pending openKylin VM verification) |
 | `linux-service` | Legacy init.d service management | ⏳ Planned |
 
 ### Users and Permissions

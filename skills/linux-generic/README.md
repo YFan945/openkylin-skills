@@ -22,7 +22,7 @@
 ### 服务管理
 | 技能名称 | 功能描述 | 状态 |
 |----------|----------|------|
-| `linux-systemd` | systemd 服务启停、状态查看 | ⏳ 待开发 |
+| [linux-systemd](linux-systemd/SKILL.md) | systemd 服务只读巡检与基于 Plan-Confirm 安全框架的受控启停/重启/重载 | 已完成源码、安全基线与 38 项单测（待 openKylin 真机实测） |
 | `linux-service` | 传统 init.d 服务管理 | ⏳ 待开发 |
 
 ### 用户与权限

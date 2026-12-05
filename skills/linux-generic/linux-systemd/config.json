@@ -1,0 +1,101 @@
+{
+  "name": "linux-systemd",
+  "display_name": "systemd 服务管理",
+  "description": "openKylin/Linux systemd 服务只读巡检与基于 Plan-Confirm 安全框架的受控启停/重启/重载（支持 TOCTOU 状态漂移拦截与回读核验）",
+  "version": "0.2.0",
+  "author": "openKylin Community",
+  "license": "MulanPSL-2.0",
+  "tags": [
+    "linux",
+    "systemd",
+    "systemctl",
+    "服务管理",
+    "plan-confirm",
+    "安全基线",
+    "openKylin"
+  ],
+  "entry": "scripts/main.py",
+  "requires": {
+    "os": "openKylin 2.0+ / 3.0+（或使用 systemd 的 Linux 发行版）",
+    "python": ">=3.9",
+    "commands": [
+      "python3",
+      "systemctl"
+    ],
+    "privileges": "只读查询和 user 级受控变更无需 root；绝不静默提权，不使用 sudo 或密码提示"
+  },
+  "policy": {
+    "default_scope": "user",
+    "allowed_scopes": [
+      "user",
+      "system"
+    ],
+    "allowed_mutations": [
+      "start",
+      "stop",
+      "restart",
+      "reload"
+    ],
+    "allow_unlisted_user_units": true,
+    "user_unit_allowlist": [],
+    "allow_unlisted_system_units": false,
+    "system_unit_allowlist": [],
+    "protected_units": [
+      "systemd-*",
+      "dbus*",
+      "polkit*",
+      "NetworkManager*",
+      "networkd-dispatcher*",
+      "wpa_supplicant*",
+      "ssh.service",
+      "sshd.service",
+      "ssh@*",
+      "sshd@*",
+      "openssh-server*",
+      "lightdm*",
+      "gdm*",
+      "sddm*",
+      "display-manager.service",
+      "ukui-*",
+      "kylin-wlcom*",
+      "kylin-session*",
+      "kylin-display*",
+      "kylin-greeter*",
+      "peony*",
+      "getty*",
+      "serial-getty*",
+      "user@*",
+      "user-runtime-dir@*",
+      "udevd*",
+      "firewalld*",
+      "ufw*",
+      "apparmor*",
+      "auditd*",
+      "cron.service",
+      "rsyslog*",
+      "multipathd*",
+      "lvm2-*",
+      "cryptsetup*"
+    ],
+    "plan_ttl_default_sec": 180,
+    "plan_ttl_min_sec": 30,
+    "plan_ttl_max_sec": 600,
+    "read_timeout_default_sec": 10,
+    "mutation_timeout_default_sec": 15,
+    "timeout_max_sec": 30,
+    "max_output_bytes": 262144,
+    "list_limit_default": 50,
+    "list_limit_max": 200,
+    "state_dir": "~/.local/state/openkylin-skills/linux-systemd",
+    "audit_file": "~/.local/state/openkylin-skills/linux-systemd/audit.jsonl",
+    "max_stored_nonces": 500
+  },
+  "exit_codes": {
+    "0": "查询成功、计划已生成、verify-host 探测完成（含非 Linux 的 partial），或受控执行与回读达标",
+    "1": "系统命令执行失败、总线不可用、超时、服务状态不满足前提（如对非 active 服务 reload），或执行后回读未达预期终态（status=partial）",
+    "2": "参数无效、输入防线拦截、服务不支持动作（如 CanReload=no），或检测到模型 --yes/--force 绕过尝试",
+    "3": "当前平台非 Linux 或缺少 systemctl",
+    "4": "缺少宿主确认门禁（已降级 export_only）、未确认、回执无效、计划过期/已消耗，或防重放状态损坏（fail-closed）",
+    "5": "安全策略拒绝（受保护服务/别名命中黑名单/未在白名单）、TOCTOU 状态漂移中止或系统权限不足"
+  }
+}
