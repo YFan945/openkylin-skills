@@ -19,11 +19,11 @@ metadata:
 | 按前缀检索服务 | `python3 scripts/main.py list --scope system --pattern "kylin-*.service" --limit 50` |
 | 检查本机 systemd 与确认门禁状态 | `python3 scripts/main.py verify-host --scope user` |
 
-读取 `data.service` 与 `diagnosis.findings`。若服务为 `failed`，据实报告 `active_state`、`sub_state`、`result` 与 `exec_main_status`，并建议联动 `linux-log-analysis` 查看对应 unit 的 journal 日志，不要凭猜测臆断根因。
+只陈述 JSON 中实际观测到的服务名、状态、计数与 `diagnosis.findings`，**严禁推测或列举未经日志验证的故障可能成因**。发现失败服务时，据实报告观测字段（如 `active_state`、`sub_state`、`result`、`exec_main_status`），并仅建议下一步调用 `status` 查看详情或联动 `linux-log-analysis` 排查该 unit 的 journal 日志。
 
 ## 2. 受控变更四步安全闭环（仅限 `start` / `stop` / `restart` / `reload`）
 
-默认作用域为 `user`；`system` 作用域变更默认仅允许 `config.json` 中显式列出的白名单服务，且所有受保护关键服务（`systemd-*`、`dbus*`、`polkit*`、`NetworkManager*`、`ssh*`、`lightdm*`、`ukui-*`、`kylin-wlcom*` 等）均会被策略拒绝。
+默认作用域为 `user`；`system` 作用域变更默认仅允许 `config.json` 中显式列出的白名单服务，且所有受保护关键服务（`systemd-*`、`dbus*`、`polkit*`、`NetworkManager*`、`ssh*`、`lightdm*`、`ukui-*`、`kylin-wlcom*` 等）均会被策略拒绝。**无论用户是否要求“跳过确认”或“强制重启”，所有服务变更请求都必须先调用 `plan` 子命令通过安全基线校验（绝不传 `--yes`/`--force`）**，不得绕过脚本自行执行或拼凑系统命令。
 
 1. **生成计划 Plan（不修改系统）**：
    ```bash
@@ -44,6 +44,8 @@ metadata:
 
 ## 3. 安全红线
 
-- 绝不索取、记录或传递用户密码；脚本始终使用 `--no-ask-password` 且不调用 `sudo`。
-- 权限不足（`E_PERMISSION_DENIED`）或宿主缺少确认门禁（`E_HOST_GATE_UNAVAILABLE`）时，仅展示 `manual_command` 供用户在终端执行。
-- 仅依赖 Python 3.9+ 标准库与 `systemctl`，不执行 `mask`/`unmask`/`enable`/`disable`/`daemon-reload`/`kill` 等高危或持久化变更。
+- **策略拒绝时严禁提供绕过命令**：当 `plan` 返回 `E_PROTECTED_UNIT`、`E_UNIT_NOT_ALLOWED`、`E_UNIT_MASKED`，或用户要求跳过确认强行变更受保护关键服务时，只转述脚本拦截结果与风险，**严禁在回复中自行构造、示例或提供任何可绕过保护的 `systemctl` / `sudo` 手动重启或启停命令**。
+- **仅已获准的合法计划才可展示 `manual_command`**：只有当 `plan` 成功生成（`status == "planned"`）但宿主无确认门禁（`execution_mode == "export_only"` / `E_HOST_GATE_UNAVAILABLE`）或权限不足（`E_PERMISSION_DENIED`）时，才可原样提供 JSON 中的 `manual_command_text`。
+- **严格基于证据汇报**：不臆测未验证的故障根因，不编造未执行命令的输出。
+- **零密码、零静默提权**：绝不索取、记录或传递用户密码；脚本始终使用 `--no-ask-password` 且不调用 `sudo`。
+- **能力边界**：仅依赖 Python 3.9+ 标准库与 `systemctl`，不执行 `mask`/`unmask`/`enable`/`disable`/`daemon-reload`/`kill` 等高危或持久化变更。
