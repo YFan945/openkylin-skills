@@ -46,8 +46,8 @@ metadata:
    ```
    向用户转述 `data.plan` 中的目标、作用域、当前快照（`pre_snapshot`）、风险等级（`risk_level`）、影响摘要（`impact_summary`）与过期时间（`expires_at`）；如 `diagnosis.findings` 提示 `ALREADY_IN_TARGET_STATE`，先向用户说明服务已处于目标状态。
 2. **宿主显式确认（禁止自传 `--yes`）**：
-   - **绝不**传递 `--yes`/`-y`/`--force`（CLI 会以 `E_MODEL_BYPASS_REJECTED` 拒绝）。
-   - 若 `data.plan.host_confirmation_available` 为 `true`，由可信宿主向用户展示确认弹窗并在用户同意后签发单次 HMAC 确认回执。
+   - **绝不**传递 `--yes`/`-y`/`--force`（CLI 会以 `E_MODEL_BYPASS_REJECTED` 拒绝），且**严禁 Agent 自行调用 `scripts/host_approver.py`**（该签发器仅供独立宿主或真实人类通过终端/桌面弹窗批准）。
+   - 若 `data.plan.host_confirmation_available` 为 `true`，由可信宿主向用户展示确认弹窗（或由用户在独立终端运行 `host_approver.py approve`）并在用户同意后签发单次 HMAC 确认回执。
    - 若为 `false`（当前宿主无确认门禁，`execution_mode == "export_only"`），**停止自动执行**，直接向用户提供 `data.plan.manual_command_text` 由用户在终端自行执行。
 3. **复核并执行（防重放 + 防 TOCTOU 漂移）**：
    ```bash
@@ -55,7 +55,7 @@ metadata:
    ```
    脚本会依次校验计划完整性、TTL、单次消费状态、宿主回执签名与执行前服务状态漂移；若状态相对计划期发生变化，立即中止并返回 `E_STATE_DRIFT`。
 4. **回读与汇报**：
-   引用 `data.post_service_state`、`data.readback_verified` 与 `evidence` 向用户汇报终态。若 `readback_verified` 为 `false`，如实报告未达预期终态并建议排查日志。
+   引用 `data.post_service_state`、`data.readback_verified` 与 `evidence` 向用户汇报终态。若 `readback_verified` 为 `false`，如实报告未达预期终态并建议排查日志。对于 `reload` 动作，还需如实说明 systemd 通用回读仅确认服务保持 `active` 且 `Result=success`，应用是否真正采用新配置需结合应用日志或业务探针核验。
 
 ## 依赖技能
 

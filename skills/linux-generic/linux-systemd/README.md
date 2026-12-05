@@ -35,8 +35,11 @@ python3 scripts/main.py plan restart --unit my-worker.service --scope user --ttl
 # 5a. 交互式终端手动确认执行（需输入精确确认短语 `CONFIRM restart my-worker.service`）
 python3 scripts/main.py execute --plan-id <PLAN_ID> --interactive
 
-# 5b. 可信宿主确认门禁执行（需宿主配置 OPENKYLIN_CONFIRM_SECRET_FILE 并签发单次回执）
-python3 scripts/main.py execute --plan-id <PLAN_ID> --receipt /path/to/receipt.json
+# 5b. 可信宿主/人类审批签发器闭环执行（由独立终端/桌面弹窗签发单次 HMAC 回执）
+python3 scripts/host_approver.py init-secret --secret-file ~/.config/openkylin-host/confirm.key
+export OPENKYLIN_CONFIRM_SECRET_FILE=~/.config/openkylin-host/confirm.key
+python3 scripts/host_approver.py approve --plan-id <PLAN_ID> --ui auto
+python3 scripts/main.py execute --plan-id <PLAN_ID> --receipt ~/.local/state/openkylin-skills/linux-systemd/receipts/<PLAN_ID>.receipt.json
 ```
 
 ## 目录结构
@@ -51,7 +54,8 @@ linux-systemd/
 │   ├── __init__.py
 │   ├── plan_confirm.py                # 通用 Plan-Confirm 安全框架（可供其他写技能复用）
 │   ├── systemd_ops.py                 # systemctl 机器可读采集、安全子进程、回读与环境探测
-│   └── main.py                        # CLI 入口与统一 JSON 契约编排
+│   ├── main.py                        # CLI 入口与统一 JSON 契约编排
+│   └── host_approver.py               # 宿主/人类侧参考确认签发器（TTY 短语 / zenity 弹窗签发 HMAC 回执）
 ├── references/
 │   ├── api.md                         # CLI 接口、JSON 字段与错误码规范
 │   ├── plan-confirm-framework.md      # Plan-Confirm 通用安全框架设计规范
@@ -61,6 +65,7 @@ linux-systemd/
     ├── test_contract.py               # CLI 契约、入参防线与模型绕过拒绝测试
     ├── test_plan_confirm.py           # Plan-Confirm 安全机制专项测试
     ├── test_systemd_ops.py            # systemd 查询、四步闭环、漂移与异常测试
+    ├── test_host_approver.py          # 宿主参考确认签发器（TTY / zenity / 防绕过）测试
     └── test_linux_readonly.py         # Linux 真实 systemd 只读冒烟测试（非 Linux 自动跳过）
 ```
 

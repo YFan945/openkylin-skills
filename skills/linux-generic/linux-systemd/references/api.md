@@ -72,7 +72,10 @@ python3 scripts/main.py inspect-plan --plan-id HEX32
 2. **`list`**：`scope`、`state_filter`、`pattern`、`format_used`（`json` 或 `plain`）、`total_matched`、`returned_count`、`truncated`、`failed_count`、`failed_units`、`failed_units_truncated`、`services`。
 3. **`verify-host`**：`platform`、`os_release`、`systemctl_available`、`systemd_version`、`systemd_major`、`json_list_supported`、`scope`、`scope_manager_state`、`current_uid`、`is_root`、`host_confirmation_gate`、`recommended_mode`。
 4. **`plan`**：`plan`（含 `plan_id`、`plan_digest`、`snapshot_digest`、`pre_snapshot`、`risk_level`、`impact_summary`、`expires_at`、`manual_command`、`manual_command_text`、`host_confirmation_available`、`execution_mode`）、`current_service_state`、`next_step`（若服务已处于目标状态，`diagnosis.findings` 包含 `ALREADY_IN_TARGET_STATE`）。
-5. **`execute`**：`plan_id`、`mutation`、`scope`、`unit`、`confirmation`、`drift_checked`、`pre_snapshot`、`post_service_state`、`readback_verified`、`readback_summary`、`readback_check`、`audit_recorded`、`audit_recorded_at`。
+5. **`execute`**：`plan_id`、`mutation`、`scope`、`unit`、`confirmation`、`drift_checked`、`pre_snapshot`、`post_service_state`、`readback_verified`、`readback_summary`、`readback_check`（`reload` 时额外包含 `app_config_reload_verified: false` 以明示需应用侧核验配置生效）、`audit_recorded`、`audit_recorded_at`。
+6. **宿主侧参考确认签发器（仅限独立宿主或真实人类调用，严禁 LLM 调用）**：
+   - `python3 scripts/host_approver.py init-secret --secret-file <PATH> [--rotate]`
+   - `python3 scripts/host_approver.py approve --plan-id HEX32 [--secret-file <PATH>] [--out <RECEIPT>] [--ui auto|tty|zenity] [--approver NAME]`
 
 ---
 

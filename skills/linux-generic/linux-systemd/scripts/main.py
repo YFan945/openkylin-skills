@@ -1048,8 +1048,17 @@ def dispatch(
         active_policy = policy if policy is not None else load_policy()
         parser = create_parser(active_policy)
         args = parser.parse_args(argv)
-        _check_bypass_flags(args)
         action = args.subcommand
+        phase_map = {
+            "status": "read",
+            "list": "read",
+            "verify-host": "read",
+            "plan": "plan",
+            "execute": "execute",
+            "inspect-plan": "inspect",
+        }
+        phase = phase_map.get(action, "read")
+        _check_bypass_flags(args)
         if action == "status":
             phase = "read"
             return handle_status(args, active_policy, runner=runner)

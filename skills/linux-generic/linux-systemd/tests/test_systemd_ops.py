@@ -735,6 +735,69 @@ class SystemdOpsTests(unittest.TestCase):
         self.assertEqual(len(data["failed_units"]), 20)
         self.assertTrue(data["failed_units_truncated"])
 
+    def test_reload_and_allowlisted_system_unit_positive_flows(self):
+        # 1. 真实 reload 正向闭环（含应用侧配置生效诚实边界提示）
+        pre_reload = make_show_stdout("reloadable.service", active="active", sub="running", can_reload="yes", result="success")
+        runner_reload = ScriptedRunner([
+            {"rc": 0, "stdout": pre_reload},
+            {"rc": 0, "stdout": pre_reload},
+            {"rc": 0, "stdout": ""},
+            {"rc": 0, "stdout": pre_reload},
+        ])
+        code_p, rep_p = systemd_main.dispatch(
+            ["plan", "reload", "--unit", "reloadable.service", "--scope", "user"],
+            runner=runner_reload,
+            now_fn=lambda: self.base_time,
+        )
+        self.assertEqual(code_p, 0, rep_p)
+        plan = rep_p["data"]["plan"]
+        receipt = pc.issue_host_receipt(
+            plan["plan_id"], plan["plan_digest"], self.secret, approved_at=self.base_time + timedelta(seconds=1)
+        )
+        code_e, rep_e = systemd_main.dispatch(
+            ["execute", "--plan-id", plan["plan_id"], "--receipt-json", json.dumps(receipt)],
+            runner=runner_reload,
+            now_fn=lambda: self.base_time + timedelta(seconds=3),
+        )
+        self.assertEqual(code_e, 0, rep_e)
+        self.assertTrue(rep_e["data"]["readback_verified"])
+        self.assertFalse(rep_e["data"]["readback_check"]["app_config_reload_verified"])
+        self.assertIn("应用是否已采用新配置", rep_e["data"]["readback_summary"])
+
+        # 2. 白名单 system 作用域服务正向重启闭环
+        policy = dict(systemd_main.DEFAULT_POLICY)
+        policy["system_unit_allowlist"] = ["ok-sys-demo.service"]
+        pre_sys = make_show_stdout("ok-sys-demo.service", pid=3001, inv="aaaa0000000000000000000000000001")
+        post_sys = make_show_stdout("ok-sys-demo.service", pid=3002, inv="bbbb0000000000000000000000000002")
+        runner_sys = ScriptedRunner([
+            {"rc": 0, "stdout": pre_sys},
+            {"rc": 0, "stdout": pre_sys},
+            {"rc": 0, "stdout": ""},
+            {"rc": 0, "stdout": post_sys},
+        ])
+        code_sp, rep_sp = systemd_main.dispatch(
+            ["plan", "restart", "--unit", "ok-sys-demo.service", "--scope", "system"],
+            policy=policy,
+            runner=runner_sys,
+            now_fn=lambda: self.base_time,
+        )
+        self.assertEqual(code_sp, 0, rep_sp)
+        sys_plan = rep_sp["data"]["plan"]
+        self.assertEqual(sys_plan["risk_level"], "high")
+        sys_receipt = pc.issue_host_receipt(
+            sys_plan["plan_id"], sys_plan["plan_digest"], self.secret, approved_at=self.base_time + timedelta(seconds=2)
+        )
+        code_se, rep_se = systemd_main.dispatch(
+            ["execute", "--plan-id", sys_plan["plan_id"], "--receipt-json", json.dumps(sys_receipt)],
+            policy=policy,
+            runner=runner_sys,
+            now_fn=lambda: self.base_time + timedelta(seconds=4),
+        )
+        self.assertEqual(code_se, 0, rep_se)
+        self.assertEqual(rep_se["status"], "completed")
+        self.assertTrue(rep_se["data"]["readback_verified"])
+        self.assertIn("--system", runner_sys.calls[2]["argv"])
+
 
 if __name__ == "__main__":
     unittest.main()

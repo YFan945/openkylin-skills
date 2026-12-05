@@ -35,8 +35,11 @@ python3 scripts/main.py plan restart --unit my-worker.service --scope user --ttl
 # 5a. Execute with interactive TTY confirmation (`CONFIRM restart my-worker.service`)
 python3 scripts/main.py execute --plan-id <PLAN_ID> --interactive
 
-# 5b. Execute with trusted host HMAC receipt (requires OPENKYLIN_CONFIRM_SECRET_FILE)
-python3 scripts/main.py execute --plan-id <PLAN_ID> --receipt /path/to/receipt.json
+# 5b. Execute via trusted host/human approval bridge (TTY phrase or zenity GUI dialog issues HMAC receipt)
+python3 scripts/host_approver.py init-secret --secret-file ~/.config/openkylin-host/confirm.key
+export OPENKYLIN_CONFIRM_SECRET_FILE=~/.config/openkylin-host/confirm.key
+python3 scripts/host_approver.py approve --plan-id <PLAN_ID> --ui auto
+python3 scripts/main.py execute --plan-id <PLAN_ID> --receipt ~/.local/state/openkylin-skills/linux-systemd/receipts/<PLAN_ID>.receipt.json
 ```
 
 ## Directory Structure
@@ -51,7 +54,8 @@ linux-systemd/
 │   ├── __init__.py
 │   ├── plan_confirm.py                # Reusable Plan-Confirm safety framework
 │   ├── systemd_ops.py                 # systemctl collection, safe subprocess, readback & host probing
-│   └── main.py                        # CLI entry point & unified JSON contract
+│   ├── main.py                        # CLI entry point & unified JSON contract
+│   └── host_approver.py               # Reference host/human confirmation bridge (TTY / zenity HMAC issuer)
 ├── references/
 │   ├── api.md                         # CLI interface, JSON schema & error codes
 │   ├── plan-confirm-framework.md      # Plan-Confirm framework specification
@@ -61,6 +65,7 @@ linux-systemd/
     ├── test_contract.py               # CLI contract, input validation & bypass rejection tests
     ├── test_plan_confirm.py           # Plan-Confirm security mechanism tests
     ├── test_systemd_ops.py            # systemd operations, 4-step loop, drift & error tests
+    ├── test_host_approver.py          # Reference host approver (TTY / zenity / anti-bypass) tests
     └── test_linux_readonly.py         # Real Linux systemd read-only smoke tests (auto-skipped off Linux)
 ```
 

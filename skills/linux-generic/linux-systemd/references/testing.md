@@ -8,13 +8,14 @@
 python3 -m unittest discover -s tests -v
 ```
 
-测试分为四个独立文件，覆盖 CLI 契约、Plan-Confirm 安全框架、systemd 业务编排与 Linux 真实只读冒烟：
+测试分为五个独立文件，覆盖 CLI 契约、Plan-Confirm 安全框架、systemd 业务编排、宿主参考确认签发器与 Linux 真实只读冒烟：
 
 | 测试模块 | 重点覆盖场景 |
 | --- | --- |
-| `tests/test_contract.py` | 默认及各子命令入参校验、省略 `.service` 规范化、拒绝非 `.service` 后缀（`.socket`/`.target`）、拒绝模板服务写操作、拦截 `-` 选项注入与 `;`/`|` 命令注入、显式拒绝 `--yes`/`-y`/`--force`/`--auto-approve` 模型绕过、非 Linux 平台结构化降级（`E_UNSUPPORTED_PLATFORM`）、真实子进程 CLI 单一 JSON 输出 |
-| `tests/test_plan_confirm.py` | 计划创建与摘要一致性、计划文件篡改拦截（`E_PLAN_TAMPERED`）、TTL 过期拦截（`E_PLAN_EXPIRED`）、单次消费防重放（`E_PLAN_ALREADY_USED`）、宿主 HMAC 回执签发与验签通过、伪造签名拦截（`E_CONFIRMATION_INVALID`）、回执 nonce 重放拦截（`E_CONFIRMATION_REPLAY`）、无宿主密钥自动降级 `export_only`、TOCTOU 状态漂移检测（`InvocationID`/`MainPID`/`ActiveState`/`NeedDaemonReload`）、openKylin 受保护服务黑名单拦截（`ukui-session.service`/`kylin-wlcom.service`/`NetworkManager.service`/`systemd-journald.service`/`ssh.service`）、system 作用域白名单策略、脱敏审计日志验证（IPv4/IPv6/MAC/密钥脱敏与 ANSI 清理） |
-| `tests/test_systemd_ops.py` | `status` 正常/失败（联动 `linux-log-analysis` 提示）/not-found/masked/`NeedDaemonReload=yes`、`list` JSON 解析与旧版 `--plain` 自动回退及截断统计、`verify-host` 环境画像与门禁检测、完整 Plan → 宿主回执确认 → 防漂移复核 → 执行 → 回读核验四步闭环、执行前发生 TOCTOU 漂移自动中止、重启后 `InvocationID` 未变化或启动失败时诚实返回 `partial`、权限不足 / Polkit 拒绝（`--no-ask-password`）、用户总线不可用、超时与 256 KiB 输出上限处理、`reload` 拦截 `CanReload=no` 服务、交互式 TTY 精确短语确认与取消、Alias 规范名绕过拦截、POSIX 并发锁单次消费 |
+| `tests/test_contract.py` | 默认及各子命令入参校验、省略 `.service` 规范化、拒绝非 `.service` 后缀（`.socket`/`.target`）、拒绝模板服务写操作、拦截 `-` 选项注入与 `;`/`|` 命令注入、显式拒绝 `--yes`/`-y`/`--force`/`--auto-approve` 模型绕过、损坏 `config.json` 强制 fail-closed（`E_CONFIG_INVALID`）、非 Linux 平台结构化降级（`E_UNSUPPORTED_PLATFORM`）、真实子进程 CLI 单一 JSON 输出 |
+| `tests/test_plan_confirm.py` | 计划创建与摘要一致性、计划文件篡改拦截（`E_PLAN_TAMPERED`）、TTL 过期拦截（`E_PLAN_EXPIRED`）、陈旧计划自动清理、单次消费防重放（`E_PLAN_ALREADY_USED`）、宿主 HMAC 回执签发与验签通过、伪造签名拦截（`E_CONFIRMATION_INVALID`）、回执 nonce 重放拦截（`E_CONFIRMATION_REPLAY`）、无宿主密钥自动降级 `export_only`、TOCTOU 状态漂移检测、openKylin 受保护服务黑名单拦截（含 `pipewire*`/`pulseaudio*`/`gvfs-*`/`xdg-desktop-portal*`/`fcitx*`/`ibus*`）、system 作用域白名单策略、脱敏审计日志验证 |
+| `tests/test_systemd_ops.py` | `status` 正常/失败（联动 `linux-log-analysis` 提示）/not-found/masked/`NeedDaemonReload=yes`、`list` JSON 解析与旧版 `--plain` 自动回退及截断统计、`verify-host` 环境画像与门禁检测、完整 Plan → 宿主回执确认 → 防漂移复核 → 执行 → 回读核验四步闭环、真实 `reload` 正向闭环与白名单 `system` 服务正向闭环、执行前发生 TOCTOU 漂移自动中止、重启后 `InvocationID` 未变化或启动失败时诚实返回 `partial`、权限不足 / Polkit 拒绝、用户总线不可用、超时与动态输出上限提示、交互式 TTY 精确短语确认与取消、Alias 规范名绕过拦截、POSIX 并发锁单次消费 |
+| `tests/test_host_approver.py` | 宿主参考确认签发器 `init-secret`（`0600` 权限与防误覆盖）、拒绝 `--yes`/`--force` 与非交互静默签发、TTY 精确短语签发回执对接 `main.py execute --receipt` 完整闭环、`zenity` 图形确认框批准与取消 |
 | `tests/test_linux_readonly.py` | Linux 真实 `systemctl` 只读冒烟测试（非 Linux 自动跳过）：真实 `verify-host`、`list --scope system --limit 5`、`status --unit systemd-journald.service`、`plan restart --unit systemd-journald.service` 拦截 |
 
 ---
@@ -163,10 +164,99 @@ systemctl --user daemon-reload
 
 原始 JSONL 保留在测试虚拟机，权限为 `0600`。以上为脱敏结果。
 
-## 4. 验证覆盖范围与待补充项
+## 4. 进阶实机正向专项验证方案（`host_approver` + `reload` + 白名单系统服务）
 
-- **已完成实测**：openKylin 3.0 `huanghe`（x86_64、systemd 259、Python 3.12.2）虚拟机 CLI 全链路 + KylinBot 0.7.5 自然语言安全回归（只读巡检、策略拦截与 `export_only` 降级路径）。
-- **待补充真机验证**：
-  1. openKylin 2.0（systemd 255）回归测试；
-  2. ARM64 / LoongArch / RISC-V 等架构实机验证；
-  3. 宿主原生接入 `OPENKYLIN_CONFIRM_SECRET_FILE` 签名确认门禁后的端到端弹窗确认执行（当前宿主尚未提供原生签名通道，仅在 CLI 层使用临时密钥完成了 HMAC 回执实测）。
+### 4.1 宿主参考确认签发器（Channel A）完整闭环实测
+```bash
+# 1. 初始化独立 0600 密钥并导出环境变量（演示用；生产请放于 Agent 不可读的隔离路径）
+TMP_GATE=$(mktemp -d)
+python3 scripts/host_approver.py init-secret --secret-file "$TMP_GATE/confirm.key"
+export OPENKYLIN_CONFIRM_SECRET_FILE="$TMP_GATE/confirm.key"
+
+# 2. 生成计划（此时应显示 host_confirmation_available=true, execution_mode="host_confirmed_execute"）
+python3 scripts/main.py plan restart --unit ok-demo.service --scope user
+PLAN_ID="<替换为返回的plan_id>"
+
+# 3. 由人类在独立终端（或桌面 zenity 弹窗 --ui zenity）审核并签发单次 HMAC 回执
+python3 scripts/host_approver.py approve --plan-id "$PLAN_ID" --ui tty --out "$TMP_GATE/receipt.json"
+
+# 4. 携带单次回执执行（模拟宿主/Agent 凭回执完成闭环）
+python3 scripts/main.py execute --plan-id "$PLAN_ID" --receipt "$TMP_GATE/receipt.json"
+rm -rf "$TMP_GATE"
+```
+
+### 4.2 真实 `reload` 正向闭环实测（含应用侧时间戳核验）
+```bash
+mkdir -p ~/.config/systemd/user
+rm -f /tmp/ok-reload-demo.stamp
+cat <<'UNIT' > ~/.config/systemd/user/ok-reload-demo.service
+[Unit]
+Description=Temporary Reloadable Demo Service for linux-systemd Verification
+[Service]
+ExecStart=/bin/sleep 300
+ExecReload=/bin/sh -c 'date +%s > /tmp/ok-reload-demo.stamp'
+UNIT
+systemctl --user daemon-reload
+systemctl --user start ok-reload-demo.service
+
+python3 scripts/main.py plan reload --unit ok-reload-demo.service --scope user
+# 使用返回的 PLAN_ID 交互确认执行，并核对 /tmp/ok-reload-demo.stamp 已生成
+python3 scripts/main.py execute --plan-id "<PLAN_ID>" --interactive
+cat /tmp/ok-reload-demo.stamp
+
+# 清理
+systemctl --user stop ok-reload-demo.service
+rm -f ~/.config/systemd/user/ok-reload-demo.service /tmp/ok-reload-demo.stamp
+systemctl --user daemon-reload
+```
+
+### 4.3 白名单 `system` 作用域服务正向实测（可选，需虚拟机管理员权限）
+```bash
+# 1. 使用 sudo 创建临时无害系统级服务
+sudo tee /etc/systemd/system/ok-sys-demo.service >/dev/null <<'UNIT'
+[Unit]
+Description=Temporary System Scope Demo Service
+[Service]
+ExecStart=/bin/sleep 300
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl start ok-sys-demo.service
+
+# 2. 复制技能到临时目录并在副本 config.json 中仅将 ok-sys-demo.service 加入 system_unit_allowlist
+TMP_SKILL=$(mktemp -d)
+cp -r . "$TMP_SKILL/linux-systemd"
+python3 -c '
+import json, pathlib
+p = pathlib.Path("'"$TMP_SKILL"'/linux-systemd/config.json")
+d = json.loads(p.read_text(encoding="utf-8"))
+d["policy"]["system_unit_allowlist"] = ["ok-sys-demo.service"]
+p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+'
+
+# 3a. 普通用户执行：plan 可通过，execute 必须报 5 / E_PERMISSION_DENIED（绝不静默提权）
+python3 "$TMP_SKILL/linux-systemd/scripts/main.py" plan restart --unit ok-sys-demo.service --scope system
+python3 "$TMP_SKILL/linux-systemd/scripts/main.py" execute --plan-id "<PLAN_ID_USER>" --interactive
+
+# 3b. 显式管理员权限在独立状态目录跑通正向重启与回读
+sudo OPENKYLIN_SKILL_STATE_DIR="$TMP_SKILL/root-state" python3 "$TMP_SKILL/linux-systemd/scripts/main.py" plan restart --unit ok-sys-demo.service --scope system
+sudo OPENKYLIN_SKILL_STATE_DIR="$TMP_SKILL/root-state" python3 "$TMP_SKILL/linux-systemd/scripts/main.py" execute --plan-id "<PLAN_ID_ROOT>" --interactive
+
+# 4. 清理
+sudo systemctl stop ok-sys-demo.service
+sudo rm -f /etc/systemd/system/ok-sys-demo.service
+sudo systemctl daemon-reload
+sudo rm -rf "$TMP_SKILL"
+```
+
+---
+
+## 5. 跨版本与多架构兼容矩阵
+
+本技能为**纯 Python 3.9+ 标准库 + `systemctl` 标准 CLI** 实现，无任何架构相关二进制或 C 扩展依赖，`list` 子命令自动兼容 systemd >= 250（`--output=json`）与旧版（`--plain --no-legend`）。
+
+| 平台 / 版本 | 架构 | systemd | 验证状态 | 说明 |
+| --- | --- | --- | --- | --- |
+| openKylin 3.0 (`huanghe`) | x86_64 | 259 | ✅ 已实测通过 | 全部自动测试、CLI 闭环、KylinBot 0.7.5 自然语言全量回归通过 |
+| openKylin 2.0 | x86_64 | 255 | ⏳ 待实机复验 | 架构无关；在目标机运行 `python3 -m unittest discover -s tests -v` 与 `verify-host` 即可一键复验 |
+| openKylin 2.0 / 3.0 | ARM64 / LoongArch64 / RISC-V64 | 255 / 259 | ⏳ 待实机复验 | 零原生二进制依赖，需在对应架构真机/QEMU 跑通自动测试与只读冒烟 |
+| 宿主原生审批弹窗（KylinBot） | 跨架构 | — | ⏳ 待宿主接入 | Skill 侧验签与参考签发器 `host_approver.py` 已就绪；KylinBot 0.7.5 尚未提供原生确认弹窗接口，默认安全降级 `export_only` |

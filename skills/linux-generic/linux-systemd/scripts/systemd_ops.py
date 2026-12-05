@@ -725,8 +725,14 @@ def verify_post_condition(
         return True, f"回读核验通过：服务已重启并处于 active/{sub} 状态。", check_details
 
     if action == "reload":
+        check_details["app_config_reload_verified"] = False
         if active == "active" and (not post_result or post_result == "success"):
-            return True, f"回读核验通过：服务配置重载后保持 active/{sub} 状态。", check_details
+            return (
+                True,
+                f"回读核验通过：服务配置重载后保持 active/{sub}（Result={post_result or 'success'}）；"
+                "注：systemd 通用回读仅确认服务维持运行与命令结果正常，应用是否已采用新配置请结合应用日志或业务探针核验。",
+                check_details,
+            )
         if active == "active" and post_result != "success":
             return (
                 False,

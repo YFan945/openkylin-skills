@@ -88,6 +88,9 @@
      - `plan_id` 与 `plan_digest` 精确匹配当前计划；
      - `created_at - 30s <= approved_at <= min(now + 30s, expires_at)`；
      - `nonce` 未出现在已消费列表 `used_nonces.json` 中。
+4. **独立宿主侧参考签发器（`scripts/host_approver.py`）**：
+   - 针对尚未原生实现审批弹窗的宿主（如 KylinBot 0.7.5），本技能提供独立参考签发器 `scripts/host_approver.py`，供人类操作者在独立终端（TTY 精确短语）或 openKylin 桌面环境（`zenity` 图形确认框）中审阅计划并签发单次 HMAC 回执，随后可将回执路径交回 Agent 或 CLI 执行 `execute --receipt`。
+   - 该签发器显式拦截 `--yes`/`--force` 并拒绝无 TTY 且无图形会话的静默运行，确保 LLM 无法自签回执。
 
 ---
 
