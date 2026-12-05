@@ -86,7 +86,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/check-encoding.py
 ```
 
-已在 openKylin 3.0（`huanghe`、systemd `259`、Python `3.12.2`）虚拟机完成 38/38 项自动测试（含 POSIX 并发锁单次消费）与完整 CLI 安全闭环实测，后续新增 4 项真实 systemd 只读冒烟测试（`test_linux_readonly.py`，Linux 自动运行、Windows 自动跳过），详见 [测试与验证文档](references/testing.md)。
+已在 openKylin 3.0（`huanghe`、systemd `259`、Python `3.12.2`）虚拟机完成 42/42 项自动测试（含 POSIX 并发锁单次消费与 4 项真实 systemd 只读冒烟测试）、完整 CLI 安全闭环实测及 KylinBot 0.7.5 自然语言端到端验证，详见 [测试与验证文档](references/testing.md)。
 
 ## 文档索引
 

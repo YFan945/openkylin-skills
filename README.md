@@ -100,7 +100,7 @@ openkylin-skills/
 | [linux-log-analysis](skills/linux-generic/linux-log-analysis/SKILL.md) | 只读分析系统、内核与登录日志 | ✅ 已完成 |
 | [linux-process-sampling](skills/linux-generic/linux-process-sampling/SKILL.md) | 进程树 PSS、启动卡顿时间线、线程等待与 cgroup 限流采样 | ✅ 已完成 |
 | [linux-network-diagnosis](skills/linux-generic/linux-network-diagnosis/README.md) | 本机接口、地址、路由、DNS 检查与单目标探测 | 已在 openKylin 虚拟机验证 CLI |
-| [linux-systemd](skills/linux-generic/linux-systemd/SKILL.md) | systemd 服务只读巡检与基于 Plan-Confirm 安全框架的受控启停/重启/重载 | 已在 openKylin 3.0 虚拟机验证 CLI（38 项测试全过） |
+| [linux-systemd](skills/linux-generic/linux-systemd/SKILL.md) | systemd 服务只读巡检与基于 Plan-Confirm 安全框架的受控启停/重启/重载 | ✅ 已完成（openKylin 3.0 虚拟机 42 项测试 + KylinBot 端到端全过） |
 
 ### 开发运维技能
 详见 [DevOps 技能集](skills/devops/README.md)
