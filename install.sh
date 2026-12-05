@@ -75,6 +75,7 @@ declare -A AGENT_REQUIRES_FRONTMATTER
 # ============================================================================
 AGENT=""
 LAYOUT="nested"
+LAYOUT_OVERRIDE=""
 SKILL_FILTER=()
 CATEGORY_FILTER=""
 INSTALL_ALL=false
@@ -551,7 +552,7 @@ place_skill() {
   fi
 
   # ---- Platform-specific normalisation -------------------------------------
-  if [[ "${AGENT_REQUIRES_FRONTMATTER[$AGENT]:-}" == "true" ]]; then
+  if [[ -n "$AGENT" && "${AGENT_REQUIRES_FRONTMATTER[$AGENT]:-}" == "true" ]]; then
     normalise_frontmatter "$staging" "$skill_name" "$category" || failed_files=$((failed_files + 1))
     # Remove skills-repo specific meta files from the installed copy
     rm -f "${staging}/SKILL.en.md" "${staging}/.skill-meta.json"
@@ -784,6 +785,10 @@ Options:
 
   --target <path>       Custom installation directory (overrides --agent default)
 
+  --layout <mode>       Directory layout: nested (<category>/<name>/) or flat (<name>/).
+                        Defaults to each agent's convention (e.g. use --layout flat for
+                        KylinBot 0.7.5 workspaces that scan top-level skill directories)
+
   --list                List all available skills without installing
 
   --offline <path>      Install from a local clone instead of the Gitee API
@@ -860,6 +865,13 @@ parse_args() {
         INSTALL_ALL=true; shift ;;
       --target)
         TARGET_DIR="$2"; shift 2 ;;
+      --layout)
+        LAYOUT_OVERRIDE="${2:-}"; shift
+        if [[ "$LAYOUT_OVERRIDE" != "nested" && "$LAYOUT_OVERRIDE" != "flat" ]]; then
+          error "--layout must be 'nested' or 'flat' (got: '${LAYOUT_OVERRIDE}')"
+          exit 1
+        fi
+        shift ;;
       --offline)
         OFFLINE_DIR="${2:-}"; shift
         if [[ -z "$OFFLINE_DIR" ]]; then
@@ -993,14 +1005,17 @@ resolve_target_dir() {
     exit 1
   fi
 
-  # Per-agent install layout
+  # Per-agent install layout (can be overridden via --layout)
   if [[ -n "$AGENT" && -v "AGENT_LAYOUT[$AGENT]" ]]; then
     LAYOUT="${AGENT_LAYOUT[$AGENT]}"
+  fi
+  if [[ -n "$LAYOUT_OVERRIDE" ]]; then
+    LAYOUT="$LAYOUT_OVERRIDE"
   fi
 
   # --category is only meaningful for the nested layout
   if [[ -n "$CATEGORY_FILTER" && "$LAYOUT" == "flat" ]]; then
-    warn "'${AGENT}' uses a flat layout — --category is ignored, all skills in '${CATEGORY_FILTER}' will be installed side by side."
+    warn "'${AGENT:-custom}' uses a flat layout — --category is ignored, all skills in '${CATEGORY_FILTER}' will be installed side by side."
   fi
 }
 
@@ -1113,7 +1128,7 @@ do_install() {
     echo -e "${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 
     # WorkBuddy-specific post-install notes
-    if [[ "${AGENT_REQUIRES_FRONTMATTER[$AGENT]:-}" == "true" ]]; then
+    if [[ -n "$AGENT" && "${AGENT_REQUIRES_FRONTMATTER[$AGENT]:-}" == "true" ]]; then
       if [[ ${#WARNED_MISSING_FRONTMATTER[@]} -gt 0 ]]; then
         echo ""
         info "Frontmatter auto-generated (SKILL.md had none) for ${#WARNED_MISSING_FRONTMATTER[@]} skill(s):"
