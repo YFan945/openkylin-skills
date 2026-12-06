@@ -87,5 +87,5 @@ python3 scripts/main.py inspect-plan --plan-id HEX32
 | `1` | `E_UNIT_NOT_FOUND`、`E_INVALID_STATE`、`E_USER_BUS_UNAVAILABLE`、`E_SYSTEMD_UNAVAILABLE`、`E_TIMEOUT`、`E_OUTPUT_LIMIT`、`E_COMMAND_FAILED`、`E_INVALID_OUTPUT` | 系统/服务状态异常（如对非 `active` 服务 `reload`）或回读未达预期终态（`status="partial"`），按 `diagnosis` / `errors` 排查 |
 | `2` | `E_INVALID_ARGUMENT`、`E_MODEL_BYPASS_REJECTED`、`E_ACTION_NOT_SUPPORTED` | 参数非法、拦截到 `--yes`/`--force` 绕过或服务不支持 `reload`（`CanReload=no`） |
 | `3` | `E_UNSUPPORTED_PLATFORM`、`E_TOOL_UNAVAILABLE` | 非 Linux 平台或缺少 `systemctl` |
-| `4` | `E_HOST_GATE_UNAVAILABLE`、`E_HOST_GATE_MISCONFIGURED`、`E_CONFIRMATION_REQUIRED`、`E_CONFIRMATION_INVALID`、`E_CONFIRMATION_REPLAY`、`E_PLAN_NOT_FOUND`、`E_PLAN_EXPIRED`、`E_PLAN_ALREADY_USED`、`E_PLAN_TAMPERED`、`E_STATE_CORRUPTED` | 确认门禁未就绪（降级 export_only）、计划/回执未通过校验或防重放记录损坏（fail-closed） |
+| `4` | `E_HOST_GATE_UNAVAILABLE`、`E_HOST_GATE_MISCONFIGURED`、`E_CONFIRMATION_REQUIRED`、`E_CONFIRMATION_TIMEOUT`、`E_CONFIRMATION_INVALID`、`E_CONFIRMATION_REPLAY`、`E_PLAN_NOT_FOUND`、`E_PLAN_EXPIRED`、`E_PLAN_ALREADY_USED`、`E_PLAN_TAMPERED`、`E_STATE_CORRUPTED` | 确认门禁未就绪（降级 export_only）、确认超时、计划/回执未通过校验或防重放记录损坏（fail-closed） |
 | `5` | `E_PROTECTED_UNIT`、`E_UNIT_NOT_ALLOWED`、`E_SCOPE_DENIED`、`E_UNIT_MASKED`、`E_CONFIG_INVALID`、`E_STATE_DRIFT`、`E_PERMISSION_DENIED` | 安全策略拦截（含 Alias 规范名二次校验）、策略配置损坏（fail-closed）、TOCTOU 状态漂移中止或权限不足（绝不静默提权） |

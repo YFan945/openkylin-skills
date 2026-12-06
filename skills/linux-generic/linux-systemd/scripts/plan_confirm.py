@@ -184,17 +184,38 @@ def sanitize_text(text: str, max_len: int = 512) -> str:
     return cleaned
 
 
-def _ensure_private_dir(path: Path) -> None:
-    path.mkdir(parents=True, exist_ok=True)
-    if os.name == "posix":
+def _is_posix() -> bool:
+    return os.name == "posix"
+
+
+def _ensure_private_dir(path: Path, *, chmod_existing: bool = False) -> None:
+    """确保目录存在；仅对本次新建的目录设置 0700，绝不擅自修改已有父目录权限。"""
+    missing: list[Path] = []
+    cur = path
+    while not cur.exists():
+        missing.append(cur)
+        parent = cur.parent
+        if parent == cur:
+            break
+        cur = parent
+
+    if missing:
+        path.mkdir(parents=True, exist_ok=True)
+        if _is_posix():
+            for created in reversed(missing):
+                try:
+                    os.chmod(created, 0o700)
+                except OSError:
+                    pass
+    elif chmod_existing and _is_posix():
         try:
             os.chmod(path, 0o700)
         except OSError:
             pass
 
 
-def _atomic_write_json(path: Path, payload: Any) -> None:
-    _ensure_private_dir(path.parent)
+def _atomic_write_json(path: Path, payload: Any, *, chmod_existing_parent: bool = False) -> None:
+    _ensure_private_dir(path.parent, chmod_existing=chmod_existing_parent)
     tmp_name = f".{path.name}.{secrets.token_hex(6)}.tmp"
     tmp_path = path.parent / tmp_name
     encoded = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -207,7 +228,7 @@ def _atomic_write_json(path: Path, payload: Any) -> None:
         os.fsync(fd)
     finally:
         os.close(fd)
-    if os.name == "posix":
+    if _is_posix():
         try:
             os.chmod(tmp_path, 0o600)
         except OSError:

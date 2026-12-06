@@ -4,7 +4,9 @@ from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
+import shlex
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -167,6 +169,120 @@ class HostApproverTests(unittest.TestCase):
         self.assertEqual(ok_res["data"]["approver"], "host-zenity-gui")
         self.assertIn("--no-markup", captured_argv)
         self.assertTrue(Path(ok_res["data"]["receipt_file"]).is_file())
+
+    def test_zenity_runtime_error_and_timeout_return_structured_errors(self):
+        host_approver.dispatch(["init-secret", "--secret-file", str(self.secret_file)])
+        runner = ScriptedRunner([{"rc": 0, "stdout": make_show_stdout("demo.service")}])
+        _, plan_rep = systemd_main.dispatch(
+            ["plan", "stop", "--unit", "demo.service"],
+            runner=runner,
+            now_fn=lambda: self.base_time,
+        )
+        plan_id = plan_rep["data"]["plan"]["plan_id"]
+
+        # 1. zenity 显示连接失败（非 0/1/5 退出码）不得误报为用户拒绝
+        code_err, res_err = host_approver.dispatch(
+            ["approve", "--plan-id", plan_id, "--ui", "zenity"],
+            now_fn=lambda: self.base_time + timedelta(seconds=2),
+            zenity_runner=lambda _argv: (255, "Gtk-WARNING: cannot open display"),
+        )
+        self.assertEqual(code_err, 4, res_err)
+        self.assertEqual(res_err["errors"][0]["code"], "E_HOST_GATE_UNAVAILABLE")
+        self.assertIn("cannot open display", res_err["errors"][0]["message"])
+
+        # 2. zenity 退出码 5 或 subprocess.TimeoutExpired 必须返回结构化 E_CONFIRMATION_TIMEOUT
+        code_to5, res_to5 = host_approver.dispatch(
+            ["approve", "--plan-id", plan_id, "--ui", "zenity"],
+            now_fn=lambda: self.base_time + timedelta(seconds=3),
+            zenity_runner=lambda _argv: 5,
+        )
+        self.assertEqual(code_to5, 4, res_to5)
+        self.assertEqual(res_to5["errors"][0]["code"], "E_CONFIRMATION_TIMEOUT")
+
+        def raise_timeout(_argv):
+            raise subprocess.TimeoutExpired(cmd="zenity", timeout=180)
+
+        code_to_exc, res_to_exc = host_approver.dispatch(
+            ["approve", "--plan-id", plan_id, "--ui", "zenity"],
+            now_fn=lambda: self.base_time + timedelta(seconds=4),
+            zenity_runner=raise_timeout,
+        )
+        self.assertEqual(code_to_exc, 4, res_to_exc)
+        self.assertEqual(res_to_exc["errors"][0]["code"], "E_CONFIRMATION_TIMEOUT")
+
+    def test_existing_parent_dir_not_chmodded_and_spaced_paths_are_shell_quoted(self):
+        # 1. 在已存在的目录写入密钥和回执时，绝不能 chmod 该已有目录；新建子目录则设 0700
+        existing_shared_dir = Path(self.tmpdir.name) / "shared dir with space"
+        existing_shared_dir.mkdir(parents=True, exist_ok=True)
+        spaced_secret = existing_shared_dir / "my host.key"
+        spaced_receipt = existing_shared_dir / "my receipt.json"
+
+        chmod_calls = []
+        real_chmod = os.chmod
+
+        def spy_chmod(path, mode):
+            chmod_calls.append((Path(path), mode))
+            if os.name == "posix":
+                real_chmod(path, mode)
+
+        with (
+            mock.patch.object(pc, "_is_posix", return_value=True),
+            mock.patch.object(host_approver, "_is_posix", return_value=True),
+            mock.patch.object(pc.os, "chmod", side_effect=spy_chmod),
+            mock.patch.object(host_approver.os, "chmod", side_effect=spy_chmod),
+        ):
+            code_init, init_res = host_approver.dispatch(["init-secret", "--secret-file", str(spaced_secret)])
+            self.assertEqual(code_init, 0, init_res)
+            self.assertNotIn(existing_shared_dir, [p for p, _ in chmod_calls])
+            self.assertIn((spaced_secret, 0o600), chmod_calls)
+
+            # 检查 usage_hint 对含空格路径正确加引号
+            usage_tokens = shlex.split(init_res["data"]["usage_hint"])
+            self.assertEqual(usage_tokens, ["export", f"{pc.ENV_CONFIRM_SECRET_FILE}={spaced_secret}"])
+
+            chmod_calls.clear()
+            runner = ScriptedRunner([{"rc": 0, "stdout": make_show_stdout("demo.service")}])
+            _, plan_rep = systemd_main.dispatch(
+                ["plan", "restart", "--unit", "demo.service"],
+                runner=runner,
+                now_fn=lambda: self.base_time,
+            )
+            plan_id = plan_rep["data"]["plan"]["plan_id"]
+            code_app, app_res = host_approver.dispatch(
+                [
+                    "approve",
+                    "--plan-id",
+                    plan_id,
+                    "--secret-file",
+                    str(spaced_secret),
+                    "--out",
+                    str(spaced_receipt),
+                    "--ui",
+                    "tty",
+                ],
+                now_fn=lambda: self.base_time + timedelta(seconds=5),
+                input_fn=lambda _: "CONFIRM restart demo.service",
+                is_tty=True,
+            )
+            self.assertEqual(code_app, 0, app_res)
+            self.assertNotIn(existing_shared_dir, [p for p, _ in chmod_calls])
+
+            # 检查 next_command 对含空格回执路径正确加引号
+            next_tokens = shlex.split(app_res["data"]["next_command"])
+            self.assertEqual(
+                next_tokens,
+                ["python3", "scripts/main.py", "execute", "--plan-id", plan_id, "--receipt", str(spaced_receipt)],
+            )
+
+            # 2. 对尚不存在的新目录，新建时应设为 0700
+            chmod_calls.clear()
+            new_nested_dir = existing_shared_dir / "brand_new_subdir"
+            new_secret = new_nested_dir / "k.key"
+            code_new, new_res = host_approver.dispatch(["init-secret", "--secret-file", str(new_secret)])
+            self.assertEqual(code_new, 0, new_res)
+            self.assertNotIn(existing_shared_dir, [p for p, _ in chmod_calls])
+            self.assertIn((new_nested_dir, 0o700), chmod_calls)
+            self.assertIn((new_secret, 0o600), chmod_calls)
 
 
 if __name__ == "__main__":

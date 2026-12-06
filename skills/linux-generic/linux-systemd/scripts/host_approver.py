@@ -17,10 +17,11 @@ import json
 import os
 from pathlib import Path
 import secrets
+import shlex
 import shutil
 import subprocess
 import sys
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Optional, Union
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPTS_DIR.parent
@@ -36,6 +37,7 @@ from plan_confirm import (  # noqa: E402
     PlanStore,
     _atomic_write_json,
     _ensure_private_dir,
+    _is_posix,
     issue_host_receipt,
     load_host_secret,
     resolve_state_dir,
@@ -90,7 +92,7 @@ def _write_secret_file(path: Path, secret_bytes: bytes, *, overwrite: bool = Fal
         os.fsync(fd)
     finally:
         os.close(fd)
-    if os.name == "posix":
+    if _is_posix():
         os.chmod(path, 0o600)
 
 
@@ -111,7 +113,7 @@ def _format_plan_summary(plan: dict[str, Any]) -> str:
 def _confirm_via_zenity(
     plan: dict[str, Any],
     *,
-    zenity_runner: Optional[Callable[[list[str]], int]] = None,
+    zenity_runner: Optional[Callable[[list[str]], Union[int, tuple[int, str]]]] = None,
 ) -> tuple[bool, str]:
     zenity_bin = shutil.which("zenity", path=SAFE_GUI_PATH)
     if zenity_runner is None and not zenity_bin:
@@ -132,12 +134,50 @@ def _confirm_via_zenity(
         "--cancel-label=拒绝取消",
         "--no-markup",
     ]
-    if zenity_runner is not None:
-        rc = zenity_runner(argv)
-    else:
-        proc = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=180, check=False)
-        rc = proc.returncode
-    return (rc == 0), "host-zenity-gui"
+    stderr_text = ""
+    try:
+        if zenity_runner is not None:
+            res = zenity_runner(argv)
+            if isinstance(res, tuple):
+                rc, stderr_text = int(res[0]), str(res[1] or "")
+            else:
+                rc = int(res)
+        else:
+            proc = subprocess.run(
+                argv,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=180,
+                check=False,
+            )
+            rc = proc.returncode
+            stderr_text = proc.stderr or ""
+    except subprocess.TimeoutExpired as exc:
+        raise PlanConfirmError("E_CONFIRMATION_TIMEOUT", "图形确认弹窗等待超时，未签发回执", exit_code=4) from exc
+    except OSError as exc:
+        raise PlanConfirmError(
+            "E_HOST_GATE_UNAVAILABLE",
+            f"启动图形确认弹窗失败：{sanitize_text(str(exc), max_len=160)}",
+            exit_code=4,
+        ) from exc
+
+    if rc == 0:
+        return True, "host-zenity-gui"
+    if rc == 1:
+        return False, "host-zenity-gui"
+    if rc == 5:
+        raise PlanConfirmError("E_CONFIRMATION_TIMEOUT", "图形确认弹窗超时未响应，未签发回执", exit_code=4)
+
+    detail = sanitize_text(stderr_text.strip(), max_len=160)
+    suffix = f"：{detail}" if detail else ""
+    raise PlanConfirmError(
+        "E_HOST_GATE_UNAVAILABLE",
+        f"图形确认弹窗异常退出（exit={rc}），未签发回执{suffix}",
+        exit_code=4,
+    )
 
 
 def _confirm_via_tty(
@@ -182,7 +222,7 @@ def handle_init_secret(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             "permissions": "0600",
             "key_bytes": len(secret_hex),
             "env_var": ENV_CONFIRM_SECRET_FILE,
-            "usage_hint": f"export {ENV_CONFIRM_SECRET_FILE}={target}",
+            "usage_hint": f"export {ENV_CONFIRM_SECRET_FILE}={shlex.quote(str(target))}",
             "security_note": (
                 "生产部署时请将密钥文件保存在独立宿主进程可读、Agent shell/文件工具不可读的隔离路径，"
                 "防止同 UID 下被提示词注入的 Agent 直接读取密钥。"
@@ -199,7 +239,7 @@ def handle_approve(
     now_fn: Optional[Callable[[], Any]] = None,
     input_fn: Callable[[str], str] = input,
     is_tty: Optional[bool] = None,
-    zenity_runner: Optional[Callable[[list[str]], int]] = None,
+    zenity_runner: Optional[Callable[[list[str]], Union[int, tuple[int, str]]]] = None,
 ) -> tuple[int, dict[str, Any]]:
     _check_bypass(args)
     if not isinstance(args.plan_id, str) or not PLAN_ID_RE.fullmatch(args.plan_id):
@@ -269,7 +309,10 @@ def handle_approve(
             "approver": approver_name,
             "approved_at": receipt["approved_at"],
             "receipt_file": str(out_path),
-            "next_command": f"python3 scripts/main.py execute --plan-id {plan['plan_id']} --receipt {out_path}",
+            "next_command": (
+                f"python3 scripts/main.py execute --plan-id {plan['plan_id']} "
+                f"--receipt {shlex.quote(str(out_path))}"
+            ),
         },
         "errors": [],
     }
@@ -306,7 +349,7 @@ def dispatch(
     now_fn: Optional[Callable[[], Any]] = None,
     input_fn: Callable[[str], str] = input,
     is_tty: Optional[bool] = None,
-    zenity_runner: Optional[Callable[[list[str]], int]] = None,
+    zenity_runner: Optional[Callable[[list[str]], Union[int, tuple[int, str]]]] = None,
 ) -> tuple[int, dict[str, Any]]:
     action: Optional[str] = None
     try:
