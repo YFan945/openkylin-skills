@@ -155,7 +155,7 @@ BASE=40（最低转速），START=60（起调温度），MAX=75（满速温度�
 
 ## 依赖技能
 
-- `linux-systemd`（可选联动）：管理员在终端手动安装并启用 `blaze-fan.service` 实现开机自启后，可调用 `linux-systemd` 进行只读状态巡检及受控启停/重启/重载（`linux-systemd` 不执行单元文件安装与 `enable` 持久化变更）
+- `linux-systemd`：安装 systemd 服务实现开机自启
 
 ## 附带工具
 

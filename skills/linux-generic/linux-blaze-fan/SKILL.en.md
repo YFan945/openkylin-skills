@@ -144,7 +144,7 @@ Tuning cheat sheet:
 
 ## Dependent Skills
 
-- `linux-systemd` (optional): after an administrator manually installs and enables `blaze-fan.service` for boot-time autostart, use `linux-systemd` for read-only status inspection and controlled start/stop/restart/reload (`linux-systemd` intentionally excludes unit installation and `enable` persistence changes)
+- `linux-systemd`: install a systemd service for autostart at boot
 
 ## Bundled Tools
 
