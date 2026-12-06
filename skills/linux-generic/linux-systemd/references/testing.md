@@ -194,7 +194,7 @@ cat <<'UNIT' > ~/.config/systemd/user/ok-reload-demo.service
 Description=Temporary Reloadable Demo Service for linux-systemd Verification
 [Service]
 ExecStart=/bin/sleep 300
-ExecReload=/bin/sh -c 'date +%s > /tmp/ok-reload-demo.stamp'
+ExecReload=/bin/sh -c 'date +%%s > /tmp/ok-reload-demo.stamp'
 UNIT
 systemctl --user daemon-reload
 systemctl --user start ok-reload-demo.service
@@ -209,6 +209,8 @@ systemctl --user stop ok-reload-demo.service
 rm -f ~/.config/systemd/user/ok-reload-demo.service /tmp/ok-reload-demo.stamp
 systemctl --user daemon-reload
 ```
+
+单元文件中使用 `%%` 传递字面 `%`，使 `date` 收到 `+%s`。
 
 ### 4.3 白名单 `system` 作用域服务正向实测（可选，需虚拟机管理员权限）
 ```bash
@@ -247,6 +249,20 @@ sudo rm -f /etc/systemd/system/ok-sys-demo.service
 sudo systemctl daemon-reload
 sudo rm -rf "$TMP_SKILL"
 ```
+
+### 4.4 openKylin 3.0 专项实测结果（`88b986b`，2026-12-06）
+
+环境为 VMware 虚拟机、openKylin 3.0 `huanghe`（x86_64）、systemd `259.5-ok1.5` 和 Python `3.12.2`。使用普通用户、运行时用户单元和独立的临时状态目录。测试夹具通过真实 PTY 输入确认短语。
+
+| 验收项 | 实测结果 |
+| --- | --- |
+| 编码和自动测试 | UTF-8 检查通过。53 项全部通过，0 项跳过，包含参考签发器与白名单系统服务正向单测。 |
+| Channel A 参考签发器 | `init-secret` 创建 `0600` 密钥。`plan restart` 返回 `host_confirmation_available=true` 和 `host_confirmed_execute`。无 TTY 返回 `4 / E_HOST_GATE_UNAVAILABLE`，错误短语返回 `4 / E_CONFIRMATION_REQUIRED`，两次均未写出回执。精确短语签发 `0600` 回执，随后 `execute --receipt` 通过 `host_hmac_receipt` 完成真实重启，`readback_verified=true`，`MainPID` 与 `InvocationID` 均变化。重放同一计划和回执返回 `4 / E_PLAN_ALREADY_USED`。 |
+| 真实 `reload` | 测试服务报告 `CanReload=yes`。TTY 确认后 `reload` 退出 `0`，回读 `active`、`Result=success`，`MainPID` 和 `InvocationID` 均不变。`ExecReload` 生成此前不存在的时间戳文件，写入值落在本次执行窗口中。CLI 的 `app_config_reload_verified=false` 保留，由应用侧时间戳单独提供重载证据。 |
+| 审计与清理 | `0600` 审计文件中，重启和重载各有一对 `execution_started`、`completed` 事件。核对日志中无密钥内容和回执签名。两个测试单元移除后均回查为 `not-found`、`inactive`，临时密钥、回执、状态和时间戳文件均已清理。 |
+| 白名单系统服务 | 实机补测通过。以管理员权限创建运行时单元 `ok-sys-demo.service`，服务进程以普通用户运行。默认策略返回 `5 / E_UNIT_NOT_ALLOWED`。在独立技能副本中仅加入此单元后，普通用户可生成计划，TTY 确认执行返回 `5 / E_PERMISSION_DENIED`，服务状态和进程标识保持一致。管理员在独立状态目录生成并确认另一份计划，执行退出 `0`，`readback_verified=true`，服务保持 `active`，`MainPID` 和 `InvocationID` 均变化。管理员审计文件权限为 `0600`，依次记录 `execution_started` 和 `completed`。清理后回查为 `not-found`、`inactive`。 |
+
+用户级专项和系统级白名单补测记录均以 `0600` JSONL 留存在测试虚拟机。
 
 ---
 
