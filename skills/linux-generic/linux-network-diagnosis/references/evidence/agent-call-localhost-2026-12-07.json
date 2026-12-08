@@ -1,0 +1,272 @@
+{
+  "schema_version": "0.2",
+  "skill": "linux-network-diagnosis",
+  "phase": "diagnostics",
+  "execution_supported": true,
+  "action": "diagnose",
+  "status": "completed",
+  "request": {
+    "action": "diagnose",
+    "interface": null,
+    "target": "localhost",
+    "active": true,
+    "timeout": 5
+  },
+  "checks": [
+    {
+      "id": "link",
+      "status": "ok",
+      "active": false,
+      "timeout_seconds": 5,
+      "candidates": [
+        {
+          "kind": "command",
+          "argv": [
+            "ip",
+            "-j",
+            "link",
+            "show"
+          ]
+        }
+      ],
+      "reason": "已观察到启用的网络接口。",
+      "evidence": [
+        {
+          "source": "ip",
+          "time": "2026-12-07T11:30:43.466266+00:00",
+          "exit_code": 0,
+          "data": [
+            {
+              "interface": "ens33",
+              "operstate": "UP",
+              "enabled": true,
+              "has_carrier": true,
+              "available": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "addresses",
+      "status": "ok",
+      "active": false,
+      "timeout_seconds": 5,
+      "candidates": [
+        {
+          "kind": "command",
+          "argv": [
+            "ip",
+            "-j",
+            "address",
+            "show"
+          ]
+        }
+      ],
+      "reason": "已观察到可用于链路以外通信的地址。",
+      "evidence": [
+        {
+          "source": "ip",
+          "time": "2026-12-07T11:30:43.475187+00:00",
+          "exit_code": 0,
+          "data": [
+            {
+              "interface": "ens33",
+              "address": "192.0.2.10",
+              "scope": "global",
+              "usable_beyond_link": true
+            },
+            {
+              "interface": "ens33",
+              "address": "fe80::1",
+              "scope": "link",
+              "usable_beyond_link": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "routes_ipv4",
+      "status": "ok",
+      "active": false,
+      "timeout_seconds": 5,
+      "candidates": [
+        {
+          "kind": "command",
+          "argv": [
+            "ip",
+            "-j",
+            "-4",
+            "route",
+            "show",
+            "table",
+            "all"
+          ]
+        }
+      ],
+      "reason": "已读取该地址族的路由表。",
+      "evidence": [
+        {
+          "source": "ip",
+          "time": "2026-12-07T11:30:43.483600+00:00",
+          "exit_code": 0,
+          "data": {
+            "route_count": 7,
+            "default_routes": [
+              {
+                "dev": "ens33",
+                "gateway": "192.0.2.1",
+                "metric": 100
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "routes_ipv6",
+      "status": "ok",
+      "active": false,
+      "timeout_seconds": 5,
+      "candidates": [
+        {
+          "kind": "command",
+          "argv": [
+            "ip",
+            "-j",
+            "-6",
+            "route",
+            "show",
+            "table",
+            "all"
+          ]
+        }
+      ],
+      "reason": "已读取该地址族的路由表。",
+      "evidence": [
+        {
+          "source": "ip",
+          "time": "2026-12-07T11:30:43.491960+00:00",
+          "exit_code": 0,
+          "data": {
+            "route_count": 4,
+            "default_routes": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dns_configuration",
+      "status": "ok",
+      "active": false,
+      "timeout_seconds": 5,
+      "candidates": [
+        {
+          "kind": "command",
+          "argv": [
+            "resolvectl",
+            "dns"
+          ]
+        },
+        {
+          "kind": "command",
+          "argv": [
+            "nmcli",
+            "--terse",
+            "--escape",
+            "yes",
+            "--fields",
+            "GENERAL.DEVICE,IP4.DNS,IP6.DNS",
+            "device",
+            "show"
+          ]
+        },
+        {
+          "kind": "file",
+          "path": "/etc/resolv.conf",
+          "scope": "system"
+        }
+      ],
+      "reason": "已读取解析器配置，地址可能指向本机转发器。",
+      "evidence": [
+        {
+          "source": "resolvectl",
+          "time": "2026-12-07T11:30:43.504212+00:00",
+          "exit_code": 0,
+          "data": [
+            {
+              "scope": "ens33",
+              "address": "192.0.2.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "name_resolution",
+      "status": "ok",
+      "active": true,
+      "timeout_seconds": 5,
+      "candidates": [
+        {
+          "kind": "command",
+          "argv": [
+            "getent",
+            "ahosts",
+            "localhost"
+          ]
+        }
+      ],
+      "reason": "系统名称解析返回目标地址，来源可包括 hosts 和缓存。",
+      "evidence": [
+        {
+          "source": "getent",
+          "time": "2026-12-07T11:30:43.527928+00:00",
+          "exit_code": 0,
+          "data": [
+            "127.0.0.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "icmp",
+      "status": "ok",
+      "active": true,
+      "timeout_seconds": 5,
+      "candidates": [
+        {
+          "kind": "command",
+          "argv": [
+            "ping",
+            "-n",
+            "-c",
+            "1",
+            "-W",
+            "5",
+            "-w",
+            "5",
+            "localhost"
+          ]
+        }
+      ],
+      "reason": "指定目标返回了 ICMP 回应。",
+      "evidence": [
+        {
+          "source": "ping",
+          "time": "2026-12-07T11:30:43.535526+00:00",
+          "exit_code": 0,
+          "data": {
+            "reply": true
+          }
+        }
+      ]
+    }
+  ],
+  "diagnosis": {
+    "status": "observed",
+    "findings": []
+  },
+  "errors": []
+}
