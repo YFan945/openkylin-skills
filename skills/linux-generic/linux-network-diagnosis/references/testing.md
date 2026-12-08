@@ -44,3 +44,9 @@ Linux 上另有两个真实子进程测试，分别验证超时终止和超量�
 新增六项 Linux CLI 子进程测试，覆盖被动诊断、localhost 名称解析与 ICMP 回显、非法接口名，以及超时参数为 0、11 和非整数的情况。主动用例依赖本地安装的 `getent`、`ping` 及回环 ICMP 权限。虚拟机报告 28 项通过，12 月 8 日在 Ubuntu WSL2 复测。
 
 [任务内调用记录与脱敏报告](evidence/agent-call-evidence.md) 记录了整理测试证据时执行的脚本及其结果。12 月 8 日虚拟机核查确认，原摘要中的示例问句缺少对应的用户消息。
+
+## 2026-12-08 KylinBot 新会话自然语言测试
+
+北京时间 21:19，用户在新会话中请求检查 localhost 的解析和回环连通性。导出的两个 shell 事件分别执行了 `getent hosts localhost` 和 `ping -c 4 localhost`。按调用 ID 匹配的返回显示，名称解析得到 `::1`，IPv4 回环 ping 四发四收，两条命令均退出 0。本轮完成了用户请求，未调用技能诊断脚本。记录未提供该会话的可用技能清单，无法据此判断选择原因。
+
+导出片段包含[用户提问](evidence/2026-12-08-localhost/user_prompt.txt)、[工具调用](evidence/2026-12-08-localhost/tool_calls.txt)和[配对返回](evidence/2026-12-08-localhost/tool_results.txt)。公开副本将会话与调用标识一致替换为代号，并略去用户主目录名。
