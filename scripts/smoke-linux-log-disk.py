@@ -75,9 +75,8 @@ def main():
         # KylinBot 0.7.5 discovers skills directly under the skills root.
         installed = work / "installed"
         for skill in SKILLS:
-            entry = installed / "linux-generic" / skill / "SKILL.md"
+            entry = installed / skill / "SKILL.md"
             require(entry.is_file(), f"installed {skill}")
-            (installed / skill).symlink_to(entry.parent.relative_to(installed))
 
         def log(*args, code=0):
             return cli(work, SKILLS[0], "log_analysis.py", *args, code=code)

@@ -16,7 +16,7 @@
 
 ## KylinBot 工具调用
 
-SP1 Live 环境的 KylinBot 0.7.5（0.7.5-ok1.10）只扫描技能根目录的直接子目录。执行离线安装后，在 `~/.kylinbot/workspace/skills` 下运行 `ln -s linux-generic/linux-disk-usage .`，将 `linux-disk-usage` 加入配置的 `[skills].enabled_skills`。执行 `kylin-bot skills list` 已显示该技能 v0.1.0。
+SP1 Live 环境的 KylinBot 0.7.5（0.7.5-ok1.10）只扫描技能根目录的直接子目录。当时使用的安装器采用嵌套布局，实测时通过顶层符号链接完成发现。当前仓库的 `--agent kylin-bot` 默认使用平铺布局，直接将 `linux-disk-usage` 加入配置的 `[skills].enabled_skills`。执行 `kylin-bot skills list` 已显示该技能 v0.1.0。
 
 在临时测试环境将 `runtime_trace_mode` 设为 `"full"`，从 `/tmp` 运行以下命令。
 

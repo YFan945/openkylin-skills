@@ -63,4 +63,4 @@ The script reads mount metadata and file stat info via local kernel interfaces u
 python3 -m unittest discover -s tests -v
 ```
 
-Tests cover argument validation, accounting formulas, mount-table escapes, scan budgets, cross-mount skipping, error codes, and CLI behavior. Linux integration tests run against temporary directories and the active mount namespace.
+Linux tests check the filesystem overview against statvfs and interrupt a blocking call with SIGALRM. They also cover scan budgets, links, sparse files, and mount boundaries. See the [validation notes](references/testing.md) for offline installation and KylinBot checks.
