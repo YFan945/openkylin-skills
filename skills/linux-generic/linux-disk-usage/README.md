@@ -63,4 +63,4 @@ python3 scripts/disk_usage.py scan --path '/data/项目 文件' --max-entries 10
 python3 -m unittest discover -s tests -v
 ```
 
-测试覆盖参数检查、统计口径、挂载表转义、扫描限制、跨挂载跳过、错误返回及 CLI。Linux 集成测试使用临时目录和当前挂载命名空间。
+测试覆盖参数检查、统计口径、挂载表转义、扫描限制、跨挂载跳过和 CLI。Linux 集成测试调用无参 `usage` 并与 `statvfs` 核对，通过真实的 `SIGALRM` 中断子进程中的阻塞操作。复跑安装后验收与核对 Agent 工具调用见 [测试与验收](references/testing.md)。

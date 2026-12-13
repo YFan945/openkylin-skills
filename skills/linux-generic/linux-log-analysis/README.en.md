@@ -57,6 +57,6 @@ The script reads local logs under the current user's privileges with no network 
 python3 -m unittest discover -s tests -v
 ```
 
-Tests use synthetic syslog files, real CLI invocations, and mocked `journalctl` responses. On openKylin, run the journal examples above for local smoke verification.
+Tests cover syslog events, concurrent truncation, and live journalctl filters for login identifiers, kernel messages and service units. See the [validation notes](references/testing.md) for offline installation and KylinBot checks.
 
 References: [journalctl manual](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html) and [systemd.time](https://www.freedesktop.org/software/systemd/man/latest/systemd.time.html).

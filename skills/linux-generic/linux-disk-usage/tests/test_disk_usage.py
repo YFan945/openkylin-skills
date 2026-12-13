@@ -113,13 +113,6 @@ class InterfaceTests(unittest.TestCase):
                          [("/", "ext4"), ("/data", "tmpfs")])
         self.assertEqual(report["issues"], [{"mount": "/denied", "error": "permission_denied"}])
 
-    def test_timeout_returns_structured_failure(self):
-        with patch.object(disk, "collect", side_effect=disk.DiskError("timeout")):
-            with patch("sys.stdout") as stdout:
-                self.assertEqual(disk.main(["usage"]), 1)
-        self.assertEqual(json.loads(stdout.write.call_args_list[0].args[0]),
-                         {"status": "error", "error": "timeout"})
-
 
 class Entries:
     def __init__(self, *entries):
@@ -217,6 +210,34 @@ class ScanTests(unittest.TestCase):
 
 @unittest.skipUnless(sys.platform == "linux", "requires Linux mount and directory descriptors")
 class LinuxTests(unittest.TestCase):
+    def test_timeout_interrupts_real_blocking_operation(self):
+        # Force the storage call to block without relying on disk speed.
+        # The production alarm, handler and JSON error path all run unchanged.
+        program = """
+import sys
+import time
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]).parent))
+import disk_usage
+disk_usage.read_usage = lambda *_: time.sleep(30)
+sys.exit(disk_usage.main(["usage", "--timeout", "1"]))
+"""
+        result = subprocess.run([sys.executable, "-B", "-c", program, str(SCRIPT)],
+                                capture_output=True, timeout=8)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {"status": "error", "error": "timeout"})
+
+    def test_usage_overview_contains_real_root_filesystem(self):
+        code, report = run_cli("usage")
+        self.assertEqual(code, 0)
+        self.assertIn(report["status"], {"ok", "partial"})
+        self.assertIsNone(report["path"])
+        roots = [volume for volume in report["volumes"] if volume["mount"] == "/"]
+        values = os.statvfs("/")
+        self.assertEqual(len(roots), 1)
+        self.assertEqual(roots[0]["total_bytes"], values.f_blocks * values.f_frsize)
+        self.assertEqual(roots[0]["inodes_total"], values.f_files or None)
+
     def test_usage_of_real_file_matches_statvfs(self):
         with tempfile.NamedTemporaryFile() as fixture:
             code, report = run_cli("usage", "--path", fixture.name)
