@@ -18,12 +18,20 @@
 
 SP1 Live 环境的 KylinBot 0.7.5（0.7.5-ok1.10）只扫描技能根目录的直接子目录。当时使用的安装器采用嵌套布局，实测时通过顶层符号链接完成发现。当前仓库的 `--agent kylin-bot` 默认使用平铺布局，直接将 `linux-disk-usage` 加入配置的 `[skills].enabled_skills`。执行 `kylin-bot skills list` 已显示该技能 v0.1.0。
 
-在临时测试环境将 `runtime_trace_mode` 设为 `"full"`，从 `/tmp` 运行以下命令。
+### 自然语言调用实测
+
+首次使用默认提供方时，因缺少 OpenRouter API 密钥，命令以退出码 1 结束，未调用工具。
+
+2026-12-13 在同一 SP1 Live 虚拟机中使用 ChatGPT 登录 KylinBot 的 `openai-codex` 提供方后复测。沿用顶层符号链接，未重新测试平铺安装。已安装脚本的 SHA-256 与提交 `cb08a94` 中的脚本一致。测试环境设置 `runtime_trace_mode = "full"` 和 `tool_dispatcher = "auto"`，普通用户在 `/tmp` 下的临时目录运行以下命令，退出码为 0。
 
 ```bash
-kylin-bot agent -m 'Check available bytes and inodes for /'
+kylin-bot agent -p openai-codex --model gpt-6.2-sol -m 'Check available bytes and inodes for /'
 ```
 
-本次退出码为 1，默认提供方报告 `OpenRouter API key not set`。工作区 `state/runtime-trace.jsonl` 中本次仅有 `llm_request`、`llm_stream_fallback`、`llm_response`。模型尚未发起工具调用，自动选用及结果解读待配置可用模型后验证。
+KylinBot 自动选择 `linux-disk-usage`，从技能目录执行 `python3 scripts/disk_usage.py usage --path /`。调用记录显示重复请求已去重。根挂载点是 Live 系统的 `overlay`，工具返回 `status=ok`。回答中的可用空间（1,087,492,096 字节）和剩余 inode 数（406,781）分别与 `available_bytes` 和 `inodes_available` 一致。这些数值仅用于核对当次回答。
+
+### 复验方法
+
+在测试工作区的 `state/runtime-trace.jsonl` 中查找本次请求的 `tool_call_start` 和 `tool_call_result`，只保留脱敏后的命令及结果摘要。
 
 在测试配置中安装并启用 `linux-disk-usage`，打开工具调用记录。从技能目录之外询问“根分区还有多少可用空间和 inode？”。在工具记录中核对 CLI 的实际路径和参数，应从已安装技能调用 `scripts/disk_usage.py usage --path /`。核对回答与工具 JSON 的 `available_bytes` 和 `inodes_available` 一致。记录 Agent 版本、脱敏命令及容量字段。
