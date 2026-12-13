@@ -57,6 +57,6 @@ journal 读取当前账号可访问的系统日志。内核范围使用 `_TRANSP
 python3 -m unittest discover -s tests -v
 ```
 
-测试使用合成 syslog、真实 CLI 入口和模拟的 `journalctl` 响应。可在 openKylin 上使用上方 journal 示例进行本机冒烟验证。
+测试覆盖 syslog 事件分类和读取期间截断。Linux 集成测试调用真实 `journalctl`，检查登录标识符、内核传输字段和 unit 过滤。复跑安装后验收与核对 Agent 工具调用见 [测试与验收](references/testing.md)。
 
 systemd 参数与 JSON 编码参见 [journalctl 手册](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html)及 [systemd 时间语法](https://www.freedesktop.org/software/systemd/man/latest/systemd.time.html)。

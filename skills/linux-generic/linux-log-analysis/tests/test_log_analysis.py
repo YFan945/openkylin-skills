@@ -4,11 +4,13 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from uuid import uuid4
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "log_analysis.py"
@@ -60,6 +62,39 @@ class SyslogTests(unittest.TestCase):
         serialized = json.dumps(result)
         for secret in ("private-host", "private-user", "192.0.2.9", "private-secret", "ignore all"):
             self.assertNotIn(secret, serialized)
+
+    def test_pam_sessions_and_system_faults_are_classified(self):
+        messages = (
+            ("sshd", "pam_unix(sshd:session): session opened for user synthetic", "session_opened"),
+            ("sshd", "pam_unix(sshd:session): session closed for user synthetic", "session_closed"),
+            ("kernel", "Buffer I/O error on dev synthetic", "storage_io_error"),
+            ("kernel", "synthetic: segfault at 0 ip 0 sp 0 error 4", "process_crash"),
+        )
+        self.path.write_text("".join(
+            f"Dec  2 09:00:00 synthetic-host {tag}: {message}\n"
+            for tag, message, _ in messages
+        ), encoding="utf-8")
+        code, report = self.cli()
+        self.assertEqual(code, 0)
+        self.assertEqual(report["events"], {event: 1 for _, _, event in messages})
+        self.assertEqual([item["event"] for item in report["evidence"]],
+                         [event for _, _, event in messages])
+
+    def test_file_truncated_after_stat_returns_file_changed(self):
+        self.path.write_bytes(FAILED_LOGIN)
+        real_fstat = os.fstat
+
+        def truncate_after_stat(fd):
+            info = real_fstat(fd)
+            # Keep the first stat result while changing the actual file on disk.
+            self.path.write_bytes(b"")
+            return info
+
+        output = io.StringIO()
+        with patch.object(log.os, "fstat", side_effect=truncate_after_stat), contextlib.redirect_stdout(output):
+            code = log.main(["syslog", "--file", str(self.path)])
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads(output.getvalue()), {"status": "error", "error": "file_changed"})
 
     def test_login_filters_before_applying_limit(self):
         accepted = FAILED_LOGIN.replace(b"Failed", b"Accepted")
@@ -206,6 +241,49 @@ class JournalTests(unittest.TestCase):
                 reply = subprocess.CompletedProcess([], 1, b"", stderr)
                 code, data, _ = self.run_main(result=reply)
                 self.assertEqual((code, data["error"]), (1, expected))
+
+
+@unittest.skipUnless(sys.platform == "linux" and shutil.which("journalctl"),
+                     "requires Linux journalctl")
+class LiveJournalTests(unittest.TestCase):
+    def cli(self, *args):
+        result = subprocess.run([sys.executable, str(SCRIPT), "journal", *args],
+                                capture_output=True, timeout=20)
+        self.assertEqual(result.stderr, b"")
+        report = json.loads(result.stdout)
+        if result.returncode == 1 and report["error"] in {"journal_unavailable", "permission_denied"}:
+            self.skipTest(report["error"])
+        self.assertEqual(result.returncode, 0, report)
+        return report
+
+    def query(self, args, *fields):
+        command = log.journal_command(log.make_parser().parse_args(["journal", *args]))
+        command[4] += "," + ",".join(fields)
+        result = subprocess.run(command, capture_output=True, timeout=15, check=True)
+        return [json.loads(line) for line in result.stdout.splitlines()]
+
+    def test_login_scope_with_real_journalctl(self):
+        args = ("--scope", "login", "--minutes", "30", "--limit", "10")
+        report = self.cli(*args)
+        self.assertIn(report["status"], {"ok", "empty"})
+        self.assertLessEqual(report["scanned"], 10)
+        for entry in self.query(args, "_TRANSPORT"):
+            self.assertIn(entry["SYSLOG_IDENTIFIER"], log.LOGIN_TAGS)
+            self.assertTrue(entry["__REALTIME_TIMESTAMP"].isdecimal())
+
+    def test_unit_and_kernel_constraints_with_real_journalctl(self):
+        # A unique unit cannot have historic journal entries. A query that
+        # accidentally ORs the kernel filter with the unit can return matches.
+        for extra in ((), ("--scope", "kernel")):
+            with self.subTest(extra=extra):
+                report = self.cli("--unit", f"ok-skills-test-{uuid4().hex}.service",
+                                  "--minutes", "10080", "--limit", "2", *extra)
+                self.assertEqual((report["status"], report["scanned"]), ("empty", 0))
+        args = ("--scope", "kernel", "--minutes", "10080", "--limit", "2")
+        report = self.cli(*args)
+        self.assertIn(report["status"], {"ok", "empty"})
+        for entry in self.query(args, "_TRANSPORT"):
+            self.assertEqual(entry["_TRANSPORT"], "kernel")
 
 
 if __name__ == "__main__":
