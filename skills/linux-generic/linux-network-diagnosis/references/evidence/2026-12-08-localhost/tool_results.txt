@@ -1,0 +1,26 @@
+# tool_result 事件（来源: ~/.log/kylin-aiassistant.log）
+# 时区: +08:00（北京时间）
+# 会话: session-A
+# 工具: shell
+
+[1] 2026-12-08 21:19:46,766 | tool_result
+    id:   call-1   (配对 getent tool_call)
+    name: shell
+    output:
+::1             localhost.localdomain
+---exit:0---
+
+[2] 2026-12-08 21:19:46,994 | tool_result
+    id:   call-2   (配对 ping tool_call)
+    name: shell
+    output:
+PING localhost (127.0.0.1) 56(84) bytes of data.
+64 bytes from localhost (127.0.0.1): icmp_seq=1 ttl=64 time=2.88 ms
+64 bytes from localhost (127.0.0.1): icmp_seq=2 ttl=64 time=0.242 ms
+64 bytes from localhost (127.0.0.1): icmp_seq=3 ttl=64 time=0.060 ms
+64 bytes from localhost (127.0.0.1): icmp_seq=4 ttl=64 time=0.058 ms
+
+--- localhost ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3092ms
+rtt min/avg/max/mdev = 0.058/0.810/2.882/1.198 ms
+---exit:0---

@@ -41,6 +41,14 @@ class DiagnosisTests(unittest.TestCase):
         self.checks = {check["id"]: check for check in report["checks"]}
         return report["diagnosis"]
 
+    def test_missing_ping_preserves_resolution(self):
+        self.outputs["ping"] = FileNotFoundError()
+        diagnosis = self.run_fixture(target="server.example")
+        self.assertEqual(self.checks["name_resolution"]["status"], "ok")
+        self.assertEqual(self.checks["icmp"]["status"], "unknown")
+        self.assertEqual(self.checks["icmp"]["evidence"][-1]["error"], "unavailable")
+        self.assertEqual(diagnosis["status"], "unknown")
+
     def test_ipv4_target_replies(self):
         diagnosis = self.run_fixture(target="192.0.2.8")
         self.assertEqual(diagnosis["status"], "observed")

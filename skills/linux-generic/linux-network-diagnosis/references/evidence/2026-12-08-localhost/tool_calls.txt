@@ -1,0 +1,16 @@
+# tool_call 事件（来源: ~/.log/kylin-aiassistant.log）
+# 时区: +08:00（北京时间）
+# 会话: session-A
+# 工具: shell
+# 工作目录: 未在日志 tool_call 事件中显式记录；KylinBot 默认工作目录为 ~/.kylinbot/workspace
+#           命令为 getent/ping，不依赖目录。
+
+[1] 2026-12-08 21:19:43,594 | tool_call
+    id:   call-1
+    name: shell
+    args: {"command":"getent hosts localhost; echo \"---exit:$?---\""}
+
+[2] 2026-12-08 21:19:43,687 | tool_call
+    id:   call-2
+    name: shell
+    args: {"command":"ping -c 4 localhost; echo \"---exit:$?---\""}
