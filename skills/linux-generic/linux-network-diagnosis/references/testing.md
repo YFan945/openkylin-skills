@@ -37,7 +37,7 @@ Linux 上另有两个真实子进程测试，分别验证超时终止和超量�
 
 根据用户提供的虚拟机排查结果，工作区技能根目录下有指向分类目录中技能的软链接，`skills list` 列出了 `linux-network-diagnosis v0.2.0`。用户随后将技能加入 `[skills].enabled_skills` 并验证了配置。
 
-点名使用技能时，KylinBot 回复中给出了诊断脚本命令，并报告 localhost 名称解析与 ICMP 均为 `ok`。只用自然语言提问时也收到了回环成功的回复。当时留存的回复未附关联的工具事件，自动选用诊断脚本尚未确认。
+点名使用技能时，KylinBot 回复中给出了诊断脚本命令，并报告 localhost 名称解析与 ICMP 均为 `ok`。只用自然语言提问时也收到了回环成功的回复。当时留存的回复未附关联的工具事件，仅凭该轮回复无法确认是否自动选用了诊断脚本。
 
 ## 2026-12-07 CLI 回归与 KylinBot 回环诊断
 
@@ -50,3 +50,7 @@ Linux 上另有两个真实子进程测试，分别验证超时终止和超量�
 北京时间 21:19，用户在新会话中请求检查 localhost 的解析和回环连通性。导出的两个 shell 事件分别执行了 `getent hosts localhost` 和 `ping -c 4 localhost`。按调用 ID 匹配的返回显示，名称解析得到 `::1`，IPv4 回环 ping 四发四收，两条命令均退出 0。本轮完成了用户请求，未调用技能诊断脚本。记录未提供该会话的可用技能清单，无法据此判断选择原因。
 
 导出片段包含[用户提问](evidence/2026-12-08-localhost/user_prompt.txt)、[工具调用](evidence/2026-12-08-localhost/tool_calls.txt)和[配对返回](evidence/2026-12-08-localhost/tool_results.txt)。公开副本将会话与调用标识一致替换为代号，并略去用户主目录名。
+
+## 2026-12-17 自动触发复测反馈
+
+测试者确认，KylinBot 在 openKylin 虚拟机中能够根据自然语言请求自动触发 `linux-network-diagnosis`。本次结论来自测试者反馈，未附该轮工具调用日志。上方 12 月 8 日的日志仅对应当时的测试。

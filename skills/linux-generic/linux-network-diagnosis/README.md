@@ -30,7 +30,7 @@ python3 scripts/main.py diagnose --active --target localhost
 
 运行自动测试用 `python3 -m unittest discover -s tests -v`。共 29 项，缺少 getent 或 ping 时跳过主动回环用例。openKylin 虚拟机与 Ubuntu WSL2 已验证本地诊断、localhost 探测和隔离网络故障报告。
 
-在已测试的 KylinBot 0.7.5 环境中，工作区通过 `~/.kylinbot/workspace/skills/linux-network-diagnosis/SKILL.md` 访问技能，`kylin-bot skills list` 可检查安装结果。使用启用名单的配置还需在 `[skills].enabled_skills` 中加入 `linux-network-diagnosis`。新会话自动调用脚本的情况见下方测试记录。
+在已测试的 KylinBot 0.7.5 环境中，工作区通过 `~/.kylinbot/workspace/skills/linux-network-diagnosis/SKILL.md` 访问技能，`kylin-bot skills list` 可检查安装结果。使用启用名单的配置还需在 `[skills].enabled_skills` 中加入 `linux-network-diagnosis`。测试者已在 openKylin 虚拟机上确认 KylinBot 能自动触发本技能，详见下方测试记录。
 
 - Agent 触发与调用示例见 [SKILL.md](SKILL.md)
 - 参数、输出和故障解释见 [接口文档](references/api.md)
