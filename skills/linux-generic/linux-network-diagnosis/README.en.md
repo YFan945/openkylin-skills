@@ -28,7 +28,7 @@ Primary dependency is `ip` (iproute2). DNS configuration falls back across `reso
 
 ## Development & Verification
 
-Run automated tests with `python3 -m unittest discover -s tests -v`. All 28 tests pass on openKylin VM and Ubuntu WSL2, with verified local diagnosis, `localhost` probing, and isolated-network fault reporting (`unshare --net`).
+Run automated tests with `python3 -m unittest discover -s tests -v`. The suite has 29 tests. The active loopback test skips when getent or ping is missing. The openKylin VM and Ubuntu WSL2 runs verified local diagnosis, `localhost` probing, and isolated-network fault reporting (`unshare --net`).
 
 In the tested KylinBot 0.7.5 environment, the workspace accesses the skill via `~/.kylinbot/workspace/skills/linux-network-diagnosis/SKILL.md`, and `kylin-bot skills list` verifies discovery. When an allowlist is enabled, add `linux-network-diagnosis` to `[skills].enabled_skills`.
 

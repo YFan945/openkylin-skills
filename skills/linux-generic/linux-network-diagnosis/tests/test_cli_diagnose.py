@@ -8,6 +8,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import unittest
@@ -55,6 +56,9 @@ class CliDiagnoseTests(unittest.TestCase):
         self.assertEqual(active["icmp"]["status"], "skipped")
 
     def test_active_target_localhost(self):
+        for tool in ("getent", "ping"):
+            if not shutil.which(tool, path="/usr/sbin:/usr/bin:/sbin:/bin"):
+                self.skipTest(f"localhost 主动探测需要 {tool}")
         code, report = run_cli("diagnose", "--active", "--target", "localhost")
         self.assertEqual(code, 0, report.get("errors"))
         self.assertEqual(report["status"], "completed")
@@ -66,7 +70,7 @@ class CliDiagnoseTests(unittest.TestCase):
         self.assertIn("localhost", checks["icmp"]["candidates"][0]["argv"])
 
     def test_invalid_interface_rejected(self):
-        code, report = run_cli("diagnose", "--interface", "bad!iface")
+        code, report = run_cli("diagnose", "--interface", "eth0;id")
         self.assertEqual(code, 2)
         self.assertEqual(report["status"], "error")
         self.assertEqual(report["errors"][0]["code"], "E_INVALID_ARGUMENT")
